@@ -1,0 +1,161 @@
+/* =========================
+   WHY CHOOSE US
+========================= */
+
+.why-choose-us{
+
+    position:relative;
+
+    width:100%;
+
+    padding:120px 0;
+
+    background:#0a2342;
+
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.why-choose-us-container{
+
+    width:min(1600px,92%);
+
+    margin:auto;
+
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.why-choose-us-header{
+
+    text-align:center;
+
+    margin-bottom:60px;
+
+}
+
+/* =========================
+   GRID
+========================= */
+
+.why-choose-us-grid{
+
+    display:grid;
+
+    grid-template-columns:
+
+        repeat(4,1fr);
+
+    gap:28px;
+
+}
+
+/* =========================
+   CARD
+========================= */
+
+.why-card{
+
+    padding:36px;
+
+    border-radius:22px;
+
+    background:
+
+        rgba(255,255,255,.05);
+
+    backdrop-filter:blur(12px);
+
+    border:
+
+        3px solid rgba(255,255,255,.08);
+
+    transition:.3s;
+
+}
+
+.why-card:hover{
+
+    transform:translateY(-8px);
+    border-color: #e8c905;
+    background: #FFFFFF;
+    color: #0a2342;
+
+}
+
+/* =========================
+   ICON
+========================= */
+
+.why-icon{
+
+    width:72px;
+    height:72px;
+
+    display:flex;
+
+    align-items:center;
+    justify-content:center;
+
+    border-radius:20px;
+
+    background:#D4AF37;
+
+    margin-bottom:26px;
+
+}
+
+.why-icon img{
+
+    width:36px;
+    height:36px;
+
+    object-fit:contain;
+
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width:1200px){
+
+    .why-choose-us-grid{
+
+        grid-template-columns:
+
+            repeat(2,1fr);
+
+    }
+
+}
+
+@media (max-width:768px){
+
+    .why-choose-us{
+
+        padding:90px 0;
+
+    }
+
+    .why-choose-us-header{
+
+        margin-bottom:45px;
+
+    }
+
+}
+
+@media (max-width:576px){
+
+    .why-choose-us-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+}

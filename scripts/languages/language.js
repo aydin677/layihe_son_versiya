@@ -1,0 +1,219 @@
+let translations = {};
+let currentLang = localStorage.getItem("lang") || "az";
+
+/* =========================
+   PAGE LANGUAGE FILE
+========================= */
+
+function getLanguageFile() {
+
+    const path = window.location.pathname.toLowerCase();
+
+    if (path.includes("/pages/auth/")) return "auth";
+
+    if (path.includes("/pages/profile/")) return "profile";
+
+    if (path.includes("/pages/booking/")) return "booking";
+
+    if (path.includes("/pages/errors/")) return "errors";
+
+    return "home";
+}
+
+/* =========================
+   LOAD LANGUAGE
+========================= */
+
+async function loadLanguage(lang) {
+
+    try {
+
+        const page = getLanguageFile();
+
+        const pageRes = await fetch(
+            `../../data/languages/${lang}/${page}.json`
+        );
+
+        const pageData = await pageRes.json();
+
+        translations = {};
+
+        // home.json içində imports varsa onları da yüklə
+
+        if (pageData.imports) {
+
+            for (const file of pageData.imports) {
+
+                const res = await fetch(
+                    `../../data/languages/${lang}/${file}.json`
+                );
+
+                const data = await res.json();
+
+                translations = {
+
+                    ...translations,
+
+                    ...data
+
+                };
+
+            }
+
+        }
+
+        // ən sonda home.json özü üstün gəlsin
+
+        translations = {
+
+            ...translations,
+
+            ...pageData
+
+        };
+
+        currentLang = lang;
+        localStorage.setItem("lang", lang);
+
+        applyLanguage();
+        highlightActiveLang(lang);
+
+        if (typeof loadCountries === "function") {
+
+            await loadCountries(lang);
+
+        }
+
+    } catch (err) {
+
+        console.error("Language load error:", err);
+
+    }
+
+}
+
+/* =========================
+   APPLY LANGUAGE (FIXED CORE)
+========================= */
+
+function applyLanguage() {
+
+    document.querySelectorAll("[data-lang]").forEach(el => {
+
+        const key = el.getAttribute("data-lang");
+
+        if (!translations.hasOwnProperty(key)) return;
+
+        if (el.tagName === "OPTION") return;
+
+        el.textContent = translations[key];
+
+    });
+
+    document.querySelectorAll("[data-lang-placeholder]").forEach(el => {
+
+        const key = el.getAttribute("data-lang-placeholder");
+
+        if (!translations.hasOwnProperty(key)) return;
+
+        el.placeholder = translations[key];
+
+    });
+
+    document.querySelectorAll("option[data-lang]").forEach(option => {
+
+        const key = option.getAttribute("data-lang");
+
+        if (!translations.hasOwnProperty(key)) return;
+
+        option.textContent = translations[key];
+
+    });
+
+    document.querySelectorAll("select").forEach(select => {
+
+        const placeholderOption = select.querySelector("option[value='']");
+
+        if (!placeholderOption) return;
+
+        let key = null;
+
+        if (select.id === "gender") key = "gender";
+        if (select.id === "documentType") key = "document_type";
+        if (select.id === "citizenship") key = "citizenship";
+        if (select.id === "countryCode") key = "country_code";
+
+        if (key && translations.hasOwnProperty(key)) {
+            placeholderOption.textContent = translations[key];
+        }
+
+    });
+
+}
+
+/* =========================
+   SELECT PLACEHOLDER FIX
+========================= */
+
+function fixSelectPlaceholders() {
+
+    const citizenship = document.querySelector("#citizenship option[disabled][selected]");
+    const countryCode = document.querySelector("#countryCode option[disabled][selected]");
+
+    if (citizenship && translations.citizenship) {
+        citizenship.textContent = translations.citizenship;
+    }
+
+    if (countryCode && translations.country_code) {
+        countryCode.textContent = translations.country_code;
+    }
+
+}
+
+/* =========================
+   ACTIVE LANGUAGE UI
+========================= */
+
+function highlightActiveLang(lang) {
+
+    document.querySelectorAll("[data-lang-btn]").forEach(btn => {
+
+        const isActive =
+
+            btn.getAttribute("data-lang-btn") === lang;
+
+        btn.classList.toggle("active", isActive);
+
+    });
+
+    const currentLanguage =
+        document.getElementById("currentLanguage");
+
+    if (currentLanguage) {
+
+        currentLanguage.textContent =
+            lang.toUpperCase();
+
+    }
+
+}
+
+/* =========================
+   INIT
+========================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    loadLanguage(currentLang);
+
+    document.querySelectorAll("[data-lang-btn]").forEach(btn => {
+
+        btn.addEventListener("click", () => {
+
+            loadLanguage(btn.dataset.langBtn);
+
+        });
+
+    });
+
+});

@@ -1,0 +1,580 @@
+/* ==========================================================
+   HEADER
+========================================================== */
+
+.header{
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:88px;
+
+    display:flex;
+    align-items:center;
+
+    z-index:1000;
+
+    background:#0a2342;
+
+    transition:
+        background .35s ease,
+        height .35s ease,
+        box-shadow .35s ease;
+
+}
+
+/* scroll zamanı JS bunu əlavə edəcək */
+
+.header.scrolled{
+
+    background:#0A2342;
+
+    box-shadow:0px 1px 10px #FFFFFF;
+
+}
+
+/* ==========================================================
+   CONTAINER
+========================================================== */
+
+.header-container{
+
+    width:min(1600px,92%);
+
+    margin:auto;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:48px;
+
+}
+
+/* ==========================================================
+   LOGO
+========================================================== */
+
+.logo{
+
+    flex:0 0 110px;
+
+}
+
+.logo img{
+
+    height:80px;
+    width:80px;
+
+    display:block;
+
+}
+
+/* ==========================================================
+   NAVBAR
+========================================================== */
+
+.navbar{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:34px;
+
+    margin-left:auto;
+
+}
+
+.navbar a{
+
+    position:relative;
+
+    color:#ffffff;
+
+    text-decoration:none;
+
+    font-size:.95rem;
+
+    font-weight:500;
+
+    transition:.25s;
+
+}
+
+.navbar a:hover{
+
+    color:#E8C905;
+
+}
+
+.navbar a::after{
+
+    content:"";
+
+    position:absolute;
+
+    left:0;
+    bottom:-8px;
+
+    width:0;
+
+    height:2px;
+
+    background:#e8c905;
+
+    transition:.3s;
+
+}
+
+.navbar a:hover::after{
+
+    width:100%;
+
+}
+
+/* ==========================================================
+   RIGHT
+========================================================== */
+
+.header-right{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:18px;
+
+    flex-shrink:0;
+
+}
+
+/* ==========================================================
+   LANGUAGE
+========================================================== */
+
+.language-dropdown{
+
+    position:relative;
+
+}
+
+.language-button{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    height:48px;
+
+    padding:0 16px;
+
+    border:none;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    background:#ffffff;
+
+    color:#0a2342;
+
+    transition:.25s;
+
+}
+
+.language-button:hover{
+
+    background:#E8C905;
+    color: #ffffff;
+
+}
+
+.language-button img{
+
+    width:22px;
+
+}
+
+.language-arrow{
+
+    font-size:.7rem;
+
+}
+
+.language-menu{
+
+    position:absolute;
+
+    top:58px;
+    right:0;
+
+    width:210px;
+
+    display:none;
+
+    flex-direction:column;
+
+    overflow:hidden;
+
+    border-radius:16px;
+
+    background:#FFFFFF;
+
+    box-shadow:0 20px 50px rgba(0,0,0,.15);
+
+}
+
+.language-dropdown.active .language-menu{
+
+    display:flex;
+
+}
+
+.language-menu button{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    width:100%;
+
+    padding:14px 18px;
+
+    border:none;
+
+    background:#ffffff;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+}
+
+.language-menu button:hover{
+
+    background:#E8C905;
+
+}
+
+.language-menu img{
+
+    width:24px;
+
+}
+
+/* ==========================================================
+   BUTTONS
+========================================================== */
+
+.sign-in-btn,
+
+.book-flight-btn{
+
+    height:48px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    text-decoration:none;
+
+    border-radius:12px;
+
+    font-weight:600;
+
+    transition:.25s;
+
+}
+
+.sign-in-btn{
+
+    padding:0 24px;
+    background: #ffffff;
+    color:#0a2342;
+
+    
+}
+
+.sign-in-btn:hover{
+transform:translateY(-2px);
+    
+    background:#E8C905;
+
+    color:#ffffff;
+
+}
+
+.book-flight-btn{
+
+    padding:0 28px;
+
+    background:#E8C905;
+
+    color:#ffffff;
+
+}
+
+.book-flight-btn:hover{
+
+    transform:translateY(-2px);
+    background: #E8C905;
+    color: #0A2342;
+}
+
+/* ==========================================================
+   MOBILE BUTTON
+========================================================== */
+
+.menu-toggle{
+
+    display:none;
+
+    width:48px;
+    height:48px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#E8C905;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+.menu-toggle:hover{
+
+    transform:translateY(-2px);
+    background:#E8C905;
+
+}
+
+.menu-toggle span{
+
+    display:block;
+
+    width:24px;
+    height:2px;
+
+    margin:5px auto;
+
+    background:#FFFFFF;
+
+    transition:.35s;
+    transform-origin:center;
+
+}
+
+.menu-toggle:hover span{
+
+    background:#0A2342;
+
+}
+
+/* =========================
+   HAMBURGER ACTIVE
+========================= */
+
+.menu-toggle.active span:nth-child(1){
+
+    transform:
+        translateY(7px)
+        rotate(45deg);
+
+}
+
+.menu-toggle.active span:nth-child(2){
+
+    opacity:0;
+
+}
+
+.menu-toggle.active span:nth-child(3){
+
+    transform:
+        translateY(-7px)
+        rotate(-45deg);
+
+}
+
+.mobile-actions{
+
+    display:none;
+
+}
+
+/* ==========================================================
+   RESPONSIVE
+========================================================== */
+
+@media (max-width:1200px){
+
+    .navbar{
+
+        gap:22px;
+
+    }
+
+}
+
+@media (max-width:992px){
+
+    .navbar{
+
+        position:absolute;
+
+        top:88px;
+        left:0;
+
+        width:100%;
+
+        background:#0A2342;
+
+        display:none;
+
+        flex-direction:column;
+
+        align-items:flex-start;
+
+        padding:20px 0;
+
+        gap:0;
+
+    }
+
+    .navbar.active{
+
+        display:flex;
+
+    }
+
+    .navbar > a{
+
+        width:100%;
+
+        padding:16px 30px;
+
+    }
+
+    .mobile-actions{
+
+        display:flex;
+
+        flex-direction:column;
+
+        width:100%;
+
+        margin-top:10px;
+
+        padding:20px 30px;
+
+        gap:14px;
+
+    }
+
+    .mobile-actions .mobile-sign-in,
+    .mobile-actions .mobile-book-flight{
+
+        display:flex;
+
+        justify-content:center;
+
+        align-items:center;
+
+        width:100%;
+
+        height:48px;
+
+        border-radius:12px;
+
+        font-weight:600;
+
+        text-decoration:none;
+
+        transition:.25s;
+
+    }
+
+    /* SIGN IN */
+
+    .mobile-actions .mobile-sign-in{
+
+        background:#FFFFFF;
+
+        color:#0A2342 !important;
+
+    }
+
+    .mobile-actions .mobile-sign-in:hover{
+
+        background:#E8C905;
+
+        color:#FFFFFF !important;
+
+    }
+
+    /* BOOK FLIGHT */
+
+    .mobile-actions .mobile-book-flight{
+
+        background:#E8C905;
+
+        color:#FFFFFF !important;
+
+    }
+
+    .mobile-actions .mobile-book-flight:hover{
+
+        background:#E8C905;
+
+        color:#0A2342 !important;
+
+    }
+
+    .menu-toggle{
+
+        display:block;
+
+    }
+
+}
+
+@media (max-width:768px){
+
+    .header{
+
+        height:76px;
+
+    }
+
+    .logo img{
+
+        height:70px;
+        width:70px;
+
+        display:block;
+
+    }
+
+    .sign-in-btn,
+    .book-flight-btn{
+
+        display:none;
+
+    }
+
+}

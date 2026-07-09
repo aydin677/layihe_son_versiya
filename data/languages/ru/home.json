@@ -1,0 +1,12 @@
+{
+    "imports": [
+        "header",
+        "booking",
+        "destinations",
+        "flights",
+        "footer",
+        "hotels",
+        "contact",
+        "why_choose_us"
+    ]
+}

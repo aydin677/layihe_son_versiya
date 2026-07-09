@@ -1,0 +1,786 @@
+[
+    {
+        "code": "AF",
+        "phone_code": "+93"
+    },
+    {
+        "code": "AL",
+        "phone_code": "+355"
+    },
+    {
+        "code": "DZ",
+        "phone_code": "+213"
+    },
+    {
+        "code": "AD",
+        "phone_code": "+376"
+    },
+    {
+        "code": "AO",
+        "phone_code": "+244"
+    },
+    {
+        "code": "AG",
+        "phone_code": "+1-268"
+    },
+    {
+        "code": "AR",
+        "phone_code": "+54"
+    },
+    {
+        "code": "AM",
+        "phone_code": "+374"
+    },
+    {
+        "code": "AU",
+        "phone_code": "+61"
+    },
+    {
+        "code": "AT",
+        "phone_code": "+43"
+    },
+    {
+        "code": "AZ",
+        "phone_code": "+994"
+    },
+    {
+        "code": "BS",
+        "phone_code": "+1-242"
+    },
+    {
+        "code": "BH",
+        "phone_code": "+973"
+    },
+    {
+        "code": "BD",
+        "phone_code": "+880"
+    },
+    {
+        "code": "BB",
+        "phone_code": "+1-246"
+    },
+    {
+        "code": "BY",
+        "phone_code": "+375"
+    },
+    {
+        "code": "BE",
+        "phone_code": "+32"
+    },
+    {
+        "code": "BZ",
+        "phone_code": "+501"
+    },
+    {
+        "code": "BJ",
+        "phone_code": "+229"
+    },
+    {
+        "code": "BT",
+        "phone_code": "+975"
+    },
+    {
+        "code": "BO",
+        "phone_code": "+591"
+    },
+    {
+        "code": "BA",
+        "phone_code": "+387"
+    },
+    {
+        "code": "BW",
+        "phone_code": "+267"
+    },
+    {
+        "code": "BR",
+        "phone_code": "+55"
+    },
+    {
+        "code": "BN",
+        "phone_code": "+673"
+    },
+    {
+        "code": "BG",
+        "phone_code": "+359"
+    },
+    {
+        "code": "BF",
+        "phone_code": "+226"
+    },
+    {
+        "code": "BI",
+        "phone_code": "+257"
+    },
+    {
+        "code": "CV",
+        "phone_code": "+238"
+    },
+    {
+        "code": "KH",
+        "phone_code": "+855"
+    },
+    {
+        "code": "CM",
+        "phone_code": "+237"
+    },
+    {
+        "code": "CA",
+        "phone_code": "+1"
+    },
+    {
+        "code": "CF",
+        "phone_code": "+236"
+    },
+    {
+        "code": "TD",
+        "phone_code": "+235"
+    },
+    {
+        "code": "CL",
+        "phone_code": "+56"
+    },
+    {
+        "code": "CN",
+        "phone_code": "+86"
+    },
+    {
+        "code": "CO",
+        "phone_code": "+57"
+    },
+    {
+        "code": "KM",
+        "phone_code": "+269"
+    },
+    {
+        "code": "CG",
+        "phone_code": "+242"
+    },
+    {
+        "code": "CD",
+        "phone_code": "+243"
+    },
+    {
+        "code": "CR",
+        "phone_code": "+506"
+    },
+    {
+        "code": "CI",
+        "phone_code": "+225"
+    },
+    {
+        "code": "HR",
+        "phone_code": "+385"
+    },
+    {
+        "code": "CU",
+        "phone_code": "+53"
+    },
+    {
+        "code": "CY",
+        "phone_code": "+357"
+    },
+    {
+        "code": "CZ",
+        "phone_code": "+420"
+    },
+    {
+        "code": "DK",
+        "phone_code": "+45"
+    },
+    {
+        "code": "DJ",
+        "phone_code": "+253"
+    },
+    {
+        "code": "DM",
+        "phone_code": "+1-767"
+    },
+    {
+        "code": "DO",
+        "phone_code": "+1-809"
+    },
+    {
+        "code": "EC",
+        "phone_code": "+593"
+    },
+    {
+        "code": "EG",
+        "phone_code": "+20"
+    },
+    {
+        "code": "SV",
+        "phone_code": "+503"
+    },
+    {
+        "code": "GQ",
+        "phone_code": "+240"
+    },
+    {
+        "code": "ER",
+        "phone_code": "+291"
+    },
+    {
+        "code": "EE",
+        "phone_code": "+372"
+    },
+    {
+        "code": "SZ",
+        "phone_code": "+268"
+    },
+    {
+        "code": "ET",
+        "phone_code": "+251"
+    },
+    {
+        "code": "FJ",
+        "phone_code": "+679"
+    },
+    {
+        "code": "FI",
+        "phone_code": "+358"
+    },
+    {
+        "code": "FR",
+        "phone_code": "+33"
+    },
+    {
+        "code": "GA",
+        "phone_code": "+241"
+    },
+    {
+        "code": "GM",
+        "phone_code": "+220"
+    },
+    {
+        "code": "GE",
+        "phone_code": "+995"
+    },
+    {
+        "code": "DE",
+        "phone_code": "+49"
+    },
+    {
+        "code": "GH",
+        "phone_code": "+233"
+    },
+    {
+        "code": "GR",
+        "phone_code": "+30"
+    },
+    {
+        "code": "GD",
+        "phone_code": "+1-473"
+    },
+    {
+        "code": "GT",
+        "phone_code": "+502"
+    },
+    {
+        "code": "GN",
+        "phone_code": "+224"
+    },
+    {
+        "code": "GW",
+        "phone_code": "+245"
+    },
+    {
+        "code": "GY",
+        "phone_code": "+592"
+    },
+    {
+        "code": "HT",
+        "phone_code": "+509"
+    },
+    {
+        "code": "HN",
+        "phone_code": "+504"
+    },
+    {
+        "code": "HU",
+        "phone_code": "+36"
+    },
+    {
+        "code": "IS",
+        "phone_code": "+354"
+    },
+    {
+        "code": "IN",
+        "phone_code": "+91"
+    },
+    {
+        "code": "ID",
+        "phone_code": "+62"
+    },
+    {
+        "code": "IR",
+        "phone_code": "+98"
+    },
+    {
+        "code": "IQ",
+        "phone_code": "+964"
+    },
+    {
+        "code": "IE",
+        "phone_code": "+353"
+    },
+    {
+        "code": "IL",
+        "phone_code": "+972"
+    },
+    {
+        "code": "IT",
+        "phone_code": "+39"
+    },
+    {
+        "code": "JM",
+        "phone_code": "+1-876"
+    },
+    {
+        "code": "JP",
+        "phone_code": "+81"
+    },
+    {
+        "code": "JO",
+        "phone_code": "+962"
+    },
+    {
+        "code": "KZ",
+        "phone_code": "+7"
+    },
+    {
+        "code": "KE",
+        "phone_code": "+254"
+    },
+    {
+        "code": "KI",
+        "phone_code": "+686"
+    },
+    {
+        "code": "KP",
+        "phone_code": "+850"
+    },
+    {
+        "code": "KR",
+        "phone_code": "+82"
+    },
+    {
+        "code": "KW",
+        "phone_code": "+965"
+    },
+    {
+        "code": "KG",
+        "phone_code": "+996"
+    },
+    {
+        "code": "LA",
+        "phone_code": "+856"
+    },
+    {
+        "code": "LV",
+        "phone_code": "+371"
+    },
+    {
+        "code": "LB",
+        "phone_code": "+961"
+    },
+    {
+        "code": "LS",
+        "phone_code": "+266"
+    },
+    {
+        "code": "LR",
+        "phone_code": "+231"
+    },
+    {
+        "code": "LY",
+        "phone_code": "+218"
+    },
+    {
+        "code": "LI",
+        "phone_code": "+423"
+    },
+    {
+        "code": "LT",
+        "phone_code": "+370"
+    },
+    {
+        "code": "LU",
+        "phone_code": "+352"
+    },
+    {
+        "code": "MG",
+        "phone_code": "+261"
+    },
+    {
+        "code": "MW",
+        "phone_code": "+265"
+    },
+    {
+        "code": "MY",
+        "phone_code": "+60"
+    },
+    {
+        "code": "MV",
+        "phone_code": "+960"
+    },
+    {
+        "code": "ML",
+        "phone_code": "+223"
+    },
+    {
+        "code": "MT",
+        "phone_code": "+356"
+    },
+    {
+        "code": "MH",
+        "phone_code": "+692"
+    },
+    {
+        "code": "MR",
+        "phone_code": "+222"
+    },
+    {
+        "code": "MU",
+        "phone_code": "+230"
+    },
+    {
+        "code": "MX",
+        "phone_code": "+52"
+    },
+    {
+        "code": "FM",
+        "phone_code": "+691"
+    },
+    {
+        "code": "MD",
+        "phone_code": "+373"
+    },
+    {
+        "code": "MC",
+        "phone_code": "+377"
+    },
+    {
+        "code": "MN",
+        "phone_code": "+976"
+    },
+    {
+        "code": "ME",
+        "phone_code": "+382"
+    },
+    {
+        "code": "MA",
+        "phone_code": "+212"
+    },
+    {
+        "code": "MZ",
+        "phone_code": "+258"
+    },
+    {
+        "code": "MM",
+        "phone_code": "+95"
+    },
+    {
+        "code": "NA",
+        "phone_code": "+264"
+    },
+    {
+        "code": "NR",
+        "phone_code": "+674"
+    },
+    {
+        "code": "NP",
+        "phone_code": "+977"
+    },
+    {
+        "code": "NL",
+        "phone_code": "+31"
+    },
+    {
+        "code": "NZ",
+        "phone_code": "+64"
+    },
+    {
+        "code": "NI",
+        "phone_code": "+505"
+    },
+    {
+        "code": "NE",
+        "phone_code": "+227"
+    },
+    {
+        "code": "NG",
+        "phone_code": "+234"
+    },
+    {
+        "code": "MK",
+        "phone_code": "+389"
+    },
+    {
+        "code": "NO",
+        "phone_code": "+47"
+    },
+    {
+        "code": "OM",
+        "phone_code": "+968"
+    },
+    {
+        "code": "PK",
+        "phone_code": "+92"
+    },
+    {
+        "code": "PW",
+        "phone_code": "+680"
+    },
+    {
+        "code": "PS",
+        "phone_code": "+970"
+    },
+    {
+        "code": "PA",
+        "phone_code": "+507"
+    },
+    {
+        "code": "PG",
+        "phone_code": "+675"
+    },
+    {
+        "code": "PY",
+        "phone_code": "+595"
+    },
+    {
+        "code": "PE",
+        "phone_code": "+51"
+    },
+    {
+        "code": "PH",
+        "phone_code": "+63"
+    },
+    {
+        "code": "PL",
+        "phone_code": "+48"
+    },
+    {
+        "code": "PT",
+        "phone_code": "+351"
+    },
+    {
+        "code": "QA",
+        "phone_code": "+974"
+    },
+    {
+        "code": "RO",
+        "phone_code": "+40"
+    },
+    {
+        "code": "RU",
+        "phone_code": "+7"
+    },
+    {
+        "code": "RW",
+        "phone_code": "+250"
+    },
+    {
+        "code": "KN",
+        "phone_code": "+1-869"
+    },
+    {
+        "code": "LC",
+        "phone_code": "+1-758"
+    },
+    {
+        "code": "VC",
+        "phone_code": "+1-784"
+    },
+    {
+        "code": "WS",
+        "phone_code": "+685"
+    },
+    {
+        "code": "SM",
+        "phone_code": "+378"
+    },
+    {
+        "code": "ST",
+        "phone_code": "+239"
+    },
+    {
+        "code": "SA",
+        "phone_code": "+966"
+    },
+    {
+        "code": "SN",
+        "phone_code": "+221"
+    },
+    {
+        "code": "RS",
+        "phone_code": "+381"
+    },
+    {
+        "code": "SC",
+        "phone_code": "+248"
+    },
+    {
+        "code": "SL",
+        "phone_code": "+232"
+    },
+    {
+        "code": "SG",
+        "phone_code": "+65"
+    },
+    {
+        "code": "SK",
+        "phone_code": "+421"
+    },
+    {
+        "code": "SI",
+        "phone_code": "+386"
+    },
+    {
+        "code": "SB",
+        "phone_code": "+677"
+    },
+    {
+        "code": "SO",
+        "phone_code": "+252"
+    },
+    {
+        "code": "ZA",
+        "phone_code": "+27"
+    },
+    {
+        "code": "SS",
+        "phone_code": "+211"
+    },
+    {
+        "code": "ES",
+        "phone_code": "+34"
+    },
+    {
+        "code": "LK",
+        "phone_code": "+94"
+    },
+    {
+        "code": "SD",
+        "phone_code": "+249"
+    },
+    {
+        "code": "SR",
+        "phone_code": "+597"
+    },
+    {
+        "code": "SE",
+        "phone_code": "+46"
+    },
+    {
+        "code": "CH",
+        "phone_code": "+41"
+    },
+    {
+        "code": "SY",
+        "phone_code": "+963"
+    },
+    {
+        "code": "TW",
+        "phone_code": "+886"
+    },
+    {
+        "code": "TJ",
+        "phone_code": "+992"
+    },
+    {
+        "code": "TZ",
+        "phone_code": "+255"
+    },
+    {
+        "code": "TH",
+        "phone_code": "+66"
+    },
+    {
+        "code": "TL",
+        "phone_code": "+670"
+    },
+    {
+        "code": "TG",
+        "phone_code": "+228"
+    },
+    {
+        "code": "TO",
+        "phone_code": "+676"
+    },
+    {
+        "code": "TT",
+        "phone_code": "+1-868"
+    },
+    {
+        "code": "TN",
+        "phone_code": "+216"
+    },
+    {
+        "code": "TR",
+        "phone_code": "+90"
+    },
+    {
+        "code": "TM",
+        "phone_code": "+993"
+    },
+    {
+        "code": "TV",
+        "phone_code": "+688"
+    },
+    {
+        "code": "UG",
+        "phone_code": "+256"
+    },
+    {
+        "code": "UA",
+        "phone_code": "+380"
+    },
+    {
+        "code": "AE",
+        "phone_code": "+971"
+    },
+    {
+        "code": "GB",
+        "phone_code": "+44"
+    },
+    {
+        "code": "US",
+        "phone_code": "+1"
+    },
+    {
+        "code": "UY",
+        "phone_code": "+598"
+    },
+    {
+        "code": "UZ",
+        "phone_code": "+998"
+    },
+    {
+        "code": "VU",
+        "phone_code": "+678"
+    },
+    {
+        "code": "VA",
+        "phone_code": "+379"
+    },
+    {
+        "code": "VE",
+        "phone_code": "+58"
+    },
+    {
+        "code": "VN",
+        "phone_code": "+84"
+    },
+    {
+        "code": "YE",
+        "phone_code": "+967"
+    },
+    {
+        "code": "ZM",
+        "phone_code": "+260"
+    },
+    {
+        "code": "ZW",
+        "phone_code": "+263"
+    }
+]

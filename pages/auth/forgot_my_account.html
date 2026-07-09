@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Forgot My Account</title>
+
+    <link rel="stylesheet" href="../../styles/pages/auth/forgot_my_account.css">
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
+
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <!-- LANGUAGE -->
+
+        <div class="lang-switch">
+
+            <button type="button" data-lang-btn="az">
+
+                <img src="../../assets/images/flags/az.png" alt="AZ">
+
+                <span>AZ</span>
+
+            </button>
+
+            <button type="button" data-lang-btn="en">
+
+                <img src="../../assets/images/flags/en.svg" alt="EN">
+
+                <span>EN</span>
+
+            </button>
+
+            <button type="button" data-lang-btn="ru">
+
+                <img src="../../assets/images/flags/ru.png" alt="RU">
+
+                <span>RU</span>
+
+            </button>
+
+        </div>
+
+        <!-- LEFT -->
+
+        <section class="auth-visual">
+
+            <video id="forgotVideo" class="hostess-video" src="../../assets/videos/hostess/forgot_1.mp4" muted
+                playsinline>
+            </video>
+
+        </section>
+
+        <!-- RIGHT -->
+
+        <section class="auth-form">
+
+            <div class="forgot-card">
+
+                <h1 data-lang="forgot_title"></h1>
+
+                <p class="subtitle" data-lang="forgot_subtitle"></p>
+
+                <form id="forgotForm">
+
+                    <!-- EMAIL -->
+
+                    <label data-lang="identifier"></label>
+
+                    <input id="identifier" type="text" autocomplete="username" data-lang-placeholder="identifier"
+                        required>
+
+                    <!-- BUTTON -->
+
+                    <button type="submit" data-lang="continue">
+                    </button>
+
+                </form>
+
+                <p class="switch-text">
+
+                    <span data-lang="remembered_account">
+                    </span>
+
+                    <a href="#" id="goLogin" data-lang="back_to_sign_in">
+                    </a>
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/pages/auth/forgot_my_account.js"></script>
+
+</body>
+
+</html>

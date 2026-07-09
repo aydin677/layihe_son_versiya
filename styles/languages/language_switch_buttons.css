@@ -1,0 +1,56 @@
+/* =========================
+   LANGUAGE SWITCH BUTTONS
+========================= */
+.lang-switch {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+
+    display: flex;
+    gap: 6px;
+
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+
+    padding: 6px;
+    border-radius: 12px;
+
+    border: 1px solid rgba(10, 35, 66, 0.08);
+}
+
+.lang-switch button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    border: none;
+    background: transparent;
+
+    padding: 6px 8px;
+    border-radius: 8px;
+
+    cursor: pointer;
+    transition: 0.2s;
+
+    font-size: 12px;
+    color: #0A2342;
+}
+
+/* HOVER */
+.lang-switch button:hover {
+    background: rgba(10, 35, 66, 0.08);
+}
+
+/* ACTIVE */
+.lang-switch button.active {
+    background: #0A2342;
+    color: #fff;
+}
+
+/* FLAG SIZE */
+.lang-switch img{
+    width:18px;
+    height:13px;
+    object-fit:cover;
+    display:block;
+}

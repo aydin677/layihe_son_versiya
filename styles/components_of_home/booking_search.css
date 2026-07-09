@@ -1,0 +1,257 @@
+/* =========================
+   FOR ALL SECTIONS
+========================= */
+
+section{
+
+    scroll-margin-top:88px;
+
+}
+
+/* =========================
+   BOOKING SEARCH
+========================= */
+
+.booking_search{
+
+    position:relative;
+
+    width:100%;
+
+    min-height:calc(100vh - 88px);
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    background:#FFFFFF;
+
+    padding:60px 0;
+
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.booking-search-container{
+
+    width:min(1600px,92%);
+
+    margin:auto;
+
+}
+
+/* =========================
+   CARD
+========================= */
+
+.booking-card{
+
+    background:#FFFFFF;
+
+    border:3px solid #0A2342;
+
+    border-radius:22px;
+
+    padding:50px;
+
+    box-shadow:
+        0 14px 28px #0A2342;
+
+    transition:.3s;
+
+}
+
+/* =========================
+   CARD HEADER
+========================= */
+
+.booking-card-header{
+
+    margin-bottom:32px;
+
+}
+
+.booking-card-title{
+
+    font-size:1.6rem;
+
+    font-weight:700;
+
+    color:#0A2342;
+
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.booking-header{
+
+    text-align:center;
+
+    margin-bottom:40px;
+
+}
+
+/* =========================
+   FORM
+========================= */
+
+.booking-search-form{
+
+    display:grid;
+
+    grid-template-columns:
+
+        repeat(7,1fr);
+
+    gap:20px;
+
+    align-items:end;
+
+}
+
+/* =========================
+   FIELD
+========================= */
+
+.booking-field{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:10px;
+
+}
+
+.booking-field label{
+
+    color:#0A2342;
+
+    font-size:.95rem;
+
+    font-weight:600;
+
+}
+
+.booking-field input,
+.booking-field select{
+
+    width:100%;
+
+    height:54px;
+
+    padding:0 18px;
+
+    border:2px solid #0A2342;
+
+    border-radius:12px;
+
+    background:#FFFFFF;
+
+    color:#0A2342;
+
+    font-size:.95rem;
+
+    transition:.25s;
+
+}
+
+.booking-field input:focus,
+.booking-field select:focus{
+
+    outline:none;
+
+    border:3px solid #E8C905;
+
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+.booking-search-btn{
+
+    height:54px;
+
+    align-self:end;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#E8C905;
+
+    color:#FFFFFF;
+
+    font-size:1rem;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+}
+
+.booking-search-btn:hover{
+
+    transform:translateY(-2px);
+
+    color:#0A2342;
+
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width:1200px){
+
+    .booking-search-form{
+
+        grid-template-columns:
+            repeat(2,1fr);
+
+    }
+
+}
+
+@media (max-width:768px){
+
+    .booking_search{
+
+        padding:70px 0;
+
+    }
+
+    .booking-card{
+
+        padding:32px;
+
+    }
+
+    .booking-search-form{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+@media (max-width:576px){
+
+    .booking-card{
+
+        padding:22px;
+
+        border-radius:18px;
+
+    }
+
+}

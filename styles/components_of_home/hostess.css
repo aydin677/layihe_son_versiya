@@ -1,0 +1,270 @@
+/* =========================
+   HOSTESS
+========================= */
+
+.hostess-section{
+
+    position:relative;
+
+    width:100%;
+
+    padding:120px 0;
+
+    background: #0a2342;
+
+    overflow:hidden;
+
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.hostess-container{
+
+    width:min(1600px,92%);
+
+    margin:auto;
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    align-items:center;
+
+    gap:80px;
+
+}
+
+/* =========================
+   MEDIA
+========================= */
+
+.hostess-media{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+}
+
+.hostess-video{
+
+    width:60%;
+    max-width:520px;
+
+    border-radius:24px;
+    
+    border:5px solid #E8C905;
+
+    object-fit:cover;
+
+    box-shadow:
+        0 1px 10px #ffffff;
+
+}
+
+/* =========================
+   CONTENT
+========================= */
+
+.hostess-content{
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:flex-start;
+
+    gap:24px;
+
+}
+
+/* =========================
+   BADGE
+========================= */
+
+.hostess-badge{
+
+    padding:8px 18px;
+
+    border-radius:999px;
+
+    background:#FFFFFF;
+
+    color:#0a2342;
+
+    font-size:.9rem;
+
+    font-weight:600;
+
+}
+
+/* =========================
+   TITLE
+========================= */
+
+.hostess-title{
+
+    font-size:3rem;
+
+    font-weight:700;
+
+    line-height:1.2;
+
+    color:#E8C905;
+
+}
+
+/* =========================
+   DESCRIPTION
+========================= */
+
+.hostess-description{
+
+    font-size:1.05rem;
+
+    line-height:1.8;
+
+    color:#FFFFFF;
+
+}
+
+/* =========================
+   FEATURES
+========================= */
+
+.hostess-features{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:18px;
+
+}
+
+.hostess-feature{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:14px;
+
+}
+
+.hostess-feature span{
+
+    color:#E8C905;
+
+    font-size:1.2rem;
+
+    font-weight:700;
+
+}
+
+.hostess-feature p{
+
+    color:#FFFFFF;
+
+    font-size:1rem;
+
+}
+
+/* =========================
+   BUTTON
+========================= */
+
+.hostess-sign-in-btn{
+
+    margin-top:12px;
+
+    display:inline-flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    padding:16px 34px;
+
+    border-radius:12px;
+
+    background:#ffffff;
+
+    color:#0a2342;
+
+    font-size:1rem;
+
+    font-weight:700;
+
+    text-decoration:none;
+
+    transition:.3s;
+
+}
+
+.hostess-sign-in-btn:hover{
+
+    transform:translateY(-3px);
+    background: #E8C905;
+    color: #FFFFFF;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width:992px){
+
+    .hostess-container{
+
+        grid-template-columns:1fr;
+
+        gap:60px;
+
+    }
+
+    .hostess-content{
+
+        text-align:center;
+
+        align-items:center;
+
+    }
+
+}
+
+@media (max-width:768px){
+
+    .hostess-section{
+
+        padding:90px 0;
+
+    }
+
+    .hostess-title{
+
+        font-size:2.4rem;
+
+    }
+
+}
+
+@media (max-width:576px){
+
+    .hostess-section{
+
+        padding:70px 0;
+
+    }
+
+    .hostess-title{
+
+        font-size:2rem;
+
+    }
+
+}

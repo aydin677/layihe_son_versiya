@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Back to Sign In</title>
+
+    <link rel="stylesheet" href="../../styles/pages/auth/back_to_sign_in.css">
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <!-- LANGUAGE SWITCH -->
+        <div class="lang-switch" id="langToggle">
+
+            <button type="button" data-lang-btn="az">
+                <img src="../../assets/images/flags/az.png" alt="AZ">
+                <span>AZ</span>
+            </button>
+
+            <button type="button" data-lang-btn="en">
+                <img src="../../assets/images/flags/en.svg" alt="EN">
+                <span>EN</span>
+            </button>
+
+            <button type="button" data-lang-btn="ru">
+                <img src="../../assets/images/flags/ru.png" alt="RU">
+                <span>RU</span>
+            </button>
+
+        </div>
+
+        <!-- LEFT -->
+        <section class="auth-visual">
+
+            <video id="loginVideo" class="hostess-video" muted playsinline>
+            </video>
+
+        </section>
+
+        <!-- RIGHT -->
+        <section class="auth-form">
+            <div class="login-card">
+                <h1 data-lang="login_title"></h1>
+
+                <p class="subtitle" data-lang="login_subtitle"></p>
+
+                <form id="loginForm">
+
+                    <!-- İştirakçı nömrəsi -->
+                    <input id="participantNumber" type="text" data-lang-placeholder="participant_number" required>
+
+                    <!-- Şifrə -->
+                    <div class="password-field">
+
+                        <input id="password" type="password" data-lang-placeholder="password" required>
+
+                        <span class="toggle-password">
+
+                            <img src="../../assets/images/icons/eye.svg" alt="Toggle password">
+
+                        </span>
+                    </div>
+
+                    <!-- Məni xatırla -->
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        <span data-lang="remember_me"></span>
+                    </label>
+
+                    <!-- Unutdum -->
+                    <a href="#" id="forgotAccount" class="forgot-password" data-lang="forgot_password"></a>
+
+                    <!-- Daxil ol -->
+                    <button type="submit" data-lang="sign_in"></button>
+
+                </form>
+
+
+            </div>
+        </section>
+
+    </div>
+
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/pages/auth/back_to_sign_in.js"></script>
+
+</body>
+
+</html>

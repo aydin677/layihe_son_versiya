@@ -1,0 +1,78 @@
+/* =========================
+   GOOGLE FONT
+========================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+/* =========================
+   IMPORTS
+========================= */
+
+@import "../../components_of_home/header.css";
+
+@import "../../components_of_home/hero.css";
+
+@import "../../components_of_home/hostess.css";
+
+@import "../../components_of_home/booking_search.css";
+
+@import "../../components_of_home/destinations.css";
+
+@import "../../components_of_home/services.css";
+
+@import "../../components_of_home/why_choose_us.css";
+
+@import "../../components_of_home/contact.css";
+
+@import "../../components_of_home/footer.css";
+
+/* =========================
+   RESET
+========================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+
+    font-family:"Inter",sans-serif;
+
+    background:#071320;
+
+    color:#ffffff;
+
+    overflow-x:hidden;
+
+}
+
+a{
+
+    text-decoration:none;
+
+    color:inherit;
+
+}
+
+img{
+
+    display:block;
+
+    max-width:100%;
+
+}
+
+button,
+input,
+select,
+textarea{
+
+    font:inherit;
+
+}
