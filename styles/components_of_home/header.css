@@ -278,7 +278,7 @@
 
 .sign-in-btn,
 
-.book-flight-btn{
+.flight-booking-btn{
 
     height:48px;
 
@@ -316,7 +316,7 @@ transform:translateY(-2px);
 
 }
 
-.book-flight-btn{
+.flight-booking-btn{
 
     padding:0 28px;
 
@@ -326,7 +326,7 @@ transform:translateY(-2px);
 
 }
 
-.book-flight-btn:hover{
+.flight-booking-btn:hover{
 
     transform:translateY(-2px);
     background: #E8C905;
@@ -487,7 +487,7 @@ transform:translateY(-2px);
     }
 
     .mobile-actions .mobile-sign-in,
-    .mobile-actions .mobile-book-flight{
+    .mobile-actions .mobile-flight-booking{
 
         display:flex;
 
@@ -529,7 +529,7 @@ transform:translateY(-2px);
 
     /* BOOK FLIGHT */
 
-    .mobile-actions .mobile-book-flight{
+    .mobile-actions .mobile-flight-booking{
 
         background:#E8C905;
 
@@ -537,7 +537,7 @@ transform:translateY(-2px);
 
     }
 
-    .mobile-actions .mobile-book-flight:hover{
+    .mobile-actions .mobile-flight-booking:hover{
 
         background:#E8C905;
 
@@ -571,7 +571,7 @@ transform:translateY(-2px);
     }
 
     .sign-in-btn,
-    .book-flight-btn{
+    .flight-booking-btn{
 
         display:none;
 

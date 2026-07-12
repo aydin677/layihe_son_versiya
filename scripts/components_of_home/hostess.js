@@ -9,25 +9,35 @@ export function initHostessVideo() {
 
     if (!section || !video) return;
 
+    let played = false;
+
     function checkVideo() {
 
         const rect = section.getBoundingClientRect();
 
-        const visible =
-            rect.top < window.innerHeight * 0.7 &&
-            rect.bottom > window.innerHeight * 0.3;
+        // Section ekrandadır
+        const inView =
+            rect.top < window.innerHeight &&
+            rect.bottom > 0;
 
-        if (visible) {
+        // Section tamamilə ekrandan çıxıb
+        const outOfView =
+            rect.bottom <= 0 ||
+            rect.top >= window.innerHeight;
 
-            if (video.paused) {
+        if (inView && !played) {
 
-                video.currentTime = 0;
+            played = true;
 
-                video.play().catch(() => {});
+            video.currentTime = 0;
 
-            }
+            video.play().catch(() => {});
 
-        } else {
+        }
+
+        if (outOfView) {
+
+            played = false;
 
             video.pause();
 
@@ -38,13 +48,10 @@ export function initHostessVideo() {
     }
 
     video.pause();
-
     video.currentTime = 0;
 
     window.addEventListener("scroll", checkVideo, { passive: true });
-
     window.addEventListener("resize", checkVideo);
-
     window.addEventListener("load", checkVideo);
 
     checkVideo();

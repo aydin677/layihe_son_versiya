@@ -87,12 +87,20 @@ form{
     flex-direction:column;
 }
 
-label{
+/* =========================
+   LABEL
+========================= */
+
+#forgotForm label{
     color:#ffffff;
     font-size:14px;
     font-weight:600;
     margin-bottom:6px;
 }
+
+/* =========================
+   INPUT
+========================= */
 
 input{
     width:100%;
@@ -110,8 +118,12 @@ input{
     margin-bottom:0;
 }
 
+/* =========================
+   INPUT FOCUS
+========================= */
+
 input:focus{
-    box-shadow:0 0 0 3px rgba(255, 255, 255, 0.15);
+    box-shadow:0 0 0 3px #E8C905
 }
 
 button[type="submit"]{

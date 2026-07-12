@@ -1,12 +1,13 @@
 {
-    "imports": [
-        "header",
-        "booking",
-        "destinations",
-        "flights",
-        "footer",
-        "hotels",
-        "contact",
-        "why_choose_us"
-    ]
+  "imports": [
+    "header",
+    "about_us",
+    "flight_booking",
+    "destinations",
+    "services",
+    "why_choose_us",
+    "contact",
+    "footer",
+    "hero"
+  ]
 }

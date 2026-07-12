@@ -1,11 +1,11 @@
 {
     "nav_home": "Home",
-    "nav_about": "About us",
-    "nav_flights": "Flights",
+    "nav_about": "About Us",
+    "nav_flight_booking": "Search for Flights",
     "nav_destinations": "Destinations",
     "nav_services": "Services",
-    "nav_whychooseus": "Why choose us?",
+    "nav_whychooseus": "Why Choose Us?",
     "nav_contact": "Contact",
-    "sign_in": "Sign In",
-    "book_flight": "Book Flight"
+    "sign_in": "Sign in",
+    "flight_booking": "Book flight"
 }

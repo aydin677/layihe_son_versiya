@@ -13,8 +13,6 @@ function getLanguageFile() {
 
     if (path.includes("/pages/profile/")) return "profile";
 
-    if (path.includes("/pages/booking/")) return "booking";
-
     if (path.includes("/pages/errors/")) return "errors";
 
     return "home";

@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
 import "../../components_of_home/header.js";
 import "../../components_of_home/hero.js";
 import "../../components_of_home/hostess.js";
-import "../../components_of_home/booking_search.js";
+import "../../components_of_home/flight_booking.js";
 import "../../components_of_home/destinations.js";
 import "../../components_of_home/services.js";
 import "../../components_of_home/why_choose_us.js";

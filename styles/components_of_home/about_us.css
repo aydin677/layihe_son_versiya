@@ -3,17 +3,17 @@
 ========================= */
 
 .hostess-section{
-
     position:relative;
-
     width:100%;
-
-    padding:120px 0;
-
-    background: #0a2342;
-
+    min-height:calc(100vh - 88px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#0A2342;
+    padding:24px 36px;
+    box-sizing:border-box;
+    scroll-margin-top:88px;
     overflow:hidden;
-
 }
 
 /* =========================
@@ -21,19 +21,12 @@
 ========================= */
 
 .hostess-container{
-
     width:min(1600px,92%);
-
     margin:auto;
-
     display:grid;
-
     grid-template-columns:1fr 1fr;
-
     align-items:center;
-
-    gap:80px;
-
+    gap:56px;
 }
 
 /* =========================
@@ -41,29 +34,18 @@
 ========================= */
 
 .hostess-media{
-
     display:flex;
-
     justify-content:center;
-
     align-items:center;
-
 }
 
 .hostess-video{
-
-    width:60%;
-    max-width:520px;
-
-    border-radius:24px;
-    
-    border:5px solid #E8C905;
-
+    width:52%;
+    max-width:430px;
+    border-radius:20px;
+    border:4px solid #E8C905;
     object-fit:cover;
-
-    box-shadow:
-        0 1px 10px #ffffff;
-
+    box-shadow:0 1px 10px #FFFFFF;
 }
 
 /* =========================
@@ -71,15 +53,10 @@
 ========================= */
 
 .hostess-content{
-
     display:flex;
-
     flex-direction:column;
-
     align-items:flex-start;
-
-    gap:24px;
-
+    gap:18px;
 }
 
 /* =========================
@@ -87,19 +64,12 @@
 ========================= */
 
 .hostess-badge{
-
-    padding:8px 18px;
-
+    padding:6px 16px;
     border-radius:999px;
-
-    background:#FFFFFF;
-
-    color:#0a2342;
-
-    font-size:.9rem;
-
+    background:#E8C905;
+    color:#FFFFFF;
+    font-size:.82rem;
     font-weight:600;
-
 }
 
 /* =========================
@@ -107,15 +77,10 @@
 ========================= */
 
 .hostess-title{
-
-    font-size:3rem;
-
+    font-size:2.35rem;
     font-weight:700;
-
-    line-height:1.2;
-
+    line-height:1.15;
     color:#E8C905;
-
 }
 
 /* =========================
@@ -123,13 +88,9 @@
 ========================= */
 
 .hostess-description{
-
-    font-size:1.05rem;
-
-    line-height:1.8;
-
+    font-size:.9rem;
+    line-height:1.6;
     color:#FFFFFF;
-
 }
 
 /* =========================
@@ -137,41 +98,26 @@
 ========================= */
 
 .hostess-features{
-
     display:flex;
-
     flex-direction:column;
-
-    gap:18px;
-
+    gap:14px;
 }
 
 .hostess-feature{
-
     display:flex;
-
     align-items:center;
-
-    gap:14px;
-
+    gap:12px;
 }
 
 .hostess-feature span{
-
     color:#E8C905;
-
-    font-size:1.2rem;
-
+    font-size:1rem;
     font-weight:700;
-
 }
 
 .hostess-feature p{
-
     color:#FFFFFF;
-
-    font-size:1rem;
-
+    font-size:.88rem;
 }
 
 /* =========================
@@ -179,38 +125,28 @@
 ========================= */
 
 .hostess-sign-in-btn{
-
-    margin-top:12px;
-
+    margin-top:8px;
     display:inline-flex;
-
     justify-content:center;
-
     align-items:center;
+    padding:13px 28px;
 
-    padding:16px 34px;
+    border-radius:10px;
+    border:3px solid #E8C905;
+    background:#FFFFFF;
+    color:#0A2342;
+    box-shadow: 0 3px 14px #FFFFFF;
 
-    border-radius:12px;
-
-    background:#ffffff;
-
-    color:#0a2342;
-
-    font-size:1rem;
-
+    font-size:.9rem;
     font-weight:700;
-
     text-decoration:none;
-
     transition:.3s;
-
 }
 
 .hostess-sign-in-btn:hover{
-
     transform:translateY(-3px);
-    background: #E8C905;
-    color: #FFFFFF;
+    background:#E8C905;
+    color:#FFFFFF;
 }
 
 /* =========================
@@ -219,20 +155,24 @@
 
 @media (max-width:992px){
 
+    .hostess-section{
+        padding:30px 24px;
+        min-height:auto;
+    }
+
     .hostess-container{
-
         grid-template-columns:1fr;
-
-        gap:60px;
-
+        gap:42px;
     }
 
     .hostess-content{
-
         text-align:center;
-
         align-items:center;
+    }
 
+    .hostess-video{
+        width:60%;
+        max-width:360px;
     }
 
 }
@@ -240,15 +180,17 @@
 @media (max-width:768px){
 
     .hostess-section{
-
-        padding:90px 0;
-
+        min-height:calc(100vh - 76px);
+        padding:24px 18px;
+        scroll-margin-top:76px;
     }
 
     .hostess-title{
+        font-size:2rem;
+    }
 
-        font-size:2.4rem;
-
+    .hostess-description{
+        font-size:.85rem;
     }
 
 }
@@ -256,15 +198,21 @@
 @media (max-width:576px){
 
     .hostess-section{
-
-        padding:70px 0;
-
+        padding:16px 12px;
     }
 
     .hostess-title{
+        font-size:1.7rem;
+    }
 
-        font-size:2rem;
+    .hostess-video{
+        width:72%;
+        max-width:300px;
+        border-radius:18px;
+    }
 
+    .hostess-sign-in-btn{
+        width:100%;
     }
 
 }

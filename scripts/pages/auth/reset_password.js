@@ -8,15 +8,11 @@ const toggles = document.querySelectorAll(".toggle-password");
    INTRO VIDEO
 ========================= */
 
-/* =========================
-   INTRO VIDEO
-========================= */
-
 const PAUSE_TIME = 0.4;
 
 if (video) {
 
-    video.src = "../../assets/videos/hostess/reset_1.mp4";
+    video.src = "../../assets/videos/hostess/reset_password.mp4";
     video.load();
 
     video.addEventListener("loadedmetadata", () => {

@@ -13,6 +13,23 @@
 
 }
 
+.hero-description{
+    margin-bottom:20px;
+}
+
+.hero-actions{
+    margin-bottom:20px;
+    color: #E8C905;
+}
+
+.hero-actions:hover{
+    text-decoration: underline;
+}
+
+.hero-actions:last-of-type{
+    margin-bottom:00;
+}
+
 /* =========================
    HERO VIDEO
 ========================= */

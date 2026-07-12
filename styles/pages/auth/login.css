@@ -61,6 +61,18 @@ body {
 }
 
 /* =========================
+   LABEL
+========================= */
+
+#loginForm label{
+    display:block;
+    margin:8px 0 6px;
+    color:#FFFFFF;
+    font-size:13px;
+    font-weight:600;
+}
+
+/* =========================
    CARD (NEW REQUIRED WRAPPER LOOK)
    → sənin istədiyin "navy blue rounded box"
 ========================= */
@@ -99,7 +111,7 @@ body {
 }
 
 /* =========================
-   INPUTS (LIGHT STYLE INSIDE DARK CARD)
+   INPUT
 ========================= */
 
 .auth-form input {
@@ -113,6 +125,14 @@ body {
     outline: none;
 
     font-size: 14px;
+}
+
+/* =========================
+   INPUT FOCUS
+========================= */
+
+input:focus{
+    box-shadow:0 0 0 3px #E8C905
 }
 
 /* =========================
@@ -234,6 +254,7 @@ body {
 
 .switch-text a:hover{
     text-decoration:underline;
+    color:#E8C905;
 }
 
 /* =========================
