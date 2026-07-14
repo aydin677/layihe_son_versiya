@@ -99,16 +99,48 @@
 }
 
 /* =========================
+   SOCIAL MEDIA
+========================= */
+
+.footer-column ul li a{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.footer-column ul li a img{
+    width:28px;
+    height:28px;
+    object-fit:cover;
+    border-radius:50%;
+    flex-shrink:0;
+}
+
+.footer-column ul li a span{
+    display:inline-block;
+}
+
+.footer-column ul li a img{
+    transition:.25s;
+}
+
+.footer-column ul li a:hover img{
+    transform:scale(1.15);
+}
+
+/* =========================
    BOTTOM
 ========================= */
 
 .footer-bottom{
-    width:min(1600px,92%);
+    width:100%;
     margin:18px auto 0;
+    padding:0 40px;
     display:flex;
     justify-content:space-between;
     align-items:center;
-    gap:20px;
+    gap:40px;
+    box-sizing:border-box;
 }
 
 .footer-bottom p,
@@ -157,10 +189,12 @@
     }
 
     .footer-bottom{
-        flex-direction:column;
-        text-align:center;
-        gap:10px;
-    }
+    width:100%;
+    padding:0;
+    flex-direction:column;
+    text-align:center;
+    gap:10px;
+}
 
 }
 

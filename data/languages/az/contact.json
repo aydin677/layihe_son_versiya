@@ -1,3 +1,21 @@
 {
-    
+  "contact_badge": "Əlaqə",
+  "contact_title": "Bizimlə Əlaqə Saxlayın",
+  "contact_description": "Uçuşlar, rezervasiyalar və ya xidmətlərimizlə bağlı sualınız var? Bizə mesaj göndərin, komandamız ən qısa zamanda sizinlə əlaqə saxlayacaq.",
+
+  "contact_card_title": "Mesaj Göndərin",
+
+  "contact_full_name_label": "Ad və soyad",
+  "contact_full_name_placeholder": "Ad və soyad",
+
+  "contact_email_label": "E-poçt ünvanı",
+  "contact_email_placeholder": "E-poçt ünvanı",
+
+  "contact_subject_label": "Mövzu",
+  "contact_subject_placeholder": "Mövzu",
+
+  "contact_message_label": "Mesaj",
+  "contact_message_placeholder": "Mesaj",
+
+  "contact_send_button": "Mesaj göndər"
 }

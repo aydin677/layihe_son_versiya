@@ -1,3 +1,23 @@
 {
-    
+  "destinations_badge": "İstiqamətlər",
+  "destinations_title": "Ən Populyar Marşrutlarımızı Kəşf Edin",
+  "destinations_description": "Dünyanın möhtəşəm istiqamətlərini kəşf edin və növbəti unudulmaz səyahətinizi rezervasiya edin.",
+
+  "destinations_paris": "Paris",
+  "destinations_france": "Fransa",
+
+  "destinations_dubai": "Dubay",
+  "destinations_united_arab_emirates": "Birləşmiş Ərəb Əmirlikləri",
+
+  "destinations_london": "London",
+  "destinations_united_kingdom": "Birləşmiş Krallıq",
+
+  "destinations_tokyo": "Tokio",
+  "destinations_japan": "Yaponiya",
+
+  "destinations_istanbul": "İstanbul",
+  "destinations_turkiye": "Türkiyə",
+
+  "destinations_new_york": "Nyu-York",
+  "destinations_united_states": "Amerika Birləşmiş Ştatları"
 }

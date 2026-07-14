@@ -1,3 +1,23 @@
 {
-    
+  "destinations_badge": "Destinations",
+  "destinations_title": "Discover Our Most Popular Routes",
+  "destinations_description": "Discover breathtaking destinations around the world and book your next unforgettable journey.",
+
+  "destinations_paris": "Paris",
+  "destinations_france": "France",
+
+  "destinations_dubai": "Dubai",
+  "destinations_united_arab_emirates": "United Arab Emirates",
+
+  "destinations_london": "London",
+  "destinations_united_kingdom": "United Kingdom",
+
+  "destinations_tokyo": "Tokyo",
+  "destinations_japan": "Japan",
+
+  "destinations_istanbul": "Istanbul",
+  "destinations_turkiye": "Türkiye",
+
+  "destinations_new_york": "New York",
+  "destinations_united_states": "United States of America"
 }

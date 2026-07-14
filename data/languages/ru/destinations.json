@@ -1,3 +1,23 @@
 {
-    
+  "destinations_badge": "Направления",
+  "destinations_title": "Откройте Наши Самые Популярные Маршруты",
+  "destinations_description": "Откройте для себя захватывающие направления по всему миру и забронируйте своё следующее незабываемое путешествие.",
+
+  "destinations_paris": "Париж",
+  "destinations_france": "Франция",
+
+  "destinations_dubai": "Дубай",
+  "destinations_united_arab_emirates": "Объединённые Арабские Эмираты",
+
+  "destinations_london": "Лондон",
+  "destinations_united_kingdom": "Великобритания",
+
+  "destinations_tokyo": "Токио",
+  "destinations_japan": "Япония",
+
+  "destinations_istanbul": "Стамбул",
+  "destinations_turkiye": "Турция",
+
+  "destinations_new_york": "Нью-Йорк",
+  "destinations_united_states": "Соединенные Штаты Америки"
 }

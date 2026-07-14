@@ -84,14 +84,14 @@
     background:#FFFFFF;
     color:#0A2342;
     border-radius:18px;
-    min-height:285px;
-    padding:12px;
+    min-height:370px;
+    padding:20px;
     display:flex;
     flex-direction:column;
     align-items:center;
     justify-content:flex-start;
     text-align:center;
-    gap:8px;
+    gap:14px;
     transition:.3s;
     border:3px solid #0A2342;
     box-shadow:0 7px 28px #0A2342;
@@ -121,19 +121,22 @@
 
 .service-icon{
     width:100%;
-    max-width:120px;
+    max-width:230px;
     aspect-ratio:1/1;
     display:flex;
     align-items:center;
     justify-content:center;
-    margin:0 auto 4px;
+    margin:0 auto 8px;
     flex-shrink:0;
+    overflow:hidden;
+    border-radius:14px;
 }
 
 .service-icon img{
     width:100%;
     height:100%;
-    object-fit:contain;
+    object-fit:cover;
+    border-radius:14px;
 }
 
 /* =========================
@@ -149,7 +152,15 @@
 
     .services-grid{
         grid-template-columns:repeat(3,1fr);
-        gap:16px;
+        gap:18px;
+    }
+
+    .service-card{
+        min-height:350px;
+    }
+
+    .service-icon{
+        max-width:210px;
     }
 
 }
@@ -162,6 +173,10 @@
 
     .services-grid{
         grid-template-columns:repeat(2,1fr);
+    }
+
+    .service-icon{
+        max-width:180px;
     }
 
 }
@@ -199,12 +214,12 @@
     }
 
     .service-card{
-        min-height:250px;
+        min-height:300px;
         border-radius:16px;
     }
 
     .service-icon{
-        max-width:105px;
+        max-width:140px;
     }
 
 }

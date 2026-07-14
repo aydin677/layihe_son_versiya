@@ -1,3 +1,23 @@
 {
-    
+  "services_badge": "Services",
+  "services_title": "Everything You Need Before You Fly",
+  "services_description": "Discover a complete travel experience with services designed to make every journey comfortable, secure, and unforgettable.",
+
+  "services_check_in_title": "Check-In",
+  "services_check_in_description": "Save time by checking in online before arriving at the airport.",
+
+  "services_baggage_services_title": "Baggage Services",
+  "services_baggage_services_description": "Manage baggage allowances and additional luggage with ease.",
+
+  "services_support_title": "24/7 Support",
+  "services_support_description": "Our support team is available anytime to assist your journey.",
+
+  "services_in_flight_meals_title": "In-Flight Meals",
+  "services_in_flight_meals_description": "Enjoy a variety of freshly prepared meals and beverages, carefully selected to make your flight more enjoyable.",
+
+  "services_seat_selection_title": "Seat Selection",
+  "services_seat_selection_description": "Choose your preferred seat quickly and easily before your flight.",
+
+  "services_special_assistance_title": "Special Assistance",
+  "services_special_assistance_description": "We provide dedicated support for passengers requiring extra assistance, including seniors, children, and travelers with disabilities."
 }

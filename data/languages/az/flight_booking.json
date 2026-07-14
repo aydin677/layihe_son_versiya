@@ -1,3 +1,33 @@
 {
-    
+  "flight_booking_badge": "Uçuş Rezervasiyası",
+  "flight_booking_title": "Sizin Üçün Ən Uyğun Uçuşu Tapın",
+  "flight_booking_description": "Təhlükəsiz rezervasiya sistemimiz vasitəsilə uçuşları sürətlə axtarın və rezervasiya edin.",
+
+  "flight_booking_card_title": "Uçuşları Axtar",
+
+  "flight_booking_from_label": "Haradan",
+  "flight_booking_from_placeholder": "Gediş şəhəri",
+
+  "flight_booking_to_label": "Haraya",
+  "flight_booking_to_placeholder": "Təyinat şəhəri",
+
+  "flight_booking_departure_label": "Gediş tarixi",
+  "flight_booking_return_label": "Qayıdış tarixi",
+
+  "flight_booking_passengers_label": "Sərnişinlər",
+
+  "flight_booking_passenger_1": "1 sərnişin",
+  "flight_booking_passenger_2": "2 sərnişin",
+  "flight_booking_passenger_3": "3 sərnişin",
+  "flight_booking_passenger_4": "4 sərnişin",
+  "flight_booking_passenger_5": "5+ sərnişin",
+
+  "flight_booking_class_label": "Sinif",
+
+  "flight_booking_economy": "Ekonom",
+  "flight_booking_premium_economy": "Premium ekonom",
+  "flight_booking_business": "Biznes",
+  "flight_booking_first_class": "Birinci sinif",
+
+  "flight_booking_search_button": "Uçuşları tap"
 }

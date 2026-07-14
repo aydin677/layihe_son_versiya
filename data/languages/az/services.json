@@ -1,3 +1,23 @@
 {
-    
+  "services_badge": "Xidmətlər",
+  "services_title": "Uçuşdan Əvvəl Ehtiyacınız Olan Hər Şey",
+  "services_description": "Hər bir səyahəti rahat, təhlükəsiz və unudulmaz etmək üçün hazırlanmış xidmətlərlə tam səyahət təcrübəsini kəşf edin.",
+
+  "services_check_in_title": "Qeydiyyat",
+  "services_check_in_description": "Hava limanına gəlməzdən əvvəl onlayn qeydiyyatdan keçərək vaxtınıza qənaət edin.",
+
+  "services_baggage_services_title": "Baqaj Xidmətləri",
+  "services_baggage_services_description": "Baqaj limitinizi və əlavə baqaj xidmətlərini rahatlıqla idarə edin.",
+
+  "services_support_title": "24/7 Dəstək",
+  "services_support_description": "Dəstək komandamız səyahətiniz boyunca sizə kömək etmək üçün istənilən vaxt xidmətinizdədir.",
+
+  "services_in_flight_meals_title": "Uçuş Daxili Yeməklər",
+  "services_in_flight_meals_description": "Uçuşunuzu daha xoş etmək üçün diqqətlə seçilmiş müxtəlif təzə yeməklərdən və içkilərdən zövq alın.",
+
+  "services_seat_selection_title": "Oturacaq Seçimi",
+  "services_seat_selection_description": "Uçuşunuzdan əvvəl üstünlük verdiyiniz oturacağı tez və rahat seçin.",
+
+  "services_special_assistance_title": "Xüsusi Yardım",
+  "services_special_assistance_description": "Yaşlılar, uşaqlar və əlilliyi olan sərnişinlər də daxil olmaqla əlavə yardıma ehtiyacı olan sərnişinlər üçün xüsusi dəstək göstəririk."
 }

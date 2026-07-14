@@ -13,8 +13,26 @@
 
 }
 
+.hero-badge{
+    display:inline-block;
+
+    padding:6px 16px;
+    border-radius:999px;
+    background:#E8C905;
+    color:#FFFFFF;
+    font-size:.82rem;
+    font-weight:600;
+
+    margin-bottom:13px;
+}
+
+.hero-title{
+    color: #FFFFFF;
+}
+
 .hero-description{
     margin-bottom:20px;
+    color: #FFFFFF;
 }
 
 .hero-actions{
@@ -24,6 +42,10 @@
 
 .hero-actions:hover{
     text-decoration: underline;
+}
+
+.hero-stat{
+    color: #FFFFFF;
 }
 
 .hero-actions:last-of-type{

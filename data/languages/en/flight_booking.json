@@ -1,3 +1,33 @@
 {
-    
+  "flight_booking_badge": "Flight Booking",
+  "flight_booking_title": "Find Your Perfect Flight",
+  "flight_booking_description": "Search and book flights quickly with our secure booking system.",
+
+  "flight_booking_card_title": "Search for Flights",
+
+  "flight_booking_from_label": "From",
+  "flight_booking_from_placeholder": "Departure city",
+
+  "flight_booking_to_label": "To",
+  "flight_booking_to_placeholder": "Destination city",
+
+  "flight_booking_departure_label": "Departure date",
+  "flight_booking_return_label": "Return date",
+
+  "flight_booking_passengers_label": "Passengers",
+
+  "flight_booking_passenger_1": "1 passenger",
+  "flight_booking_passenger_2": "2 passengers",
+  "flight_booking_passenger_3": "3 passengers",
+  "flight_booking_passenger_4": "4 passengers",
+  "flight_booking_passenger_5": "5+ passengers",
+
+  "flight_booking_class_label": "Class",
+
+  "flight_booking_economy": "Economy",
+  "flight_booking_premium_economy": "Premium economy",
+  "flight_booking_business": "Business",
+  "flight_booking_first_class": "First class",
+
+  "flight_booking_search_button": "Find flights"
 }

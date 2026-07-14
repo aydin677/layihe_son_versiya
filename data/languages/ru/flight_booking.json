@@ -1,3 +1,33 @@
 {
-    
+  "flight_booking_badge": "Бронирование Рейсов",
+  "flight_booking_title": "Найдите Идеальный Рейс",
+  "flight_booking_description": "Быстро находите и бронируйте рейсы с помощью нашей безопасной системы бронирования.",
+
+  "flight_booking_card_title": "Поиск Рейсов",
+
+  "flight_booking_from_label": "Откуда",
+  "flight_booking_from_placeholder": "Город отправления",
+
+  "flight_booking_to_label": "Куда",
+  "flight_booking_to_placeholder": "Город назначения",
+
+  "flight_booking_departure_label": "Дата вылета",
+  "flight_booking_return_label": "Дата возвращения",
+
+  "flight_booking_passengers_label": "Пассажиры",
+
+  "flight_booking_passenger_1": "1 пассажир",
+  "flight_booking_passenger_2": "2 пассажира",
+  "flight_booking_passenger_3": "3 пассажира",
+  "flight_booking_passenger_4": "4 пассажира",
+  "flight_booking_passenger_5": "5+ пассажиров",
+
+  "flight_booking_class_label": "Класс",
+
+  "flight_booking_economy": "Эконом",
+  "flight_booking_premium_economy": "Премиум эконом",
+  "flight_booking_business": "Бизнес",
+  "flight_booking_first_class": "Первый класс",
+
+  "flight_booking_search_button": "Найти рейсы"
 }

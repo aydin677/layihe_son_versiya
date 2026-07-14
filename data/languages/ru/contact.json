@@ -1,3 +1,21 @@
 {
-    
+  "contact_badge": "Контакты",
+  "contact_title": "Свяжитесь с Нами",
+  "contact_description": "У вас есть вопрос о рейсах, бронировании или наших услугах? Отправьте нам сообщение, и наша команда свяжется с вами как можно скорее.",
+
+  "contact_card_title": "Отправить Сообщение",
+
+  "contact_full_name_label": "Имя и фамилия",
+  "contact_full_name_placeholder": "Имя и фамилия",
+
+  "contact_email_label": "Адрес электронной почты",
+  "contact_email_placeholder": "Адрес электронной почты",
+
+  "contact_subject_label": "Тема",
+  "contact_subject_placeholder": "Тема",
+
+  "contact_message_label": "Сообщение",
+  "contact_message_placeholder": "Сообщение",
+
+  "contact_send_button": "Отправить сообщение"
 }
