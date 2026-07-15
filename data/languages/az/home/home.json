@@ -1,0 +1,13 @@
+{
+    "imports":[
+        "components_of_home/header",
+        "components_of_home/hero",
+        "components_of_home/about_us",
+        "components_of_home/flight_booking",
+        "components_of_home/destinations",
+        "components_of_home/services",
+        "components_of_home/why_choose_us",
+        "components_of_home/contact",
+        "components_of_home/footer"
+    ]
+}

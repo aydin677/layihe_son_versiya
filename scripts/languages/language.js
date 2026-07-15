@@ -9,13 +9,22 @@ function getLanguageFile() {
 
     const path = window.location.pathname.toLowerCase();
 
-    if (path.includes("/pages/auth/")) return "auth";
+    if (path.includes("/pages/auth/"))
+        return { folder: "auth", file: "auth" };
 
-    if (path.includes("/pages/profile/")) return "profile";
+    if (path.includes("/pages/errors/"))
+        return { folder: "errors", file: "errors" };
 
-    if (path.includes("/pages/errors/")) return "errors";
+    if (path.includes("/pages/home/"))
+        return { folder: "home", file: "home" };
 
-    return "home";
+    if (path.includes("/pages/flight_booking/"))
+        return { folder: "flight_booking", file: "flight_booking" };
+
+    if (path.includes("/pages/legal/"))
+        return { folder: "legal", file: "legal" };
+
+    return { folder: "home", file: "home" };
 }
 
 /* =========================
@@ -29,7 +38,7 @@ async function loadLanguage(lang) {
         const page = getLanguageFile();
 
         const pageRes = await fetch(
-            `../../data/languages/${lang}/${page}.json`
+            `../../data/languages/${lang}/${page.folder}/${page.file}.json`
         );
 
         const pageData = await pageRes.json();
