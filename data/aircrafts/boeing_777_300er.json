@@ -1,0 +1,110 @@
+{
+  "model": "Boeing 777-300ER",
+
+  "cabinClasses": {
+
+    "Economy": {
+
+      "layout": "3-4-3",
+      "rows": 45,
+
+      "seatLetters": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "J",
+        "K"
+      ],
+
+      "seatTypes": {
+        "window": ["A","K"],
+        "aisle": ["C","D","G","H"],
+        "middle": ["B","E","F","J"]
+      },
+
+      "exitRows": [23,24],
+      "wingRows": [21,22,23,24,25]
+
+    },
+
+
+    "Premium Economy": {
+
+      "layout": "2-4-2",
+      "rows": 8,
+
+      "seatLetters": [
+        "A",
+        "B",
+        "D",
+        "E",
+        "F",
+        "G",
+        "J",
+        "K"
+      ],
+
+      "seatTypes": {
+        "window": ["A","K"],
+        "aisle": ["D","G"],
+        "middle": ["B","E","F","J"]
+      },
+
+      "exitRows": [],
+      "wingRows": []
+
+    },
+
+
+    "Business": {
+
+      "layout": "1-2-1",
+      "rows": 10,
+
+      "seatLetters": [
+        "A",
+        "D",
+        "G",
+        "K"
+      ],
+
+      "seatTypes": {
+        "window": ["A","K"],
+        "aisle": ["D","G"]
+      },
+
+      "exitRows": [],
+      "wingRows": []
+
+    },
+
+
+    "First": {
+
+      "layout": "1-2-1",
+      "rows": 2,
+
+      "seatLetters": [
+        "A",
+        "D",
+        "G",
+        "K"
+      ],
+
+      "seatTypes": {
+        "window": ["A","K"],
+        "aisle": ["D","G"]
+      },
+
+      "exitRows": [],
+      "wingRows": []
+
+    }
+
+  }
+}

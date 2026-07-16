@@ -2,9 +2,11 @@
    LANGUAGE SWITCH BUTTONS
 ========================= */
 .lang-switch {
-    position: absolute;
+    position: fixed;
     top: 16px;
     right: 16px;
+
+    z-index:99999;
 
     display: flex;
     gap: 6px;
@@ -38,13 +40,13 @@
 
 /* HOVER */
 .lang-switch button:hover {
-    background: rgba(10, 35, 66, 0.08);
+    background: rgba(45, 126, 225, 0.08);
 }
 
 /* ACTIVE */
 .lang-switch button.active {
     background: #0A2342;
-    color: #fff;
+    color: #FFFFFF;
 }
 
 /* FLAG SIZE */

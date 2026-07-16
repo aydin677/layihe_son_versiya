@@ -108,3 +108,21 @@ if (registerLink && video) {
     });
 
 }
+
+/* =========================
+   BACK BUTTON
+========================= */
+
+const backButton = document.getElementById("backButton");
+
+if (backButton) {
+
+    backButton.addEventListener("click", (e) => {
+
+        e.preventDefault();
+
+        history.back();
+
+    });
+
+}

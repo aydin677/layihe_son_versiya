@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Seat Selection | Eiphorus Airlines</title>
+
+    <!-- PAGE CSS -->
+
+    <link rel="stylesheet" href="../../styles/pages/services/seat_selection.css">
+
+    <!-- LANGUAGE -->
+
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
+
+</head>
+
+<body>
+
+    <!-- =========================
+         LANGUAGE
+    ========================= -->
+
+    <div class="lang-switch">
+
+        <button type="button" data-lang-btn="az">
+
+            <img src="../../assets/images/flags/az.png" alt="AZ">
+
+            <span>AZ</span>
+
+        </button>
+
+        <button type="button" data-lang-btn="en">
+
+            <img src="../../assets/images/flags/en.svg" alt="EN">
+
+            <span>EN</span>
+
+        </button>
+
+        <button type="button" data-lang-btn="ru">
+
+            <img src="../../assets/images/flags/ru.png" alt="RU">
+
+            <span>RU</span>
+
+        </button>
+
+    </div>
+
+    <!-- =========================
+         MAIN
+    ========================= -->
+
+    <main class="seat-selection-container">
+
+        <!-- LEFT -->
+
+        <section class="left-panel">
+
+            <img src="../../assets/images/services/seat_selection.jpeg" alt="Seat Selection">
+
+        </section>
+
+        <!-- RIGHT -->
+
+        <section class="right-panel">
+
+            <!-- HEADER -->
+
+            <div class="page-header">
+
+                <a href="#" id="backButton" class="back-button">
+
+                    <span>←</span>
+
+                    <span>Back</span>
+
+                </a>
+
+                <h1>
+
+                    Seat Selection
+
+                </h1>
+
+                <p>
+
+                    Choose your preferred seat for this flight.
+
+                </p>
+
+            </div>
+
+            <!-- FLIGHT SUMMARY -->
+
+            <section class="flight-summary">
+
+                <h2>
+
+                    Flight Summary
+
+                </h2>
+
+                <div class="summary-grid">
+
+                    <div class="summary-item">
+
+                        <span>Flight</span>
+
+                        <strong id="summaryFlight"></strong>
+
+                    </div>
+
+                    <div class="summary-item">
+
+                        <span>Aircraft</span>
+
+                        <strong id="summaryAircraft"></strong>
+
+                    </div>
+
+                    <div class="summary-item">
+
+                        <span>Cabin class</span>
+
+                        <strong id="summaryCabin"></strong>
+
+                    </div>
+
+                    <div class="summary-item">
+
+                        <span>Route</span>
+
+                        <strong id="summaryRoute"></strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SEAT MAP -->
+
+            <section class="seat-map-section">
+
+                <h2>
+
+                    Select Your Seat
+
+                </h2>
+
+                <div class="seat-legend">
+
+                    <div class="legend-item">
+                        <span class="legend-color available"></span>
+                        <span>Available</span>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color selected"></span>
+                        <span>Selected</span>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color reserved"></span>
+                        <span>Reserved</span>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color confirmed"></span>
+                        <span>Confirmed</span>
+                    </div>
+
+                    <div class="legend-item">
+                        <span class="legend-color occupied"></span>
+                        <span>Occupied</span>
+                    </div>
+
+                </div>
+
+                <div id="seatMap">
+
+                    <!-- JS -->
+
+                </div>
+
+            </section>
+
+            <!-- CONTINUE -->
+
+            <button id="continueButton" class="continue-button">
+
+                Continue
+
+            </button>
+
+        </section>
+
+    </main>
+
+    <script src="../../scripts/pages/services/seat_selection.js"></script>
+
+    <script src="../../scripts/languages/language.js"></script>
+
+</body>
+
+</html>

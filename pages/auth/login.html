@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
+    <title>Login | Eiphorus Airlines</title>
 
     <link rel="stylesheet" href="../../styles/pages/auth/login.css">
     <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
@@ -43,6 +43,17 @@
         <!-- RIGHT -->
         <section class="auth-form">
             <div class="login-card">
+
+                <!-- BACK BUTTON -->
+
+                <a href="#" class="back-button" id="backButton">
+
+                    <span>←</span>
+
+                    <span>Back</span>
+
+                </a>
+
                 <h1 data-lang="login_title"></h1>
 
                 <p class="subtitle" data-lang="login_subtitle"></p>
@@ -50,11 +61,11 @@
                 <form id="loginForm">
 
                     <!-- İştirakçı nömrəsi -->
-                     <label data-lang="participant_number"></label>
+                    <label data-lang="participant_number"></label>
                     <input id="participantNumber" type="text" data-lang-placeholder="participant_number" required>
 
                     <!-- Şifrə -->
-                     <label data-lang="password"></label>
+                    <label data-lang="password"></label>
                     <div class="password-field">
 
                         <input id="password" type="password" data-lang-placeholder="password" required>

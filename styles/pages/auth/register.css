@@ -82,15 +82,29 @@ body{
     padding-right:50px;
 }
 
+/* =========================
+   TOGGLE PASSWORD
+========================= */
+
 .toggle-password{
     position:absolute;
     top:50%;
     right:16px;
     transform:translateY(-50%);
+    display: flex;
+    align-items:center;
+    justify-content:center;
     cursor:pointer;
-    font-size:18px;
-    color:#0A2342;
     z-index:5;
+    
+}
+
+.toggle-password img{
+
+    width:22px;
+    height:22px;
+    object-fit:contain;
+
 }
 
 /* =====================================================
@@ -123,7 +137,14 @@ body{
     font-weight: 700;
 
     cursor: pointer;
-    transition: 0.2s;
+    transition:transform 0.2s;
+}
+
+.auth-form button:hover{
+
+    transform:translateY(-2px);
+    color: #0A2342;
+
 }
 
 /* =========================
@@ -152,12 +173,36 @@ body{
     max-height:92vh;
 
     overflow-y:auto;
-
-    scrollbar-width:none;
 }
 
+/* =====================================================
+   CUSTOM SCROLLBAR
+===================================================== */
+
 .register-card::-webkit-scrollbar{
-    display:none;
+
+    width:8px;
+
+}
+
+.register-card::-webkit-scrollbar-thumb{
+
+    background:#E8C905;
+
+    border-radius:999px;
+
+}
+
+.register-card::-webkit-scrollbar-thumb:hover{
+
+    background:#AFAFAF;
+
+}
+
+.register-card::-webkit-scrollbar-track{
+
+    background:transparent;
+
 }
 
 /* =====================================================
@@ -213,8 +258,11 @@ body{
    INPUT FOCUS
 ========================= */
 
-input:focus{
-    box-shadow:0 0 0 3px #E8C905
+.register-card input:focus,
+.register-card select:focus{
+
+    box-shadow:0 0 0 3px #E8C905;
+
 }
 
 /* =====================================================

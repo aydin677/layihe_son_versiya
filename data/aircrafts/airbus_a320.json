@@ -1,0 +1,48 @@
+{
+  "model": "Airbus A320",
+
+  "cabinClasses": {
+
+    "Economy": {
+
+      "layout": "3-3",
+      "rows": 30,
+
+      "seatLetters": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+
+      "seatTypes": {
+        "window": ["A", "F"],
+        "aisle": ["C", "D"],
+        "middle": ["B", "E"]
+      }
+
+    },
+
+    "Business": {
+
+      "layout": "2-2",
+      "rows": 5,
+
+      "seatLetters": [
+        "A",
+        "C",
+        "D",
+        "F"
+      ],
+
+      "seatTypes": {
+        "window": ["A", "F"],
+        "aisle": ["C", "D"]
+      }
+
+    }
+
+  }
+}

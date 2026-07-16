@@ -59,6 +59,55 @@ body {
     background: #ffffff;
     padding: 0;
 }
+/* =========================
+   BACK BUTTON
+========================= */
+
+.back-button{
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+
+    padding:10px 20px;
+
+    background:#E8C905;
+    color:#FFFFFF;
+
+    border-radius:10px;
+
+    text-decoration:none;
+    font-weight:700;
+    font-size:14px;
+
+    width:max-content;
+
+    transition:.2s;
+
+    margin-bottom:28px;
+
+}
+
+.back-button:hover{
+
+    background:#E8C905;
+
+    transform:translateY(-2px);
+
+}
+
+.back-button span:first-child{
+
+    transition:transform .2s;
+
+}
+
+.back-button:hover span:first-child{
+
+    transform:translateX(-3px);
+
+}
 
 /* =========================
    LABEL
@@ -148,33 +197,28 @@ input:focus{
     padding-right: 42px;
 }
 
+/* =========================
+   TOGGLE PASSWORD
+========================= */
+
 .toggle-password{
-
     position:absolute;
-
     top:50%;
     right:16px;
-
     transform:translateY(-50%);
-
-    width:22px;
-    height:22px;
-
-    display:flex;
+    display: flex;
     align-items:center;
     justify-content:center;
-
     cursor:pointer;
+    z-index:5;
+    
 }
 
 .toggle-password img{
 
-    width:100%;
-    height:100%;
-
+    width:22px;
+    height:22px;
     object-fit:contain;
-
-    pointer-events:none;
 
 }
 
@@ -226,7 +270,7 @@ input:focus{
     color: #ffffff;
 
     font-size: 28px;
-    font-weight: 700;
+    font-weight: 600;
 
     cursor: pointer;
     transition: 0.2s;
@@ -234,6 +278,7 @@ input:focus{
 
 .auth-form button:hover {
     transform: translateY(-1px);
+    color: #0A2342;
 }
 
 /* =========================
@@ -247,7 +292,7 @@ input:focus{
 }
 
 .switch-text a{
-    color:#e8c905;
+    color:#E8C905;
     font-weight:600;
     text-decoration:none;
 }

@@ -10,21 +10,30 @@ function getLanguageFile() {
     const path = window.location.pathname.toLowerCase();
 
     if (path.includes("/pages/auth/"))
-        return { folder: "auth", file: "auth" };
+    return { folder: "auth", file: "auth" };
 
-    if (path.includes("/pages/errors/"))
-        return { folder: "errors", file: "errors" };
+if (path.includes("/pages/errors/"))
+    return { folder: "errors", file: "errors" };
 
-    if (path.includes("/pages/home/"))
-        return { folder: "home", file: "home" };
-
-    if (path.includes("/pages/flight_booking/"))
-        return { folder: "flight_booking", file: "flight_booking" };
-
-    if (path.includes("/pages/legal/"))
-        return { folder: "legal", file: "legal" };
-
+if (path.includes("/pages/home/"))
     return { folder: "home", file: "home" };
+
+if (path.includes("/pages/flight_booking/"))
+    return { folder: "flight_booking", file: "flight_booking" };
+
+if (path.includes("/pages/destinations/"))
+    return { folder: "destinations", file: "destinations" };
+
+if (path.includes("/pages/services/"))
+    return {
+        folder: "services",
+        file: path.split("/").pop().replace(".html", "")
+    };
+
+if (path.includes("/pages/legal/"))
+    return { folder: "legal", file: "legal" };
+
+return { folder: "home", file: "home" };
 }
 
 /* =========================
