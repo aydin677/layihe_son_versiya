@@ -3,7 +3,11 @@
   "flight_booking_title": "Find Your Perfect Flight",
   "flight_booking_description": "Search and book flights quickly with our secure booking system.",
 
-  "flight_booking_card_title": "Search for Flights",
+  "flight_booking_card_title": "Search for Flights:",
+
+  "flight_booking_trip_type_label": "Trip type",
+  "flight_booking_round_trip": "Round trip",
+  "flight_booking_one_way": "One way",
 
   "flight_booking_from_label": "From",
   "flight_booking_from_placeholder": "Departure city",
@@ -20,14 +24,24 @@
   "flight_booking_passenger_2": "2 passengers",
   "flight_booking_passenger_3": "3 passengers",
   "flight_booking_passenger_4": "4 passengers",
-  "flight_booking_passenger_5": "5+ passengers",
+  "flight_booking_passenger_5": "5 passengers",
+  "flight_booking_passenger_6": "6 passengers",
+  "flight_booking_passenger_7": "7 passengers",
+  "flight_booking_passenger_8": "8 passengers",
+  "flight_booking_passenger_9": "9 passengers",
 
-  "flight_booking_class_label": "Class",
+  "flight_booking_class_label": "Cabin class",
 
   "flight_booking_economy": "Economy",
   "flight_booking_premium_economy": "Premium economy",
   "flight_booking_business": "Business",
   "flight_booking_first_class": "First class",
 
-  "flight_booking_search_button": "Find flights"
+  "flight_booking_search_button": "Find flights",
+
+"flight_booking_select_departure_city": "Please, select a departure city.",
+"flight_booking_select_destination_city": "Please, select a destination city.",
+
+"flight_booking_select_departure_date": "Please, select a departure date.",
+"flight_booking_select_return_date": "Please, select a return date."
 }

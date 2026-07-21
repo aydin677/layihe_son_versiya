@@ -5,22 +5,19 @@
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Flight Booking | Eiphorus Airlines</title>
 
 
     <!-- PAGE CSS -->
 
-    <link rel="stylesheet"
-          href="../../styles/pages/flight_booking/flight_booking.css">
+    <link rel="stylesheet" href="../../styles/pages/flight_booking/flight_booking.css">
 
 
     <!-- LANGUAGE SWITCH -->
 
-    <link rel="stylesheet"
-          href="../../styles/languages/language_switch_buttons.css">
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
 
 
 </head>
@@ -29,599 +26,255 @@
 <body>
 
 
-<main class="flight-booking-container">
+    <main class="flight-booking-container">
 
 
-    <!-- LANGUAGE SWITCH -->
+        <!-- LANGUAGE SWITCH -->
 
-    <div class="lang-switch">
+        <div class="lang-switch">
 
 
-        <button type="button" data-lang-btn="az">
+            <button type="button" data-lang-btn="az">
 
-            <img src="../../assets/images/flags/az.png" alt="AZ">
+                <img src="../../assets/images/flags/az.png" alt="AZ">
 
-            <span>AZ</span>
+                <span>AZ</span>
 
-        </button>
+            </button>
 
 
-        <button type="button" data-lang-btn="en">
+            <button type="button" data-lang-btn="en">
 
-            <img src="../../assets/images/flags/en.svg" alt="EN">
+                <img src="../../assets/images/flags/en.svg" alt="EN">
 
-            <span>EN</span>
+                <span>EN</span>
 
-        </button>
+            </button>
 
 
-        <button type="button" data-lang-btn="ru">
+            <button type="button" data-lang-btn="ru">
 
-            <img src="../../assets/images/flags/ru.png" alt="RU">
+                <img src="../../assets/images/flags/ru.png" alt="RU">
 
-            <span>RU</span>
+                <span>RU</span>
 
-        </button>
-
-
-    </div>
-
-
-
-    <!-- SIDES -->
-
-    <div class="left-side"></div>
-
-
-
-    <!-- CENTER -->
-
-    <section class="flight-booking-content">
-
-
-        <div class="flight-booking-card">
-
-
-
-            <!-- HEADER -->
-
-
-            <header class="page-header">
-
-
-                <a href="#"
-                   id="backButton"
-                   class="back-button">
-
-
-                    <span>←</span>
-
-                    <span>Back</span>
-
-
-                </a>
-
-
-
-                <div class="page-title">
-
-
-                    <h1>
-
-                        Available Flights
-
-                    </h1>
-
-
-
-                    <p class="subtitle">
-
-                        Review your travel details below and choose the flight that best suits your journey.
-
-                    </p>
-
-
-                </div>
-
-
-            </header>
-
-
-
-
-            <!-- SEARCH SUMMARY -->
-
-
-            <section class="booking-summary">
-
-
-                <div class="section-header">
-
-
-                    <h2>
-
-                        Search Summary
-
-                    </h2>
-
-
-
-                    <button
-                        type="button"
-                        id="modifySearch"
-                        class="modify-search">
-
-
-                        Modify search
-
-
-                    </button>
-
-
-
-                </div>
-
-
-
-
-                <div class="summary-grid">
-
-
-
-                    <div class="summary-item">
-
-                        <span class="summary-label">
-
-                            From
-
-                        </span>
-
-
-                        <span id="summaryFrom">
-
-                            Baku
-
-                        </span>
-
-
-                    </div>
-
-
-
-
-                    <div class="summary-item">
-
-
-                        <span class="summary-label">
-
-                            To
-
-                        </span>
-
-
-                        <span id="summaryTo">
-
-                            Paris
-
-                        </span>
-
-
-                    </div>
-
-
-
-
-
-                    <div class="summary-item">
-
-
-                        <span class="summary-label">
-
-                            Departure
-
-                        </span>
-
-
-                        <span id="summaryDeparture">
-
-                            24 Jul 2026
-
-                        </span>
-
-
-                    </div>
-
-
-
-
-
-                    <div class="summary-item">
-
-
-                        <span class="summary-label">
-
-                            Return
-
-                        </span>
-
-
-                        <span id="summaryReturn">
-
-                            30 Jul 2026
-
-                        </span>
-
-
-                    </div>
-
-
-
-
-
-                    <div class="summary-item">
-
-
-                        <span class="summary-label">
-
-                            Passengers
-
-                        </span>
-
-
-                        <span id="summaryPassengers">
-
-                            2
-
-                        </span>
-
-
-                    </div>
-
-
-
-
-
-                    <div class="summary-item">
-
-
-                        <span class="summary-label">
-
-                            Cabin class
-
-                        </span>
-
-
-                        <span id="summaryClass">
-
-                            Economy
-
-                        </span>
-
-
-                    </div>
-
-
-
-                </div>
-
-
-            </section>
-
-
-
-
-
-
-            <!-- RESULTS TOOLBAR -->
-
-
-            <section class="results-toolbar">
-
-
-
-                <div class="results-count">
-
-
-                    <span id="flightCount">
-
-                        0
-
-                    </span>
-
-
-                    Flights found
-
-
-                </div>
-
-
-
-
-                <div class="toolbar-actions">
-
-
-
-                    <select id="sortFlights">
-
-
-                        <option value="recommended">
-
-                            Recommended
-
-                        </option>
-
-
-
-                        <option value="price-low">
-
-                            Lowest price
-
-                        </option>
-
-
-
-                        <option value="price-high">
-
-                            Highest price
-
-                        </option>
-
-
-
-                        <option value="duration">
-
-                            Fastest
-
-                        </option>
-
-
-
-                        <option value="departure">
-
-                            Earliest departure
-
-                        </option>
-
-
-
-                    </select>
-
-
-
-                </div>
-
-
-
-            </section>
-
-
-
-
-
-
-
-            <!-- FILTER PANEL -->
-
-
-            <section class="filters-panel">
-
-
-
-                <div class="filter-group">
-
-
-                    <label>
-
-                        Stops
-
-                    </label>
-
-
-
-                    <select id="filterStops">
-
-
-                        <option value="all">
-
-                            All flights
-
-                        </option>
-
-
-
-                        <option value="direct">
-
-                            Direct flights
-
-                        </option>
-
-
-
-                        <option value="one-stop">
-
-                            1 stop
-
-                        </option>
-
-
-
-                    </select>
-
-
-                </div>
-
-
-
-
-
-
-                <div class="filter-group">
-
-
-                    <label>
-
-                        Airline
-
-                    </label>
-
-
-
-                    <select id="filterAirline">
-
-
-                        <option value="all">
-
-                            All airlines
-
-                        </option>
-
-
-
-                        <option value="eiphorus">
-
-                            Eiphorus Airlines
-
-                        </option>
-
-
-
-                    </select>
-
-
-                </div>
-
-
-
-
-
-
-
-                <div class="filter-group">
-
-
-                    <label>
-
-                        Cabin class
-
-                    </label>
-
-
-
-                    <select id="filterCabin">
-
-
-                        <option value="all">
-
-                            All classes
-
-                        </option>
-
-
-
-                        <option value="Economy">
-
-                            Economy
-
-                        </option>
-
-
-
-                        <option value="Premium Economy">
-
-                            Premium economy
-
-                        </option>
-
-
-
-                        <option value="Business">
-
-                            Business
-
-                        </option>
-
-
-
-                        <option value="First">
-
-                            First class
-
-                        </option>
-
-
-
-                    </select>
-
-
-
-                </div>
-
-
-
-            </section>
-
-
-
-
-
-
-
-            <!-- AVAILABLE FLIGHTS -->
-
-
-            <section class="flight-results">
-
-
-                <h2>
-
-                    Available Flights:
-
-                </h2>
-
-
-
-                <div id="flightResults">
-
-
-                    <p class="loading-text">
-
-                        Loading available flights...
-
-                    </p>
-
-
-
-                </div>
-
-
-
-            </section>
-
-
-
+            </button>
 
 
         </div>
 
 
-    </section>
+
+        <!-- SIDES -->
+
+        <div class="left-side"></div>
+
+
+
+        <!-- CENTER -->
+
+        <section class="flight-booking-content">
+
+
+            <div class="flight-booking-card">
+
+
+
+                <!-- HEADER -->
+
+                <header class="page-header">
+
+                    <a href="#" id="backButton" class="back-button">
+
+                        <span>←</span>
+
+                        <span data-lang="flight_results_back"></span>
+
+                    </a>
+
+                    <div class="page-title">
+
+                        <h1 data-lang="flight_results_title"></h1>
+
+                        <p class="subtitle" data-lang="flight_results_subtitle"></p>
+
+                    </div>
+
+                </header>
+
+
+
+                <!-- SEARCH SUMMARY -->
+
+                <section class="booking-summary">
+
+                    <div class="section-header">
+
+                        <h2 data-lang="flight_results_search_summary"></h2>
+
+                        <button type="button" id="modifySearch" class="modify-search"
+                            data-lang="flight_results_modify_search"></button>
+
+                    </div>
+
+                    <div class="summary-grid">
+
+                        <div class="summary-item">
+
+                            <span class="summary-label" data-lang="flight_results_trip_type"></span>
+
+                            <span id="summaryTripType"></span>
+
+                        </div>
+
+                        <div class="summary-item">
+
+                            <span class="summary-label" data-lang="flight_results_from"></span>
+
+                            <span id="summaryFrom"></span>
+
+                        </div>
+
+                        <div class="summary-item">
+
+                            <span class="summary-label" data-lang="flight_results_to"></span>
+
+                            <span id="summaryTo"></span>
+
+                        </div>
+
+                        <div class="summary-item">
+
+                            <span class="summary-label" data-lang="flight_results_departure"></span>
+
+                            <span id="summaryDeparture"></span>
+
+                        </div>
+
+                        <div class="summary-item">
+
+                            <span class="summary-label" data-lang="flight_results_return"></span>
+
+                            <span id="summaryReturn"></span>
+
+                        </div>
+
+                        <div class="summary-item">
+
+                            <span class="summary-label" data-lang="flight_results_passengers"></span>
+
+                            <span id="summaryPassengers"></span>
+
+                        </div>
+
+                        <div class="summary-item">
+
+                            <span class="summary-label" data-lang="flight_results_cabin_class"></span>
+
+                            <span id="summaryClass"></span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- FILTER PANEL -->
+
+                <section class="filters-panel">
+
+                    <!-- SORT -->
+
+                    <div class="filter-group">
+
+                        <label for="sortFlights" data-lang="flight_results_sort_by"></label>
+
+                        <select id="sortFlights">
+
+                            <option value="recommended" data-lang="flight_results_recommended"></option>
+
+                            <option value="price-low" data-lang="flight_results_lowest_price"></option>
+
+                            <option value="price-high" data-lang="flight_results_highest_price"></option>
+
+                            <option value="duration" data-lang="flight_results_fastest"></option>
+
+                            <option value="departure" data-lang="flight_results_earliest_departure"></option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- STOPS -->
+
+                    <div class="filter-group">
+
+                        <label for="filterStops" data-lang="flight_results_stops"></label>
+
+                        <select id="filterStops">
+
+                            <option value="all" data-lang="flight_results_all_flights"></option>
+
+                            <option value="direct" data-lang="flight_results_direct_flights"></option>
+
+                            <option value="one-stop" data-lang="flight_results_one_stop"></option>
+
+                        </select>
+
+                    </div>
+
+                </section>
+
+
+
+                <!-- AVAILABLE FLIGHTS -->
+
+                <section class="flight-results">
+
+                    <h2 data-lang="flight_results_available_flights"></h2>
+
+                    <div class="results-count">
+
+                        <span id="flightCount">0</span>
+
+                        <span data-lang="flight_results_flights_found"></span>
+
+                    </div>
+
+                    <div id="flightResults">
+
+                        <p class="loading-text" data-lang="flight_results_loading"></p>
+
+                    </div>
+
+                </section>
 
 
 
 
-    <div class="right-side"></div>
+
+            </div>
+
+
+        </section>
 
 
 
-</main>
+
+        <div class="right-side"></div>
+
+
+
+    </main>
 
 
 
 
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/pages/flight_booking/flight_booking.js"></script>
 
-<script src="../../scripts/pages/flight_booking/flight_booking.js"></script>
-
-<script src="../../scripts/languages/language.js"></script>
 
 
 

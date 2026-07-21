@@ -165,10 +165,12 @@ body{
 
 .booking-summary{
 
-    background:#F7F8FA;
+    background:#FFFFFF;
 
     border-radius:16px;
 
+    border: 1px solid #0A2342;
+    
     padding:24px;
 
     margin-bottom:35px;
@@ -539,6 +541,7 @@ body{
     border:2px solid #E8C905;
 }
 
+
 /* =========================
    FILTER PANEL
 ========================= */
@@ -602,6 +605,7 @@ body{
     border:2px solid #E8C905;
 }
 
+
 /* =========================
    CUSTOM SCROLLBAR
 ========================= */
@@ -631,6 +635,7 @@ body{
     background:transparent;
 
 }
+
 
 /* =========================
    RESPONSIVE

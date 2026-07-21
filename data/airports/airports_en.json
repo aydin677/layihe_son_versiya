@@ -1,0 +1,476 @@
+[
+  {
+    "code": "GYD",
+    "airport": "Heydar Aliyev International Airport",
+    "city": "Baku",
+    "country": "Azerbaijan"
+  },
+  {
+    "code": "IST",
+    "airport": "Istanbul Airport",
+    "city": "Istanbul",
+    "country": "Turkey"
+  },
+  {
+    "code": "SAW",
+    "airport": "Sabiha Gokcen International Airport",
+    "city": "Istanbul",
+    "country": "Turkey"
+  },
+  {
+    "code": "DXB",
+    "airport": "Dubai International Airport",
+    "city": "Dubai",
+    "country": "United Arab Emirates"
+  },
+  {
+    "code": "AUH",
+    "airport": "Zayed International Airport",
+    "city": "Abu Dhabi",
+    "country": "United Arab Emirates"
+  },
+  {
+    "code": "DOH",
+    "airport": "Hamad International Airport",
+    "city": "Doha",
+    "country": "Qatar"
+  },
+  {
+    "code": "FRA",
+    "airport": "Frankfurt Airport",
+    "city": "Frankfurt",
+    "country": "Germany"
+  },
+  {
+    "code": "MUC",
+    "airport": "Munich International Airport",
+    "city": "Munich",
+    "country": "Germany"
+  },
+  {
+    "code": "CDG",
+    "airport": "Charles de Gaulle Airport",
+    "city": "Paris",
+    "country": "France"
+  },
+  {
+    "code": "LHR",
+    "airport": "Heathrow Airport",
+    "city": "London",
+    "country": "United Kingdom"
+  },
+  {
+    "code": "AMS",
+    "airport": "Amsterdam Schiphol Airport",
+    "city": "Amsterdam",
+    "country": "Netherlands"
+  },
+  {
+    "code": "FCO",
+    "airport": "Leonardo da Vinci–Fiumicino Airport",
+    "city": "Rome",
+    "country": "Italy"
+  },
+  {
+    "code": "BER",
+    "airport": "Berlin Brandenburg Airport",
+    "city": "Berlin",
+    "country": "Germany"
+  },
+  {
+    "code": "VIE",
+    "airport": "Vienna International Airport",
+    "city": "Vienna",
+    "country": "Austria"
+  },
+  {
+    "code": "JFK",
+    "airport": "John F. Kennedy International Airport",
+    "city": "New York",
+    "country": "United States"
+  },
+  {
+    "code": "LAX",
+    "airport": "Los Angeles International Airport",
+    "city": "Los Angeles",
+    "country": "United States"
+  },
+  {
+    "code": "ORD",
+    "airport": "O'Hare International Airport",
+    "city": "Chicago",
+    "country": "United States"
+  },
+  {
+    "code": "YYZ",
+    "airport": "Toronto Pearson International Airport",
+    "city": "Toronto",
+    "country": "Canada"
+  },
+  {
+    "code": "NRT",
+    "airport": "Narita International Airport",
+    "city": "Tokyo",
+    "country": "Japan"
+  },
+  {
+    "code": "HND",
+    "airport": "Haneda International Airport",
+    "city": "Tokyo",
+    "country": "Japan"
+  },
+  {
+    "code": "SIN",
+    "airport": "Singapore Changi Airport",
+    "city": "Singapore",
+    "country": "Singapore"
+  },
+  {
+    "code": "BKK",
+    "airport": "Suvarnabhumi Airport",
+    "city": "Bangkok",
+    "country": "Thailand"
+  },
+  {
+    "code": "HKG",
+    "airport": "Hong Kong International Airport",
+    "city": "Hong Kong",
+    "country": "China"
+  },
+  {
+    "code": "PVG",
+    "airport": "Shanghai Pudong International Airport",
+    "city": "Shanghai",
+    "country": "China"
+  },
+  {
+    "code": "SYD",
+    "airport": "Sydney Kingsford Smith Airport",
+    "city": "Sydney",
+    "country": "Australia"
+  },
+  {
+    "code": "MEL",
+    "airport": "Melbourne Airport",
+    "city": "Melbourne",
+    "country": "Australia"
+  },
+  {
+    "code": "DEL",
+    "airport": "Indira Gandhi International Airport",
+    "city": "Delhi",
+    "country": "India"
+  },
+  {
+    "code": "BOM",
+    "airport": "Chhatrapati Shivaji Maharaj International Airport",
+    "city": "Mumbai",
+    "country": "India"
+  },
+  {
+    "code": "RUH",
+    "airport": "King Khalid International Airport",
+    "city": "Riyadh",
+    "country": "Saudi Arabia"
+  },
+  {
+    "code": "JED",
+    "airport": "King Abdulaziz International Airport",
+    "city": "Jeddah",
+    "country": "Saudi Arabia"
+  },
+  {
+    "code": "CAI",
+    "airport": "Cairo International Airport",
+    "city": "Cairo",
+    "country": "Egypt"
+  },
+  {
+    "code": "ATH",
+    "airport": "Athens International Airport",
+    "city": "Athens",
+    "country": "Greece"
+  },
+  {
+    "code": "MAD",
+    "airport": "Adolfo Suarez Madrid–Barajas Airport",
+    "city": "Madrid",
+    "country": "Spain"
+  },
+  {
+    "code": "BCN",
+    "airport": "Barcelona El Prat Airport",
+    "city": "Barcelona",
+    "country": "Spain"
+  },
+  {
+    "code": "BRU",
+    "airport": "Brussels Airport",
+    "city": "Brussels",
+    "country": "Belgium"
+  },
+  {
+    "code": "CPH",
+    "airport": "Copenhagen Airport",
+    "city": "Copenhagen",
+    "country": "Denmark"
+  },
+  {
+    "code": "LIS",
+    "airport": "Lisbon Humberto Delgado Airport",
+    "city": "Lisbon",
+    "country": "Portugal"
+  },
+  {
+    "code": "OPO",
+    "airport": "Porto Francisco Sa Carneiro Airport",
+    "city": "Porto",
+    "country": "Portugal"
+  },
+  {
+    "code": "DUB",
+    "airport": "Dublin Airport",
+    "city": "Dublin",
+    "country": "Ireland"
+  },
+  {
+    "code": "PRG",
+    "airport": "Prague Vaclav Havel Airport",
+    "city": "Prague",
+    "country": "Czech Republic"
+  },
+  {
+    "code": "BUD",
+    "airport": "Budapest Ferenc Liszt International Airport",
+    "city": "Budapest",
+    "country": "Hungary"
+  },
+  {
+    "code": "WAW",
+    "airport": "Warsaw Chopin Airport",
+    "city": "Warsaw",
+    "country": "Poland"
+  },
+  {
+    "code": "SOF",
+    "airport": "Sofia Airport",
+    "city": "Sofia",
+    "country": "Bulgaria"
+  },
+  {
+    "code": "OTP",
+    "airport": "Henri Coanda International Airport",
+    "city": "Bucharest",
+    "country": "Romania"
+  },
+  {
+    "code": "BEG",
+    "airport": "Belgrade Nikola Tesla Airport",
+    "city": "Belgrade",
+    "country": "Serbia"
+  },
+  {
+    "code": "ZAG",
+    "airport": "Franjo Tudman Zagreb Airport",
+    "city": "Zagreb",
+    "country": "Croatia"
+  },
+  {
+    "code": "TIA",
+    "airport": "Tirana International Airport",
+    "city": "Tirana",
+    "country": "Albania"
+  },
+  {
+    "code": "SKP",
+    "airport": "Skopje International Airport",
+    "city": "Skopje",
+    "country": "North Macedonia"
+  },
+  {
+    "code": "ALA",
+    "airport": "Almaty International Airport",
+    "city": "Almaty",
+    "country": "Kazakhstan"
+  },
+  {
+    "code": "NQZ",
+    "airport": "Astana International Airport",
+    "city": "Astana",
+    "country": "Kazakhstan"
+  },
+  {
+    "code": "TAS",
+    "airport": "Tashkent International Airport",
+    "city": "Tashkent",
+    "country": "Uzbekistan"
+  },
+  {
+    "code": "ASB",
+    "airport": "Ashgabat International Airport",
+    "city": "Ashgabat",
+    "country": "Turkmenistan"
+  },
+  {
+    "code": "DYU",
+    "airport": "Dushanbe International Airport",
+    "city": "Dushanbe",
+    "country": "Tajikistan"
+  },
+  {
+    "code": "FRU",
+    "airport": "Manas International Airport",
+    "city": "Bishkek",
+    "country": "Kyrgyzstan"
+  },
+  {
+    "code": "IKA",
+    "airport": "Imam Khomeini International Airport",
+    "city": "Tehran",
+    "country": "Iran"
+  },
+  {
+    "code": "THR",
+    "airport": "Mehrabad International Airport",
+    "city": "Tehran",
+    "country": "Iran"
+  },
+  {
+    "code": "TBZ",
+    "airport": "Tabriz International Airport",
+    "city": "Tabriz",
+    "country": "Iran"
+  },
+  {
+    "code": "BGW",
+    "airport": "Baghdad International Airport",
+    "city": "Baghdad",
+    "country": "Iraq"
+  },
+  {
+    "code": "EBL",
+    "airport": "Erbil International Airport",
+    "city": "Erbil",
+    "country": "Iraq"
+  },
+  {
+    "code": "SHJ",
+    "airport": "Sharjah International Airport",
+    "city": "Sharjah",
+    "country": "United Arab Emirates"
+  },
+  {
+    "code": "KWI",
+    "airport": "Kuwait International Airport",
+    "city": "Kuwait City",
+    "country": "Kuwait"
+  },
+  {
+    "code": "MCT",
+    "airport": "Muscat International Airport",
+    "city": "Muscat",
+    "country": "Oman"
+  },
+  {
+    "code": "BAH",
+    "airport": "Bahrain International Airport",
+    "city": "Manama",
+    "country": "Bahrain"
+  },
+  {
+    "code": "AMM",
+    "airport": "Queen Alia International Airport",
+    "city": "Amman",
+    "country": "Jordan"
+  },
+  {
+    "code": "BEY",
+    "airport": "Rafic Hariri International Airport",
+    "city": "Beirut",
+    "country": "Lebanon"
+  },
+  {
+    "code": "TLV",
+    "airport": "Ben Gurion International Airport",
+    "city": "Tel Aviv",
+    "country": "Israel"
+  },
+  {
+    "code": "CMN",
+    "airport": "Mohammed V International Airport",
+    "city": "Casablanca",
+    "country": "Morocco"
+  },
+  {
+    "code": "ALG",
+    "airport": "Houari Boumediene Airport",
+    "city": "Algiers",
+    "country": "Algeria"
+  },
+  {
+    "code": "EDI",
+    "airport": "Edinburgh Airport",
+    "city": "Edinburgh",
+    "country": "United Kingdom"
+  },
+  {
+    "code": "MAN",
+    "airport": "Manchester Airport",
+    "city": "Manchester",
+    "country": "United Kingdom"
+  },
+  {
+    "code": "GLA",
+    "airport": "Glasgow Airport",
+    "city": "Glasgow",
+    "country": "United Kingdom"
+  },
+  {
+    "code": "ZRH",
+    "airport": "Zurich Airport",
+    "city": "Zurich",
+    "country": "Switzerland"
+  },
+  {
+    "code": "ARN",
+    "airport": "Stockholm Arlanda Airport",
+    "city": "Stockholm",
+    "country": "Sweden"
+  },
+  {
+    "code": "OSL",
+    "airport": "Oslo Gardermoen Airport",
+    "city": "Oslo",
+    "country": "Norway"
+  },
+  {
+    "code": "HEL",
+    "airport": "Helsinki-Vantaa Airport",
+    "city": "Helsinki",
+    "country": "Finland"
+  },
+  {
+    "code": "IAD",
+    "airport": "Washington Dulles International Airport",
+    "city": "Washington",
+    "country": "United States"
+  },
+  {
+    "code": "SFO",
+    "airport": "San Francisco International Airport",
+    "city": "San Francisco",
+    "country": "United States"
+  },
+  {
+    "code": "ICN",
+    "airport": "Incheon International Airport",
+    "city": "Seoul",
+    "country": "South Korea"
+  },
+  {
+    "code": "PEK",
+    "airport": "Beijing Capital International Airport",
+    "city": "Beijing",
+    "country": "China"
+  }
+]

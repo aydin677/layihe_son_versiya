@@ -48,21 +48,47 @@ const summaryRoute = document.getElementById("summaryRoute");
 const seatMap = document.getElementById("seatMap");
 const continueButton = document.getElementById("continueButton");
 
+const seatTypePrice = document.getElementById("seatTypePrice");
+const seatExtraPrice = document.getElementById("seatExtraPrice");
+const totalSeatPrice = document.getElementById("totalSeatPrice");
+
 /* =========================
    SUMMARY
 ========================= */
 
-summaryFlight.textContent =
-    booking.flight.flightNumber;
+function updateBookingSummary() {
 
-summaryAircraft.textContent =
-    booking.flight.aircraft;
+    const t = window.translations;
 
-summaryCabin.textContent =
-    booking.flight.cabinClass;
+    if (!t) return;
 
-summaryRoute.textContent =
-    `${booking.flight.route.from} → ${booking.flight.route.to}`;
+    summaryFlight.textContent =
+        booking.flight.flightNumber;
+
+    summaryAircraft.textContent =
+        booking.flight.aircraft;
+
+    const classMap = {
+
+        "Economy": t.flight_booking_economy,
+
+        "Premium Economy": t.flight_booking_premium_economy,
+
+        "Business": t.flight_booking_business,
+
+        "First": t.flight_booking_first_class
+
+    };
+
+    summaryCabin.textContent =
+        classMap[booking.travelClass] ||
+        booking.travelClass;
+
+    summaryRoute.textContent =
+        `${getAirportName(booking.flight.route.from)}
+        → ${getAirportName(booking.flight.route.to)}`;
+
+}
 
 
 /* =========================
@@ -73,6 +99,47 @@ const aircraftFile =
     booking.flight.aircraft
         .toLowerCase()
         .replace(/\s+/g, "_");
+
+
+/* =========================
+   DATA
+========================= */
+
+let airports = [];
+let aircraftData = null;
+let cabinClassData = null;
+let seatStatuses = {};
+
+
+const seatPrices = {
+
+    standard: 0,
+    window: 15,
+    aisle: 10,
+    extra_legroom: 30
+
+};
+
+
+/* =========================
+   LOAD AIRCRAFT
+========================= */
+
+async function loadSeatStatuses() {
+
+    seatStatuses = {
+
+        "1A": "occupied",
+        "1B": "occupied",
+
+        "2C": "reserved",
+        "2D": "reserved",
+
+        "4F": "confirmed"
+
+    };
+
+}
 
 
 /* =========================
@@ -97,6 +164,60 @@ async function loadAircraft() {
 
 
 /* =========================
+   LOAD AIRPORTS
+========================= */
+
+async function loadAirports() {
+
+    const lang =
+        localStorage.getItem("lang") ||
+        "az";
+
+    const response = await fetch(
+        `../../data/airports/airports_${lang}.json`
+    );
+
+    airports = await response.json();
+
+}
+
+
+/* =========================
+   AIRPORT NAME
+========================= */
+
+function getAirportName(code) {
+
+    const airport =
+        airports.find(
+            airport => airport.code === code
+        );
+
+    if (!airport)
+        return code;
+
+    return `${airport.city} (${airport.code})`;
+
+}
+
+
+/* =========================
+   UPDATE SEAT PRICE
+========================= */
+
+function updateSeatPrice(type = "standard") {
+
+    const basePrice = seatPrices.standard;
+    const extraPrice = seatPrices[type] || 0;
+
+    seatTypePrice.textContent = `$${basePrice}`;
+    seatExtraPrice.textContent = `$${extraPrice}`;
+    totalSeatPrice.textContent = `$${basePrice + extraPrice}`;
+
+}
+
+
+/* =========================
    RENDER SEAT MAP
 ========================= */
 
@@ -106,8 +227,13 @@ function renderSeatMap(cabin) {
 
     if (!cabin) {
 
-        seatMap.innerHTML =
-            '<p class="seat-map-message">Cabin class not found.</p>';
+        const t = window.translations;
+
+        seatMap.innerHTML = `
+<p class="seat-map-message">
+${t.seat_selection_cabin_not_found}
+</p>
+`;
 
         return;
 
@@ -172,6 +298,17 @@ function renderSeatMap(cabin) {
                 seat.textContent = letter;
 
 
+                const seatId = `${row}${letter}`;
+
+                const status = seatStatuses[seatId];
+
+                if (status) {
+
+                    seat.classList.add(status);
+
+                }
+
+
                 /* =========================
                    WINDOW MARKERS
                 ========================= */
@@ -229,6 +366,29 @@ function renderSeatMap(cabin) {
 
                     booking.selectedSeat = `${row}${letter}`;
 
+
+                    let seatType = "standard";
+
+                    if (seat.classList.contains("left-window") ||
+                        seat.classList.contains("right-window")) {
+
+                        seatType = "window";
+
+                    }
+                    else if (seat.classList.contains("aisle-seat")) {
+
+                        seatType = "aisle";
+
+                    }
+
+
+                    booking.selectedSeatType = seatType;
+                    booking.selectedSeatExtraPrice = seatPrices[seatType];
+
+                    
+                    updateSeatPrice(seatType);
+
+
                     localStorage.setItem(
                         "selectedBooking",
                         JSON.stringify(booking)
@@ -257,23 +417,28 @@ function renderSeatMap(cabin) {
    INIT
 ========================= */
 
-let aircraftData = null;
-let cabinClassData = null;
-
-
 async function init() {
 
     try {
 
-        aircraftData =
-            await loadAircraft();
+        await loadAirports();
+
+        updateBookingSummary();
+
+
+        aircraftData = await loadAircraft();
+
+        await loadSeatStatuses();
+
 
         cabinClassData =
             aircraftData.cabinClasses[
-            booking.flight.cabinClass
+            booking.travelClass
             ];
 
         renderSeatMap(cabinClassData);
+
+        updateSeatPrice();
 
     }
 
@@ -281,8 +446,13 @@ async function init() {
 
         console.error(error);
 
-        seatMap.innerHTML =
-            '<p class="seat-map-message">Unable to load aircraft layout.</p>';
+        const t = window.translations;
+
+        seatMap.innerHTML = `
+<p class="seat-map-message">
+${t.seat_selection_aircraft_not_loaded}
+</p>
+`;
 
     }
 
@@ -299,15 +469,30 @@ continueButton.addEventListener("click", (e) => {
 
     if (!booking.selectedSeat) {
 
-        alert("Please select a seat.");
+        const t = window.translations;
+
+        alert(
+            t.seat_selection_select_seat_warning
+        );
 
         return;
 
     }
 
     window.location.href =
-    "../services/extras/extras.html";
+        "../services/extras/extras.html";
 
 });
+
+
+window.updateSeatSummary = updateBookingSummary;
+
+window.loadSeatAirports = async () => {
+
+    await loadAirports();
+
+    updateBookingSummary();
+
+};
 
 init();

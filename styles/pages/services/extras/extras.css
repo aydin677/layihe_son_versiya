@@ -2,22 +2,21 @@
    RESET
 ========================= */
 
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-
 html,
-body{
+body {
 
-    width:100%;
-    min-height:100%;
+    width: 100%;
+    min-height: 100%;
 
-    font-family:Arial, Helvetica, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
 
-    background:#FFFFFF;
+    background: #FFFFFF;
 
 }
 
@@ -26,341 +25,640 @@ body{
    MAIN
 ========================= */
 
+.extras-container {
 
-.extras-container{
+    width: 100%;
 
-    width:100%;
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:40px;
-
-    padding:40px;
+    display: flex;
+    flex-direction: column;
 
 }
-
 
 
 /* =========================
-   SERVICE SECTION
+   BACK BUTTON
 ========================= */
 
+.back-button {
 
-.extra-service{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-    width:100%;
+    gap: 8px;
 
-    min-height:520px;
+    width: max-content;
 
-    display:grid;
+    padding: 10px 20px;
 
-    grid-template-columns:1fr 1fr;
+    background: #E8C905;
 
-    border-radius:20px;
+    color: #FFFFFF;
 
-    overflow:hidden;
+    border-radius: 10px;
 
-}
+    text-decoration: none;
 
-
-
-/* =========================
-   IMAGE SIDE
-========================= */
-
-
-.service-image{
-
-    background:#0A2342;
-
-    display:flex;
-
-    justify-content:center;
-
-    align-items:center;
-
-    padding:40px;
-
-}
-
-
-
-.service-image img{
-
-    width:auto;
-
-    height:auto;
-
-    max-width:100%;
-
-    max-height:100%;
-
-    aspect-ratio:1 / 1;
-
-    object-fit:contain;
-
-    border:4px solid #E8C905;
-
-    border-radius:20px;
-
-    display:block;
-
-}
-
-
-
-/* =========================
-   CONTENT SIDE
-========================= */
-
-
-.service-content{
-
-    background:#FFFFFF;
-
-    padding:50px;
-
-    display:flex;
-
-    flex-direction:column;
-
-    justify-content:center;
-
-    gap:25px;
-
-}
-
-
-
-.service-content h2{
-
-    color:#0A2342;
+    font-size: 14px;
     font-weight: 700;
-    font-size:34px;
+
+    transition: .2s;
 
 }
 
+.back-button:hover {
 
+    transform: translateY(-2px);
 
-.service-content p{
-
-    color:#0A2342;
-
-    line-height:1.6;
-
-    font-size:16px;
+    color: #0A2342;
 
 }
 
+.back-button span:first-child {
 
-
-/* =========================
-   OPTIONS AREA
-========================= */
-
-
-.service-options{
-
-    display:flex;
-
-    flex-direction:column;
-
-    gap:15px;
+    transition: transform .2s;
 
 }
 
+.back-button:hover span:first-child {
 
-
-/* =========================
-   OPTION CARD
-   (JS yaradacaq)
-========================= */
-
-
-.service-option{
-
-    background:#F7F8FA;
-
-    border:1px solid #0A2342;
-
-    border-radius:12px;
-
-    padding:18px;
-
-    display:flex;
-
-    justify-content:space-between;
-
-    align-items:center;
-
-    cursor:pointer;
-
-    transition:.2s;
-
-}
-
-
-
-.service-option:hover{
-
-    transform:translateY(-2px);
-
-}
-
-
-
-/* SELECTED */
-
-.service-option.selected{
-
-    background:#0A2342;
-
-    color:#FFFFFF;
-
-}
-
-
-
-/* =========================
-   PRICE SUMMARY
-========================= */
-
-
-.price-summary{
-
-    background:#F7F8FA;
-
-    border-radius:16px;
-
-    padding:30px;
-
-    border:1px solid #0A2342;
-
-}
-
-
-
-/* =========================
-   CONTINUE BUTTON
-========================= */
-
-
-.continue-button{
-
-    width:max-content;
-
-    padding:12px 28px;
-
-    border:none;
-
-    border-radius:10px;
-
-    background:#E8C905;
-
-    color:#FFFFFF;
-
-    font-size:15px;
-
-    font-weight:700;
-
-    cursor:pointer;
-
-    transition:.2s;
-
-}
-
-
-
-.continue-button:hover{
-
-    transform:translateY(-2px);
-
-    color:#0A2342;
+    transform: translateX(-3px);
 
 }
 
 /* =========================
-   CUSTOM SCROLLBAR
+   SECTIONS
 ========================= */
 
-body::-webkit-scrollbar{
+.extra-service,
+.summary-section {
 
-    width:8px;
+    width: 100%;
 
-}
+    min-height: 100vh;
 
-body::-webkit-scrollbar-thumb{
-
-    background:#0A2342;
-
-    border-radius:999px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
 
 }
 
-body::-webkit-scrollbar-thumb:hover{
 
-    background:#E8C905;
+/* =========================
+   LEFT SIDE
+========================= */
+
+.service-image {
+
+    background: #0A2342;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 60px;
 
 }
 
-body::-webkit-scrollbar-track{
 
-    background:transparent;
+/* =========================
+   IMAGE CARD
+========================= */
+
+.image-container {
+
+    width: min(520px, 80%);
+    aspect-ratio: 1;
+
+    border: 4px solid #E8C905;
+    border-radius: 24px;
+
+    overflow: hidden;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
 }
+
+.image-container img {
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+}
+
+.service-image>img {
+
+    width: min(520px, 80%);
+    aspect-ratio: 1;
+
+    object-fit: cover;
+
+    border: 4px solid #E8C905;
+    border-radius: 24px;
+
+}
+
+
+/* =========================
+   RIGHT SIDE
+========================= */
+
+.service-content {
+
+    background: #FFFFFF;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 28px;
+
+    padding: 70px;
+
+    border-left: 1px solid #0A2342;
+
+}
+
+
+/* =========================
+   BADGE
+========================= */
+
+.service-badge {
+
+    width: max-content;
+
+    background: #E8C905;
+    color: #FFFFFF;
+
+    padding: 8px 14px;
+
+    border-radius: 999px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+}
+
+
+/* =========================
+   TITLES
+========================= */
+
+.service-content h2 {
+
+    color: #0A2342;
+
+    font-size: 36px;
+    font-weight: 700;
+
+}
+
+.service-content p {
+
+    color: #0A2342;
+
+    font-size: 17px;
+    line-height: 1.8;
+
+}
+
+
+/* =========================
+   OPTIONS
+========================= */
+
+.service-options {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 18px;
+
+}
+
+
+/* =========================
+   OPTION
+========================= */
+
+.service-option {
+
+    position: relative;
+
+    display: grid;
+    grid-template-columns: 1fr auto;
+
+    gap: 25px;
+
+    align-items: center;
+
+    padding: 22px;
+
+    border: 1px solid #0A2342;
+    border-radius: 16px;
+
+    background: #FFFFFF;
+
+    cursor: pointer;
+
+    transition: .25s;
+
+}
+
+.service-option:hover {
+
+    transform: translateY(-2px);
+
+    border-color: #E8C905;
+
+    box-shadow: 0 10px 28px #0A2342;
+
+}
+
+/* =========================
+   OPTION LEFT
+========================= */
+
+.option-info {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+}
+
+.option-title {
+
+    font-size: 18px;
+    font-weight: 700;
+
+    color: #0A2342;
+
+    transition: .25s;
+
+}
+
+.option-description {
+
+    color: #0A2342;
+
+    font-size: 15px;
+
+    line-height: 1.6;
+
+    transition: .25s;
+}
+
+
+/* =========================
+   OPTION RIGHT
+========================= */
+
+.option-right {
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    gap: 10px;
+
+}
+
+.option-price {
+
+    color: #0A2342;
+
+    font-size: 22px;
+    font-weight: 700;
+
+    transition: .25s;
+
+}
+
+.option-select {
+
+    width: 26px;
+    height: 26px;
+
+    border: 2px solid #0A2342;
+    border-radius: 50%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    transition: .25;
+
+}
+
+/* =========================
+   SELECTED
+========================= */
+
+.service-option.selected {
+
+    background: #E8C905;
+    border-color: #0A2342;
+
+}
+
+.service-option.selected .option-title,
+.service-option.selected .option-description,
+.service-option.selected .option-price {
+
+    color: #FFFFFF;
+
+}
+
+.service-option.selected .option-select {
+
+    background: #0A2342;
+    border-color: #0A2342;
+    color: #FFFFFF;
+
+}
+
+/* =========================
+   BOOKING SUMMARY
+========================= */
+
+.price-summary {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+
+    width: 100%;
+
+    padding: 32px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #0A2342;
+    border-radius: 20px;
+
+    max-height: 65vh;
+
+    overflow-y: auto;
+
+}
+
+.summary-card {
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 14px 0;
+
+    border-bottom: 1px solid #0A2342;
+
+}
+
+.summary-card span {
+
+    color: #0A2342;
+
+}
+
+.summary-card strong {
+
+    color: #0A2342;
+
+}
+
+.summary-total {
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-top: 12px;
+    padding-top: 18px;
+
+
+    font-size: 22px;
+    font-weight: 700;
+
+    color: #0A2342;
+
+}
+
+
+/* =========================
+   CONTINUE
+========================= */
+
+.continue-button {
+
+    width: max-content;
+
+    align-self: flex-end;
+
+    margin-top: 12px;
+
+    padding: 15px 40px;
+
+    background: #E8C905;
+
+    color: #FFFFFF;
+
+    border: none;
+    border-radius: 10px;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: .25s;
+
+}
+
+.continue-button:hover {
+
+    transform: translateY(-2px);
+
+    color: #0A2342;
+
+}
+
+
+/* =========================
+   SCROLLBAR
+========================= */
+
+body::-webkit-scrollbar,
+.price-summary::-webkit-scrollbar {
+
+    width: 8px;
+
+}
+
+body::-webkit-scrollbar-thumb,
+.price-summary::-webkit-scrollbar-thumb {
+
+    background: #0A2342;
+
+    border-radius: 999px;
+
+}
+
+body::-webkit-scrollbar-thumb:hover,
+.price-summary::-webkit-scrollbar-thumb:hover {
+
+    background: #E8C905;
+
+}
+
+body::-webkit-scrollbar-track,
+.price-summary::-webkit-scrollbar-track {
+
+    background: transparent;
+
+}
+
+
+/* =========================
+   CLEAR SERVICE BUTTON
+========================= */
+
+
+.clear-service-button {
+
+    display: block;
+
+    width: max-content;
+
+    margin: 25px auto 0;
+
+    padding: 0 28px;
+
+    height: 45px;
+
+    border-radius: 12px;
+
+    border: 1px solid #E8C905;
+
+    background: #E8C905;
+
+    color: #FFFFFF;
+
+    font-size: 15px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: .25s ease;
+
+}
+
+
+
+.clear-service-button:hover {
+
+    border: 1px solid #E8C905;
+
+    color: #0A2342;
+
+    transform: translateY(-2px);
+
+}
+
+
+
+.clear-service-button:active {
+
+    transform: scale(0.97);
+
+}
+
 
 /* =========================
    RESPONSIVE
 ========================= */
 
+@media (max-width:1100px) {
 
-@media(max-width:1100px){
+    .extra-service,
+    .summary-section {
 
+        grid-template-columns: 1fr;
 
-    .extra-service{
-
-        grid-template-columns:1fr;
-
-    }
-
-
-    .service-image{
-
-        min-height:400px;
+        min-height: auto;
 
     }
 
+    .service-image {
+
+        min-height: 380px;
+
+        padding: 40px;
+
+    }
+
+    .service-content {
+
+        padding: 40px;
+
+        border-left: none;
+        border-top: 1px solid #0A2342;
+
+    }
+
+    .continue-button {
+
+        align-self: center;
+
+    }
 
 }
 
+@media (max-width:700px) {
 
+    .service-image {
 
-@media(max-width:700px){
+        min-height: 300px;
 
-
-    .extras-container{
-
-        padding:20px;
-
-        gap:25px;
+        padding: 24px;
 
     }
 
+    .service-content {
 
-    .service-content{
-
-        padding:30px;
-
-    }
-
-
-    .service-content h2{
-
-        font-size:28px;
+        padding: 24px;
 
     }
 
+    .service-content h2 {
+
+        font-size: 28px;
+
+    }
+
+    .service-option {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .option-right {
+
+        flex-direction: row;
+        justify-content: space-between;
+
+        align-items: center;
+
+    }
 
 }

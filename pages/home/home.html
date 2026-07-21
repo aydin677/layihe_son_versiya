@@ -321,14 +321,34 @@
 
                     <form class="flight-booking-form" autocomplete="off">
 
+                        <!-- TRIP TYPE -->
+
+                        <div class="flight-booking-field">
+
+                            <label for="trip-type" data-lang="flight_booking_trip_type_label"></label>
+
+                            <select id="trip-type">
+
+                                <option value="round-trip" data-lang="flight_booking_round_trip"></option>
+
+                                <option value="one-way" data-lang="flight_booking_one_way"></option>
+
+                            </select>
+
+                        </div>
+
                         <!-- FROM -->
 
                         <div class="flight-booking-field">
 
                             <label for="departure-city" data-lang="flight_booking_from_label"></label>
 
-                            <input id="departure-city" type="text"
-                                data-lang-placeholder="flight_booking_from_placeholder">
+                            <select id="departure-city">
+
+                                <option value="" disabled selected data-lang="flight_booking_from_placeholder">
+                                </option>
+
+                            </select>
 
                         </div>
 
@@ -338,8 +358,12 @@
 
                             <label for="destination-city" data-lang="flight_booking_to_label"></label>
 
-                            <input id="destination-city" type="text"
-                                data-lang-placeholder="flight_booking_to_placeholder">
+                            <select id="destination-city">
+
+                                <option value="" disabled selected data-lang="flight_booking_to_placeholder">
+                                </option>
+
+                            </select>
 
                         </div>
 
@@ -371,17 +395,29 @@
 
                             <select id="passengers">
 
-                                <option data-lang="flight_booking_passenger_1"></option>
-                                <option data-lang="flight_booking_passenger_2"></option>
-                                <option data-lang="flight_booking_passenger_3"></option>
-                                <option data-lang="flight_booking_passenger_4"></option>
-                                <option data-lang="flight_booking_passenger_5"></option>
+                                <option value="1" data-lang="flight_booking_passenger_1"></option>
+
+                                <option value="2" data-lang="flight_booking_passenger_2"></option>
+
+                                <option value="3" data-lang="flight_booking_passenger_3"></option>
+
+                                <option value="4" data-lang="flight_booking_passenger_4"></option>
+
+                                <option value="5" data-lang="flight_booking_passenger_5"></option>
+
+                                <option value="6" data-lang="flight_booking_passenger_6"></option>
+
+                                <option value="7" data-lang="flight_booking_passenger_7"></option>
+
+                                <option value="8" data-lang="flight_booking_passenger_8"></option>
+
+                                <option value="9" data-lang="flight_booking_passenger_9"></option>
 
                             </select>
 
                         </div>
 
-                        <!-- CLASS -->
+                        <!-- CABIN CLASS -->
 
                         <div class="flight-booking-field">
 
@@ -389,10 +425,13 @@
 
                             <select id="travel-class">
 
-                                <option data-lang="flight_booking_economy"></option>
-                                <option data-lang="flight_booking_premium_economy"></option>
-                                <option data-lang="flight_booking_business"></option>
-                                <option data-lang="flight_booking_first_class"></option>
+                                <option value="Economy" data-lang="flight_booking_economy"></option>
+
+                                <option value="Premium Economy" data-lang="flight_booking_premium_economy"></option>
+
+                                <option value="Business" data-lang="flight_booking_business"></option>
+
+                                <option value="First" data-lang="flight_booking_first_class"></option>
 
                             </select>
 
@@ -998,18 +1037,18 @@
                 </ul>
 
             </div>
-            
+
         </div>
 
-            <!-- BOTTOM -->
+        <!-- BOTTOM -->
 
-            <div class="footer-bottom">
+        <div class="footer-bottom">
 
-                <p data-lang="footer_copyright"></p>
+            <p data-lang="footer_copyright"></p>
 
-                <span data-lang="footer_bottom_text"></span>
+            <span data-lang="footer_bottom_text"></span>
 
-            </div>
+        </div>
 
     </footer>
 

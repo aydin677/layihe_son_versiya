@@ -79,21 +79,13 @@
 
                     <span>←</span>
 
-                    <span>Back</span>
+                    <span data-lang="seat_selection_back"></span>
 
                 </a>
 
-                <h1>
+                <h1 data-lang="seat_selection_title"></h1>
 
-                    Seat Selection
-
-                </h1>
-
-                <p>
-
-                    Choose your preferred seat for this flight.
-
-                </p>
+                <p data-lang="seat_selection_subtitle"></p>
 
             </div>
 
@@ -101,17 +93,13 @@
 
             <section class="flight-summary">
 
-                <h2>
-
-                    Flight Summary
-
-                </h2>
+                <h2 data-lang="seat_selection_flight_summary"></h2>
 
                 <div class="summary-grid">
 
                     <div class="summary-item">
 
-                        <span>Flight</span>
+                        <span data-lang="seat_selection_flight"></span>
 
                         <strong id="summaryFlight"></strong>
 
@@ -119,7 +107,7 @@
 
                     <div class="summary-item">
 
-                        <span>Aircraft</span>
+                        <span data-lang="seat_selection_aircraft"></span>
 
                         <strong id="summaryAircraft"></strong>
 
@@ -127,7 +115,7 @@
 
                     <div class="summary-item">
 
-                        <span>Cabin class</span>
+                        <span data-lang="seat_selection_cabin_class"></span>
 
                         <strong id="summaryCabin"></strong>
 
@@ -135,7 +123,7 @@
 
                     <div class="summary-item">
 
-                        <span>Route</span>
+                        <span data-lang="seat_selection_route"></span>
 
                         <strong id="summaryRoute"></strong>
 
@@ -149,37 +137,48 @@
 
             <section class="seat-map-section">
 
-                <h2>
-
-                    Select Your Seat
-
-                </h2>
+                <h2 data-lang="seat_selection_select_your_seat"></h2>
 
                 <div class="seat-legend">
 
                     <div class="legend-item">
+
                         <span class="legend-color available"></span>
-                        <span>Available</span>
+
+                        <span data-lang="seat_selection_available"></span>
+
                     </div>
 
                     <div class="legend-item">
+
                         <span class="legend-color selected"></span>
-                        <span>Selected</span>
+
+                        <span data-lang="seat_selection_selected"></span>
+
                     </div>
 
                     <div class="legend-item">
+
                         <span class="legend-color reserved"></span>
-                        <span>Reserved</span>
+
+                        <span data-lang="seat_selection_reserved"></span>
+
                     </div>
 
                     <div class="legend-item">
+
                         <span class="legend-color confirmed"></span>
-                        <span>Confirmed</span>
+
+                        <span data-lang="seat_selection_confirmed"></span>
+
                     </div>
 
                     <div class="legend-item">
+
                         <span class="legend-color occupied"></span>
-                        <span>Occupied</span>
+
+                        <span data-lang="seat_selection_occupied"></span>
+
                     </div>
 
                 </div>
@@ -192,21 +191,49 @@
 
             </section>
 
+
+
+            <!-- PRICE SUMMARY -->
+
+            <section class="seat-price-summary">
+
+                <h2 data-lang="seat_selection_price_summary"></h2>
+
+                <div class="price-row">
+                    <span data-lang="seat_selection_ticket_price"></span>
+                    <strong id="ticketPrice">$0</strong>
+                </div>
+
+                <div class="price-row">
+                    <span data-lang="seat_selection_seat_fee"></span>
+                    <strong id="seatFee">$0</strong>
+                </div>
+
+                <div class="price-row total">
+                    <span data-lang="seat_selection_total_price"></span>
+                    <strong id="totalPrice">$0</strong>
+                </div>
+
+            </section>
+
+
+
             <!-- CONTINUE -->
 
-            <button id="continueButton" class="continue-button">
-
-                Continue
-
+            <button id="continueButton" class="continue-button" data-lang="seat_selection_continue">
             </button>
 
         </section>
 
     </main>
 
-    <script src="../../scripts/pages/services/seat_selection.js"></script>
+    <!-- LANGUAGE -->
 
     <script src="../../scripts/languages/language.js"></script>
+
+    <!-- PAGE -->
+
+    <script src="../../scripts/pages/services/seat_selection.js"></script>
 
 </body>
 

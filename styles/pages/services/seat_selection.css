@@ -121,6 +121,7 @@ body{
 
 }
 
+
 /* =========================
    BACK BUTTON
 ========================= */
@@ -172,15 +173,18 @@ body{
 
 }
 
+
 /* =========================
    FLIGHT SUMMARY
 ========================= */
 
 .flight-summary{
 
-    background:#F7F8FA;
+    background:#FFFFFF;
 
     border-radius:16px;
+
+    border: 1px solid #0A2342;
 
     padding:24px;
 
@@ -271,7 +275,7 @@ body{
 
     min-height:520px;
 
-    background:#FAFAFA;
+    background:#FFFFFF;
 
     border:1px solid #0A2342;
 
@@ -385,7 +389,7 @@ body{
 
     background:#2D7EE1;
 
-    border-color:#2D7EE1;
+    border-color:#0A2342;
 
     color:#FFFFFF;
 
@@ -395,7 +399,7 @@ body{
 
     background:#2FA84F;
 
-    border-color:#2FA84F;
+    border-color:#0A2342;
 
     color:#FFFFFF;
 
@@ -403,9 +407,9 @@ body{
 
 .seat.occupied{
 
-    background:#D64545;
+    background:#FF0000;
 
-    border-color:#D64545;
+    border-color:#0A2342;
 
     color:#FFFFFF;
 
@@ -439,6 +443,90 @@ body{
 
 }
 
+
+/* =========================
+   PRICE SUMMARY
+========================= */
+
+.seat-price-summary {
+
+    margin-top: 30px;
+
+    padding: 20px;
+
+    border: 1px solid #0A2342;
+
+    border-radius: 12px;
+
+    background: #FFFFFF;
+
+}
+
+.seat-price-summary h2 {
+
+    margin-bottom: 18px;
+
+    font-size: 20px;
+
+    color: #0A2342;
+
+}
+
+.price-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    padding: 10px 0;
+
+    border-bottom: 1px solid #0A2342;
+
+    font-size: 16px;
+
+}
+
+.price-row:last-child {
+
+    border-bottom: none;
+
+}
+
+.price-row span {
+
+    color: #0A2342;
+
+}
+
+.price-row strong {
+
+    color: #0A2342;
+
+    font-weight: 700;
+
+}
+
+.price-row.total {
+
+    margin-top: 10px;
+
+    padding-top: 15px;
+
+    font-size: 18px;
+
+}
+
+.price-row.total strong {
+
+    color: #E8C905;
+
+    font-size: 20px;
+
+}
+
+
 /* =========================
    CONTINUE BUTTON
 ========================= */
@@ -446,6 +534,8 @@ body{
 .continue-button{
 
     width:max-content;
+
+    align-self:center;
 
     padding:12px 26px;
 
@@ -474,6 +564,7 @@ body{
     color:#0A2342;
 
 }
+
 
 /* =========================
    CUSTOM SCROLLBAR
@@ -504,6 +595,7 @@ body{
     background:transparent;
 
 }
+
 
 /* =========================
    WINDOW MARKERS

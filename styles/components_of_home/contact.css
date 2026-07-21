@@ -161,7 +161,9 @@
 }
 
 .contact-button button{
-    width:100%;
+    align-self: center;
+    width:max-content;
+    padding:12px 26px;
     height:46px;
     border:none;
     border-radius:10px;

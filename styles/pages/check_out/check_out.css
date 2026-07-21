@@ -1,0 +1,719 @@
+/* =========================
+   BACK BUTTON
+========================= */
+
+.back-button{
+
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+
+    gap:8px;
+
+    width:max-content;
+
+    padding:10px 20px;
+
+    background:#E8C905;
+
+    color:#FFFFFF;
+
+    border-radius:10px;
+
+    text-decoration:none;
+
+    font-size:14px;
+    font-weight:700;
+
+    transition:.2s;
+
+}
+
+.back-button:hover{
+
+    transform:translateY(-2px);
+
+    color:#0A2342;
+
+}
+
+.back-button span:first-child{
+
+    transition:transform .2s;
+
+}
+
+.back-button:hover span:first-child{
+
+    transform:translateX(-3px);
+
+}
+
+
+/* =========================
+   RESET
+========================= */
+
+* {
+
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+
+}
+
+
+body {
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background:#0A2342;
+
+}
+
+
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+
+.checkout-container {
+
+    min-height:100vh;
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+}
+
+
+
+/* =========================
+   LEFT PANEL
+========================= */
+
+
+.left-panel {
+
+    background:#0A2342;
+
+    padding:50px;
+
+    color:#FFFFFF;
+
+    overflow-y:auto;
+
+}
+
+
+
+
+
+/* =========================
+   PAGE HEADER
+========================= */
+
+
+.page-header {
+
+    margin-bottom:35px;
+
+}
+
+
+
+.page-header h1 {
+
+    font-size:38px;
+
+    margin-bottom:12px;
+
+    color:#FFFFFF;
+
+}
+
+
+
+.page-header p {
+
+    color:#FFFFFF;
+
+    font-size:16px;
+
+}
+
+
+
+
+
+
+/* =========================
+   CHECKOUT CARD
+========================= */
+
+
+.checkout-card {
+
+
+    background:#FFFFFF;
+
+
+    color:#0A2342;
+
+
+    border-radius:20px;
+
+
+    padding:28px;
+
+
+    margin-bottom:25px;
+
+}
+
+
+
+
+
+.checkout-card h2 {
+
+
+    font-size:22px;
+
+
+    margin-bottom:22px;
+
+
+    color:#0A2342;
+
+
+    border-left:5px solid #E8C905;
+
+
+    padding-left:12px;
+
+
+}
+
+
+
+
+
+/* =========================
+   DETAILS GRID
+========================= */
+
+
+.details-grid {
+
+
+    display:grid;
+
+
+    grid-template-columns:
+    repeat(2,1fr);
+
+
+    gap:18px;
+
+
+}
+
+
+
+
+.detail-item {
+
+
+    background:#FFFFFF;
+
+
+    padding:15px;
+
+
+    border-radius:12px;
+
+    border: 1px solid;
+
+    display:flex;
+
+
+    flex-direction:column;
+
+
+    gap:6px;
+
+
+}
+
+
+
+.detail-item span {
+
+
+    font-size:13px;
+
+
+    color:#0A2342;
+
+
+}
+
+
+
+.detail-item strong {
+
+
+    font-size:16px;
+
+
+    color:#0A2342;
+
+
+}
+
+
+
+
+
+/* =========================
+   RIGHT PANEL
+========================= */
+
+
+.right-panel {
+
+
+    background:#FFFFFF;
+
+
+    padding:50px;
+
+
+    display:flex;
+
+
+    justify-content:center;
+
+
+    align-items:flex-start;
+
+
+}
+
+
+
+
+
+/* =========================
+   PAYMENT CARD
+========================= */
+
+
+.payment-card {
+
+
+    width:100%;
+
+
+    max-width:520px;
+
+
+    background:#FFFFFF;
+
+
+    border-radius:25px;
+
+
+    padding:35px;
+
+
+    border:3px solid #0A2342;
+
+}
+
+
+
+
+
+.payment-card h2 {
+
+
+    color:#0A2342;
+
+
+    font-size:28px;
+
+
+    margin-bottom:30px;
+
+
+}
+
+
+/* =========================
+   PRICE BOX
+========================= */
+
+
+.price-box {
+
+
+    background:#0A2342;
+
+
+    color:#FFFFFF;
+
+
+    border-radius:18px;
+
+
+    padding:25px;
+
+
+    margin-bottom:35px;
+
+
+}
+
+
+
+.price-box div {
+
+
+    display:flex;
+
+
+    justify-content:space-between;
+
+
+    align-items:center;
+
+
+    padding:12px 0;
+
+
+    border-bottom:1px solid #FFFFFF;
+
+
+}
+
+
+
+.price-box div:last-child {
+
+
+    border-bottom:none;
+
+
+}
+
+
+
+
+.price-box span {
+
+
+    font-size:15px;
+
+
+    color:#FFFFFF;
+
+
+}
+
+
+
+.price-box strong {
+
+
+    font-size:18px;
+
+
+}
+
+
+
+
+
+.price-box .total {
+
+
+    margin-top:15px;
+
+
+    padding-top:20px;
+
+
+}
+
+
+
+.price-box .total span {
+
+
+    font-size:20px;
+
+
+    color:#FFFFFF;
+
+
+}
+
+
+
+.price-box .total strong {
+
+
+    font-size:30px;
+
+
+    color:#E8C905;
+
+
+}
+
+
+/* =========================
+   PAYMENT FORM
+========================= */
+
+
+.payment-form {
+
+
+    display:flex;
+
+
+    flex-direction:column;
+
+
+    gap:10px;
+
+
+}
+
+
+
+.payment-form label {
+
+
+    color:#0A2342;
+
+
+    font-size:14px;
+
+
+    font-weight:600;
+
+
+    margin-top:12px;
+
+
+}
+
+
+
+.payment-form input {
+
+
+    width:100%;
+
+
+    height:50px;
+
+
+    border-radius:12px;
+
+
+    border:1px solid #0A2342;
+
+
+    padding:0 15px;
+
+
+    font-size:15px;
+
+
+    outline:none;
+
+
+    transition:.2s;
+
+
+}
+
+
+
+.payment-form input:focus {
+
+    border:3px solid #E8C905;
+
+}
+
+
+/* =========================
+   PAY BUTTON
+========================= */
+
+
+.pay-button {
+
+
+    width:100%;
+
+
+    margin-top:30px;
+
+
+    height:55px;
+
+
+    border:none;
+
+
+    border-radius:14px;
+
+
+    background:#E8C905;
+
+
+    color:#FFFFFF;
+
+
+    font-size:17px;
+
+
+    font-weight:bold;
+
+
+    cursor:pointer;
+
+
+    transition:.25s;
+
+
+}
+
+
+
+
+.pay-button:hover {
+
+transform:translateY(-2px);
+    color:#0A2342;
+
+}
+
+
+/* =========================
+   CUSTOM SCROLLBAR
+========================= */
+
+.body::-webkit-scrollbar{
+
+    width:8px;
+
+}
+
+.body::-webkit-scrollbar-thumb{
+
+    background:#0A2342;
+
+    border-radius:999px;
+
+}
+
+.body::-webkit-scrollbar-thumb:hover{
+
+    background:#E8C905;
+
+}
+
+.body::-webkit-scrollbar-track{
+
+    background:transparent;
+
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+
+@media(max-width:1200px){
+
+
+    .checkout-container {
+
+
+        grid-template-columns:1fr;
+
+
+    }
+
+
+
+    .right-panel {
+
+
+        padding:35px;
+
+
+    }
+
+
+}
+
+
+
+
+
+@media(max-width:700px){
+
+
+    .left-panel,
+    .right-panel {
+
+
+        padding:25px;
+
+
+    }
+
+
+
+    .page-header h1 {
+
+
+        font-size:30px;
+
+
+    }
+
+
+
+    .details-grid {
+
+
+        grid-template-columns:1fr;
+
+
+    }
+
+
+
+    .payment-card {
+
+
+        padding:25px;
+
+
+    }
+
+
+
+}

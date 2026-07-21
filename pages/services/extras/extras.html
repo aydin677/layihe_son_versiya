@@ -9,11 +9,7 @@
 
     <title>Extras | Eiphorus Airlines</title>
 
-    <!-- PAGE CSS -->
-
     <link rel="stylesheet" href="../../../styles/pages/services/extras/extras.css">
-
-    <!-- LANGUAGE -->
 
     <link rel="stylesheet" href="../../../styles/languages/language_switch_buttons.css">
 
@@ -53,6 +49,8 @@
 
     </div>
 
+
+
     <!-- =========================
          MAIN
     ========================= -->
@@ -60,161 +58,361 @@
     <main class="extras-container">
 
 
-        <!-- =========================
-         BAGGAGE SERVICES
-    ========================= -->
+        <!-- =====================================================
+             BAGGAGE
+        ====================================================== -->
 
         <section class="extra-service">
 
-
-            <!-- IMAGE -->
-
             <div class="service-image">
 
-                <img src="../../../assets/images/services/baggage_services.jpeg" alt="Baggage Services">
+                <div class="image-container">
+
+                    <img src="../../../assets/images/services/baggage_services.jpeg" alt="Baggage Services">
+
+                </div>
 
             </div>
 
-
-            <!-- CONTENT -->
-
             <div class="service-content">
 
+                <a href="#" id="backButton" class="back-button">
+
+                    <span>←</span>
+
+                    <span>Back</span>
+
+                </a>
+
+                <span class="service-badge">
+
+                    Optional Service
+
+                </span>
 
                 <h2>
+
                     Baggage Services
+
                 </h2>
 
-
                 <p>
-                    Choose additional baggage options for your flight.
-                </p>
 
+                    Add checked baggage or increase your baggage allowance before departure.
+
+                </p>
 
                 <div id="baggageSection" class="service-options">
 
-                    <!-- JS CONTENT -->
+                    <!-- JS renders baggage cards -->
 
                 </div>
 
+                <button class="clear-service-button">
+                    Clear Selection
+                </button>
 
             </div>
-
 
         </section>
 
 
-        <!-- =========================
-         IN FLIGHT MEALS
-    ========================= -->
+
+        <!-- =====================================================
+             MEALS
+        ====================================================== -->
 
         <section class="extra-service">
 
-
-            <!-- IMAGE -->
-
             <div class="service-image">
 
-                <img src="../../../assets/images/services/in_flight_meals.jpeg" alt="In Flight Meals">
+                <div class="image-container">
+
+                    <img src="../../../assets/images/services/in_flight_meals.jpeg" alt="Meals">
+
+                </div>
 
             </div>
 
-
-            <!-- CONTENT -->
-
             <div class="service-content">
 
+                <span class="service-badge">
+
+                    Optional Service
+
+                </span>
 
                 <h2>
-                    In Flight Meals
+
+                    In-Flight Meals
+
                 </h2>
 
-
                 <p>
-                    Select your preferred meal during the flight.
-                </p>
 
+                    Select your preferred meal before departure.
+
+                </p>
 
                 <div id="mealSection" class="service-options">
 
-                    <!-- JS CONTENT -->
+                    <!-- JS renders meal cards -->
 
                 </div>
 
+                <button class="clear-service-button">
+                    Clear Selection
+                </button>
 
             </div>
-
 
         </section>
 
 
-        <!-- =========================
-         SPECIAL ASSISTANCE
-    ========================= -->
+
+        <!-- =====================================================
+             ASSISTANCE
+        ====================================================== -->
 
         <section class="extra-service">
 
+            <div class="service-image">
 
-            <!-- IMAGE -->
+                <div class="image-container">
+
+                    <img src="../../../assets/images/services/special_assistance.jpeg" alt="Special Assistance">
+
+                </div>
+
+            </div>
+
+            <div class="service-content">
+
+                <span class="service-badge">
+
+                    Complimentary Service
+
+                </span>
+
+                <h2>
+
+                    Special Assistance
+
+                </h2>
+
+                <p>
+
+                    Let us know if you require any additional assistance during your journey.
+
+                </p>
+
+                <div id="assistanceSection" class="service-options">
+
+                    <!-- JS renders assistance cards -->
+
+                </div>
+
+                <button class="clear-service-button">
+                    Clear selection
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             SUMMARY
+        ====================================================== -->
+
+        <section class="summary-section">
+
+            <!-- LEFT -->
 
             <div class="service-image">
 
-                <img src="../../../assets/images/services/special_assistance.jpeg" alt="Special Assistance">
+                <div class="image-container">
+
+                    <img src="../../../assets/images/services/booking_summary.png" alt="Booking Summary">
+
+                </div>
 
             </div>
 
 
-            <!-- CONTENT -->
+            <!-- RIGHT -->
 
             <div class="service-content">
 
+                <span class="service-badge">
+
+                    Booking Summary
+
+                </span>
 
                 <h2>
-                    Special Assistance
+
+                    Review Your Booking
+
                 </h2>
 
-
                 <p>
-                    Request additional assistance if needed.
+
+                    Review all selected services before continuing.
+
                 </p>
 
 
-                <div id="assistanceSection" class="service-options">
+                <div class="price-summary">
 
-                    <!-- JS CONTENT -->
+                    <div class="summary-card">
+
+                        <span>
+
+                            Flight
+
+                        </span>
+
+                        <strong id="summaryFlight">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <span>
+
+                            Seat
+
+                        </span>
+
+                        <strong id="summarySeat">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <span>
+
+                            Baggage
+
+                        </span>
+
+                        <strong id="summaryBaggage">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <span>
+
+                            Meal
+
+                        </span>
+
+                        <strong id="summaryMeal">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <span>
+
+                            Assistance
+
+                        </span>
+
+                        <strong id="summaryAssistance">
+
+                            None
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <span>
+
+                            Ticket Price
+
+                        </span>
+
+                        <strong id="ticketPrice">
+
+                            —
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <span>
+
+                            Extras Total
+
+                        </span>
+
+                        <strong id="extrasPrice">
+
+                            $0
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="summary-total">
+
+                        <span>
+
+                            Grand Total
+
+                        </span>
+
+                        <strong id="grandTotal">
+
+                            —
+
+                        </strong>
+
+                    </div>
 
                 </div>
 
 
+                <button id="continueButton" class="continue-button">
+
+                    Continue
+
+                </button>
+
             </div>
 
-
         </section>
-
-
-        <!-- =========================
-         PRICE SUMMARY
-    ========================= -->
-
-        <section class="price-summary" id="priceSummary">
-
-
-            <!-- JS CONTENT -->
-
-
-        </section>
-
-
-        <!-- =========================
-         CONTINUE
-    ========================= -->
-
-        <button id="continueButton" class="continue-button">
-
-            Continue
-
-        </button>
-
 
     </main>
 

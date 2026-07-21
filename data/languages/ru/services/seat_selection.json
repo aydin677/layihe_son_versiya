@@ -1,3 +1,33 @@
 {
-    
+  "seat_selection_back": "Назад",
+
+  "seat_selection_title": "Выбор Места",
+  "seat_selection_subtitle": "Выберите предпочитаемое место для этого рейса.",
+
+  "seat_selection_flight_summary": "Информация о Рейсе:",
+
+  "seat_selection_flight": "Рейс",
+  "seat_selection_aircraft": "Самолёт",
+  "seat_selection_cabin_class": "Класс салона",
+  "seat_selection_route": "Маршрут",
+
+  "seat_selection_select_your_seat": "Выберите Место:",
+
+  "seat_selection_available": "Свободно",
+  "seat_selection_selected": "Выбрано",
+  "seat_selection_reserved": "Забронировано",
+  "seat_selection_confirmed": "Подтверждено",
+  "seat_selection_occupied": "Занято",
+
+  "seat_selection_continue": "Продолжить",
+
+  "seat_selection_cabin_not_found": "Класс салона не найден.",
+  "seat_selection_aircraft_not_loaded": "Не удалось загрузить схему самолёта.",
+  "seat_selection_select_seat_warning": "Пожалуйста, сначала выберите место.",
+
+
+  "seat_selection_price_summary": "Сводка Стоимости:",
+  "seat_selection_ticket_price": "Стоимость билета:",
+  "seat_selection_seat_fee": "Доплата за место:",
+  "seat_selection_total_price": "Итоговая стоимость:"
 }
