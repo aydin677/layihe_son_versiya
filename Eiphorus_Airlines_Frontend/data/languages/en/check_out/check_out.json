@@ -1,0 +1,43 @@
+{
+  "check_out_back": "Back",
+  "check_out_title": "Check-Out",
+  "check_out_subtitle": "Review your booking details before payment.",
+
+  "check_out_passenger_title": "Passenger Details",
+  "check_out_passenger_label": "Passenger",
+  "check_out_passengers_label": "Passengers",
+
+  "check_out_flight_title": "Flight Details",
+  "check_out_airline_label": "Airline",
+  "check_out_flight_label": "Flight",
+  "check_out_route_label": "Route",
+  "check_out_aircraft_label": "Aircraft",
+  "check_out_cabin_label": "Cabin class",
+  "check_out_seat_label": "Seat",
+  "check_out_departure_date_label": "Departure date",
+  "check_out_return_date_label": "Return date",
+
+  "check_out_extras_title": "Additional Services",
+  "check_out_baggage_label": "Baggage",
+  "check_out_meal_label": "Meal",
+  "check_out_assistance_label": "Special assistance",
+  "check_out_none": "None",
+
+  "check_out_payment_title": "Payment",
+  "check_out_ticket_price_label": "Ticket price",
+  "check_out_extras_price_label": "Extras",
+  "check_out_total_label": "Total",
+
+  "check_out_card_number_label": "Card number",
+  "check_out_card_number_placeholder": "1234 5678 9012 3456",
+  "check_out_expiry_label": "Expiry date",
+  "check_out_expiry_placeholder": "MM / YY",
+  "check_out_cvv_label": "Security code",
+  "check_out_cvv_placeholder": "CVV",
+
+  "check_out_pay_button": "Confirm Payment",
+  "check_out_success_title": "Booking Confirmed!",
+  "check_out_success_message": "Your booking has been confirmed. Your booking reference is:",
+  "check_out_error_missing_booking": "No booking data found. Please start from the beginning.",
+  "check_out_error_payment": "Payment failed. Please check your card details and try again."
+}

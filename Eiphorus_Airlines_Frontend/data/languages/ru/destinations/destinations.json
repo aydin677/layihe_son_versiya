@@ -1,0 +1,41 @@
+{
+  "destinations_page_back": "Назад",
+  "destinations_page_title": "Наши Направления",
+  "destinations_page_subtitle": "Откройте для себя захватывающие направления по всему миру, обслуживаемые Eiphorus Airlines.",
+
+  "destinations_filter_all": "Все",
+  "destinations_filter_europe": "Европа",
+  "destinations_filter_asia": "Азия",
+  "destinations_filter_middle_east": "Ближний Восток",
+  "destinations_filter_americas": "Америка",
+
+  "destinations_paris": "Париж",
+  "destinations_france": "Франция",
+  "destinations_paris_desc": "Город света — искусство, культура и культовые достопримечательности ждут вас.",
+
+  "destinations_dubai": "Дубай",
+  "destinations_united_arab_emirates": "Объединённые Арабские Эмираты",
+  "destinations_dubai_desc": "Ослепительный мегаполис роскоши, инноваций и приключений.",
+
+  "destinations_london": "Лондон",
+  "destinations_united_kingdom": "Соединённое Королевство",
+  "destinations_london_desc": "Историческое очарование встречается с яркой современной культурой в британской столице.",
+
+  "destinations_tokyo": "Токио",
+  "destinations_japan": "Япония",
+  "destinations_tokyo_desc": "Уникальное сочетание древних традиций и футуристических технологий.",
+
+  "destinations_istanbul": "Стамбул",
+  "destinations_turkiye": "Турция",
+  "destinations_istanbul_desc": "Где встречаются Восток и Запад — город великолепной истории и культуры.",
+
+  "destinations_new_york": "Нью-Йорк",
+  "destinations_united_states": "Соединённые Штаты Америки",
+  "destinations_new_york_desc": "Город, который никогда не спит — почувствуйте энергию Большого Яблока.",
+
+  "destinations_book_now": "Забронировать",
+  "destinations_explore": "Исследовать",
+
+  "destinations_no_results": "Направления не найдены.",
+  "destinations_flights_available": "Рейсы доступны"
+}

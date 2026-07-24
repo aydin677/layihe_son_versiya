@@ -1,0 +1,192 @@
+using System.Net;
+using System.Net.Mail;
+using Eiphorus.Domain.Interfaces;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+
+namespace Eiphorus.Infrastructure.Services;
+
+/// <summary>
+/// Gmail SMTP üzerinden e-posta gönderim servisi.
+/// Credentials: User Secrets (Email:SmtpUser + Email:SmtpPassword).
+/// appsettings.json: SmtpHost, SmtpPort, EnableSsl, FromName, FrontendBaseUrl.
+/// </summary>
+public class EmailService : IEmailService
+{
+    private readonly IConfiguration        _config;
+    private readonly ILogger<EmailService> _logger;
+
+    public EmailService(IConfiguration config, ILogger<EmailService> logger)
+    {
+        _config = config;
+        _logger = logger;
+    }
+
+    public async Task SendPasswordResetEmailAsync(
+        string            toEmail,
+        string            participantNumber,
+        string            resetLink,
+        CancellationToken cancellationToken = default)
+    {
+        var section = _config.GetSection("Email");
+
+        var host     = section["SmtpHost"]     ?? "smtp.gmail.com";
+        var portStr  = section["SmtpPort"]     ?? "587";
+        var user     = section["SmtpUser"];
+        var pass     = section["SmtpPassword"];
+        var fromAddr = section["FromAddress"]  ?? user ?? string.Empty;
+        var fromName = section["FromName"]     ?? "Eiphorus Airlines";
+        var port     = int.TryParse(portStr, out var p) ? p : 587;
+        // EnableSsl default true; only false when explicitly set to "false"
+        var enableSsl = !string.Equals(
+            section["EnableSsl"], "false", StringComparison.OrdinalIgnoreCase);
+
+        // ── Credential check ──────────────────────────────────
+        _logger.LogDebug(
+            "EmailService → SmtpHost={Host} Port={Port} SSL={Ssl} User={User} FromAddress={From}",
+            host, port, enableSsl, user, fromAddr);
+
+        if (string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(pass))
+        {
+            _logger.LogError(
+                "SMTP credentials missing. Run: " +
+                "dotnet user-secrets set \"Email:SmtpUser\" \"you@gmail.com\" && " +
+                "dotnet user-secrets set \"Email:SmtpPassword\" \"app-password\"");
+            throw new InvalidOperationException(
+                "Email:SmtpUser and Email:SmtpPassword must be set in User Secrets.");
+        }
+
+        if (string.IsNullOrWhiteSpace(fromAddr))
+            fromAddr = user!;
+
+        // ── Build HTML body ───────────────────────────────────
+        var year    = DateTime.UtcNow.Year;
+        var subject = "Eiphorus Airlines — Password Reset";
+        var body    = BuildEmailBody(participantNumber, resetLink, year);
+
+        _logger.LogDebug(
+            "Sending password reset email to {To}. Link preview: {Link}",
+            toEmail, resetLink[..Math.Min(80, resetLink.Length)]);
+
+        // ── Pre-send verification log ─────────────────────────
+        _logger.LogInformation(
+            "[EmailService] PRE-SEND CHECK → From={From} To={To} Subject={Subject} BodyLength={Len} LinkHasToken={HasToken}",
+            fromAddr,
+            toEmail,
+            subject,
+            body.Length,
+            resetLink.Contains("token="));
+
+        // ── SMTP Send ─────────────────────────────────────────
+        try
+        {
+            using var client = new SmtpClient(host, port)
+            {
+                Credentials    = new NetworkCredential(user, pass),
+                EnableSsl      = enableSsl,
+                DeliveryMethod = SmtpDeliveryMethod.Network,
+                Timeout        = 30_000  // 30 s
+            };
+
+            using var msg = new MailMessage
+            {
+                From       = new MailAddress(fromAddr, fromName),
+                Subject    = subject,
+                Body       = body,
+                IsBodyHtml = true
+            };
+            msg.To.Add(toEmail);
+
+            // Gmail spam filter için: From ile gönderen aynı olmalı
+            // Reply-To açık set et
+            msg.ReplyToList.Add(new MailAddress(fromAddr, fromName));
+
+            // X-Mailer header — bazı spam filter'larının istediği
+            msg.Headers.Add("X-Mailer", "Eiphorus Airlines Mailer 1.0");
+
+            // SmtpClient.SendMailAsync overload without CancellationToken
+            // to ensure broadest .NET 8 compatibility
+            await client.SendMailAsync(msg);
+
+            _logger.LogInformation(
+                "[EmailService] POST-SEND → SMTP accepted message for {To}. " +
+                "Check spam/junk. From={From} SmtpUser={User} Match={Match}",
+                toEmail, fromAddr, user,
+                string.Equals(fromAddr, user, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (SmtpException smtpEx)
+        {
+            _logger.LogError(smtpEx,
+                "SMTP failure → StatusCode={Code} Message={Msg}",
+                smtpEx.StatusCode, smtpEx.Message);
+
+            // Re-throw so AuthService can log it too
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "Unexpected error while sending reset email to {To}: {Type} — {Msg}",
+                toEmail, ex.GetType().Name, ex.Message);
+            throw;
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    private static string BuildEmailBody(
+        string participantNumber,
+        string resetLink,
+        int    year) => $@"<!DOCTYPE html>
+<html>
+<head><meta charset=""UTF-8""></head>
+<body style=""font-family:Arial,sans-serif;background:#f4f6fb;padding:40px 0;"">
+  <div style=""max-width:520px;margin:0 auto;background:#fff;border-radius:16px;
+               overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.1);"">
+
+    <div style=""background:#0A2342;padding:32px 40px;text-align:center;"">
+      <h1 style=""color:#E8C905;margin:0;font-size:26px;letter-spacing:1px;"">Eiphorus Airlines</h1>
+    </div>
+
+    <div style=""padding:40px;"">
+      <h2 style=""color:#0A2342;margin:0 0 8px;"">Password Reset Request</h2>
+      <p style=""color:#555;margin:0 0 24px;"">
+        We received a request to reset the password for your Eiphorus Airlines account.
+      </p>
+
+      <div style=""background:#f0f4ff;border-left:4px solid #0A2342;border-radius:8px;
+                  padding:16px 20px;margin-bottom:28px;"">
+        <p style=""margin:0 0 6px;font-size:12px;color:#666;text-transform:uppercase;
+                  letter-spacing:.5px;"">Your Participant Code</p>
+        <p style=""margin:0;font-size:22px;font-weight:700;color:#0A2342;
+                  letter-spacing:2px;"">{participantNumber}</p>
+      </div>
+
+      <p style=""color:#555;margin:0 0 20px;"">
+        Click the button below to set a new password.
+        This link is valid for <strong>1 hour</strong>.
+      </p>
+
+      <div style=""text-align:center;margin:0 0 28px;"">
+        <a href=""{resetLink}""
+           style=""display:inline-block;background:#E8C905;color:#0A2342;
+                  text-decoration:none;padding:14px 36px;border-radius:10px;
+                  font-weight:700;font-size:16px;"">
+          Reset Password
+        </a>
+      </div>
+
+      <p style=""color:#999;font-size:12px;margin:0;"">
+        If you did not request a password reset, you can safely ignore this email.
+        Your password will remain unchanged.
+      </p>
+    </div>
+
+    <div style=""background:#f9f9f9;padding:20px 40px;text-align:center;"">
+      <p style=""color:#bbb;font-size:12px;margin:0;"">
+        © {year} Eiphorus Airlines. All rights reserved.
+      </p>
+    </div>
+  </div>
+</body>
+</html>";
+}

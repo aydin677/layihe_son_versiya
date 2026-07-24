@@ -1,0 +1,41 @@
+{
+  "destinations_page_back": "Geri",
+  "destinations_page_title": "Təyinat Nöqtələrimiz",
+  "destinations_page_subtitle": "Eiphorus Airlines tərəfindən xidmət göstərilən möhtəşəm dünya məntəqələrini kəşf edin.",
+
+  "destinations_filter_all": "Hamısı",
+  "destinations_filter_europe": "Avropa",
+  "destinations_filter_asia": "Asiya",
+  "destinations_filter_middle_east": "Orta Şərq",
+  "destinations_filter_americas": "Amerika",
+
+  "destinations_paris": "Paris",
+  "destinations_france": "Fransa",
+  "destinations_paris_desc": "İşıq şəhəri — incəsənət, mədəniyyət və ikonik abidələr sizi gözləyir.",
+
+  "destinations_dubai": "Dubay",
+  "destinations_united_arab_emirates": "Birləşmiş Ərəb Əmirlikləri",
+  "destinations_dubai_desc": "Lüks, innovasiya və macəranın möhtəşəm metropolü.",
+
+  "destinations_london": "London",
+  "destinations_united_kingdom": "Birləşmiş Krallıq",
+  "destinations_london_desc": "Britaniya paytaxtında tarixi cazibə müasir mədəniyyətlə bir araya gəlir.",
+
+  "destinations_tokyo": "Tokio",
+  "destinations_japan": "Yaponiya",
+  "destinations_tokyo_desc": "Qədim ənənələr və futuristik texnologiyanın unikal əlavəsi.",
+
+  "destinations_istanbul": "İstanbul",
+  "destinations_turkiye": "Türkiyə",
+  "destinations_istanbul_desc": "Şərqlə Qərbin qovuşduğu yer — möhtəşəm tarix və mədəniyyət şəhəri.",
+
+  "destinations_new_york": "Nyu-York",
+  "destinations_united_states": "Amerika Birləşmiş Ştatları",
+  "destinations_new_york_desc": "Heç yatmayan şəhər — Böyük Almanın enerjisini hiss edin.",
+
+  "destinations_book_now": "İndi Sifariş Et",
+  "destinations_explore": "Kəşf Et",
+
+  "destinations_no_results": "Heç bir təyinat nöqtəsi tapılmadı.",
+  "destinations_flights_available": "Uçuşlar mövcuddur"
+}

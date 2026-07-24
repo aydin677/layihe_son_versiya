@@ -1,0 +1,29 @@
+{
+  "legal_back": "Back",
+  "legal_badge": "Legal",
+  "legal_last_updated": "Last updated",
+  "legal_privacy_nav": "Privacy Policy",
+  "legal_terms_nav": "Terms & Conditions",
+  "legal_cookie_nav": "Cookie Policy",
+
+  "privacy_title": "Privacy Policy",
+  "privacy_subtitle": "Your privacy is important to us. This policy explains how Eiphorus Airlines collects, uses, and protects your personal information.",
+
+  "privacy_s1_title": "1. Information We Collect",
+  "privacy_s1_body": "We collect information you provide during registration and booking, including your name, date of birth, document details, contact information, and payment data. We also collect usage data such as pages visited and search queries.",
+
+  "privacy_s2_title": "2. How We Use Your Information",
+  "privacy_s2_body": "Your information is used to process bookings, send booking confirmations and notifications, provide customer support, improve our services, and comply with legal obligations.",
+
+  "privacy_s3_title": "3. Data Sharing",
+  "privacy_s3_body": "We do not sell your personal data. We may share your information with trusted partners such as payment processors, airports, and regulatory authorities only as required to provide our services.",
+
+  "privacy_s4_title": "4. Data Security",
+  "privacy_s4_body": "We implement industry-standard security measures to protect your data from unauthorized access, alteration, disclosure, or destruction.",
+
+  "privacy_s5_title": "5. Your Rights",
+  "privacy_s5_body": "You have the right to access, correct, or request deletion of your personal data at any time. To exercise these rights, please contact our support team.",
+
+  "privacy_s6_title": "6. Contact Us",
+  "privacy_s6_body": "If you have any questions about this Privacy Policy, please contact us at privacy@eiphorusairlines.com."
+}

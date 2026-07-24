@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destinations | Eiphorus Airlines</title>
+
+    <link rel="stylesheet" href="../../styles/pages/destinations/destinations.css">
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
+
+</head>
+
+<body>
+
+    <!-- LANGUAGE -->
+    <div class="lang-switch">
+        <button type="button" data-lang-btn="az">
+            <img src="../../assets/images/flags/az.png" alt="AZ">
+            <span>AZ</span>
+        </button>
+        <button type="button" data-lang-btn="en">
+            <img src="../../assets/images/flags/en.svg" alt="EN">
+            <span>EN</span>
+        </button>
+        <button type="button" data-lang-btn="ru">
+            <img src="../../assets/images/flags/ru.png" alt="RU">
+            <span>RU</span>
+        </button>
+    </div>
+
+    <main class="destinations-page">
+
+        <!-- HERO -->
+        <section class="dest-hero">
+
+            <div class="dest-hero-content">
+
+                <a href="../../pages/home/home.html" class="back-button">
+                    <span>←</span>
+                    <span data-lang="destinations_page_back"></span>
+                </a>
+
+                <span class="dest-badge" data-lang="destinations_page_title"></span>
+
+                <h1 data-lang="destinations_page_title"></h1>
+
+                <p data-lang="destinations_page_subtitle"></p>
+
+            </div>
+
+        </section>
+
+        <!-- FILTER -->
+        <section class="dest-filter-bar">
+            <button class="filter-btn active" data-filter="all" data-lang="destinations_filter_all"></button>
+            <button class="filter-btn" data-filter="europe" data-lang="destinations_filter_europe"></button>
+            <button class="filter-btn" data-filter="asia" data-lang="destinations_filter_asia"></button>
+            <button class="filter-btn" data-filter="middle_east" data-lang="destinations_filter_middle_east"></button>
+            <button class="filter-btn" data-filter="americas" data-lang="destinations_filter_americas"></button>
+        </section>
+
+        <!-- GRID -->
+        <section class="dest-grid-section">
+            <div class="dest-grid" id="destGrid">
+
+                <!-- PARIS -->
+                <article class="dest-card" data-region="europe">
+                    <figure class="dest-card-image">
+                        <img src="../../assets/images/destinations/paris.jpg" alt="Paris">
+                        <div class="dest-card-overlay"></div>
+                    </figure>
+                    <div class="dest-card-body">
+                        <div class="dest-card-info">
+                            <h3 data-lang="destinations_paris"></h3>
+                            <p class="dest-country" data-lang="destinations_france"></p>
+                            <p class="dest-desc" data-lang="destinations_paris_desc"></p>
+                        </div>
+                        <div class="dest-card-actions">
+                            <span class="dest-available" data-lang="destinations_flights_available"></span>
+                            <a href="../../pages/home/home.html#flight-booking" class="dest-book-btn" data-lang="destinations_book_now"></a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- DUBAI -->
+                <article class="dest-card" data-region="middle_east">
+                    <figure class="dest-card-image">
+                        <img src="../../assets/images/destinations/dubai.jpg" alt="Dubai">
+                        <div class="dest-card-overlay"></div>
+                    </figure>
+                    <div class="dest-card-body">
+                        <div class="dest-card-info">
+                            <h3 data-lang="destinations_dubai"></h3>
+                            <p class="dest-country" data-lang="destinations_united_arab_emirates"></p>
+                            <p class="dest-desc" data-lang="destinations_dubai_desc"></p>
+                        </div>
+                        <div class="dest-card-actions">
+                            <span class="dest-available" data-lang="destinations_flights_available"></span>
+                            <a href="../../pages/home/home.html#flight-booking" class="dest-book-btn" data-lang="destinations_book_now"></a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- LONDON -->
+                <article class="dest-card" data-region="europe">
+                    <figure class="dest-card-image">
+                        <img src="../../assets/images/destinations/london.jpg" alt="London">
+                        <div class="dest-card-overlay"></div>
+                    </figure>
+                    <div class="dest-card-body">
+                        <div class="dest-card-info">
+                            <h3 data-lang="destinations_london"></h3>
+                            <p class="dest-country" data-lang="destinations_united_kingdom"></p>
+                            <p class="dest-desc" data-lang="destinations_london_desc"></p>
+                        </div>
+                        <div class="dest-card-actions">
+                            <span class="dest-available" data-lang="destinations_flights_available"></span>
+                            <a href="../../pages/home/home.html#flight-booking" class="dest-book-btn" data-lang="destinations_book_now"></a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- TOKYO -->
+                <article class="dest-card" data-region="asia">
+                    <figure class="dest-card-image">
+                        <img src="../../assets/images/destinations/tokyo.jpg" alt="Tokyo">
+                        <div class="dest-card-overlay"></div>
+                    </figure>
+                    <div class="dest-card-body">
+                        <div class="dest-card-info">
+                            <h3 data-lang="destinations_tokyo"></h3>
+                            <p class="dest-country" data-lang="destinations_japan"></p>
+                            <p class="dest-desc" data-lang="destinations_tokyo_desc"></p>
+                        </div>
+                        <div class="dest-card-actions">
+                            <span class="dest-available" data-lang="destinations_flights_available"></span>
+                            <a href="../../pages/home/home.html#flight-booking" class="dest-book-btn" data-lang="destinations_book_now"></a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- ISTANBUL -->
+                <article class="dest-card" data-region="europe">
+                    <figure class="dest-card-image">
+                        <img src="../../assets/images/destinations/istanbul.jpg" alt="Istanbul">
+                        <div class="dest-card-overlay"></div>
+                    </figure>
+                    <div class="dest-card-body">
+                        <div class="dest-card-info">
+                            <h3 data-lang="destinations_istanbul"></h3>
+                            <p class="dest-country" data-lang="destinations_turkiye"></p>
+                            <p class="dest-desc" data-lang="destinations_istanbul_desc"></p>
+                        </div>
+                        <div class="dest-card-actions">
+                            <span class="dest-available" data-lang="destinations_flights_available"></span>
+                            <a href="../../pages/home/home.html#flight-booking" class="dest-book-btn" data-lang="destinations_book_now"></a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- NEW YORK -->
+                <article class="dest-card" data-region="americas">
+                    <figure class="dest-card-image">
+                        <img src="../../assets/images/destinations/new_york.jpg" alt="New York">
+                        <div class="dest-card-overlay"></div>
+                    </figure>
+                    <div class="dest-card-body">
+                        <div class="dest-card-info">
+                            <h3 data-lang="destinations_new_york"></h3>
+                            <p class="dest-country" data-lang="destinations_united_states"></p>
+                            <p class="dest-desc" data-lang="destinations_new_york_desc"></p>
+                        </div>
+                        <div class="dest-card-actions">
+                            <span class="dest-available" data-lang="destinations_flights_available"></span>
+                            <a href="../../pages/home/home.html#flight-booking" class="dest-book-btn" data-lang="destinations_book_now"></a>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- NO RESULTS -->
+            <p class="dest-no-results" id="destNoResults" data-lang="destinations_no_results"></p>
+
+        </section>
+
+    </main>
+
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/pages/destinations/destinations.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "support_back": "Назад",
+  "support_title": "Поддержка 24/7",
+  "support_subtitle": "Мы здесь для вас круглосуточно. Получите помощь в любое время и в любом месте.",
+
+  "support_channels_title": "Как мы можем вам помочь?",
+
+  "support_phone_title": "Телефонная поддержка",
+  "support_phone_desc": "Говорите напрямую с нашей командой поддержки. Доступно 24 часа в сутки, 7 дней в неделю.",
+  "support_phone_number": "+994 12 000 0000",
+  "support_phone_cta": "Позвонить",
+
+  "support_email_title": "Поддержка по электронной почте",
+  "support_email_desc": "Отправьте нам письмо, и мы ответим в течение 2 часов.",
+  "support_email_address": "support@eiphorusairlines.com",
+  "support_email_cta": "Написать письмо",
+
+  "support_live_title": "Онлайн-чат",
+  "support_live_desc": "Общайтесь с агентом поддержки в режиме реального времени. Мгновенные ответы гарантированы.",
+  "support_live_cta": "Начать чат",
+
+  "support_faq_title": "Часто задаваемые вопросы",
+  "support_faq_q1": "Как изменить или отменить рейс?",
+  "support_faq_a1": "Вы можете управлять бронированием через личный кабинет или обратившись в службу поддержки.",
+  "support_faq_q2": "Какова норма провоза багажа?",
+  "support_faq_a2": "Стандартная норма включена в каждый билет. Дополнительный багаж можно приобрести при бронировании.",
+  "support_faq_q3": "Можно ли пройти онлайн-регистрацию?",
+  "support_faq_a3": "Да, онлайн-регистрация доступна за 24 часа до вылета.",
+  "support_faq_q4": "Какие документы необходимы для путешествия?",
+  "support_faq_a4": "Для всех рейсов требуется действующий паспорт или национальное удостоверение личности.",
+  "support_faq_q5": "Как запросить специальную помощь?",
+  "support_faq_a5": "Специальную помощь можно запросить при бронировании в разделе «Дополнения».",
+
+  "support_contact_form_title": "Отправьте нам сообщение",
+  "support_contact_name": "Полное имя",
+  "support_contact_name_placeholder": "Ваше имя и фамилия",
+  "support_contact_email": "Электронная почта",
+  "support_contact_email_placeholder": "ваш@email.com",
+  "support_contact_subject": "Тема",
+  "support_contact_subject_placeholder": "Чем мы можем помочь?",
+  "support_contact_message": "Сообщение",
+  "support_contact_message_placeholder": "Опишите вашу проблему подробно...",
+  "support_contact_submit": "Отправить сообщение",
+  "support_contact_success": "Ваше сообщение отправлено. Мы свяжемся с вами в ближайшее время.",
+
+  "support_hours_title": "Часы работы поддержки",
+  "support_hours_value": "24 часа / 7 дней",
+  "support_response_title": "Время ответа",
+  "support_response_value": "До 2 часов"
+}

@@ -1,0 +1,50 @@
+{
+  "support_back": "Geri",
+  "support_title": "24/7 Dəstək",
+  "support_subtitle": "Biz sizin üçün gecə-gündüz buradayıq. İstənilən vaxt, istənilən yerdən kömək alın.",
+
+  "support_channels_title": "Sizə Necə Kömək Edə Bilərik?",
+
+  "support_phone_title": "Telefon Dəstəyi",
+  "support_phone_desc": "Dəstək komandamızla birbaşa danışın. Gündə 24 saat, həftədə 7 gün mövcuddur.",
+  "support_phone_number": "+994 12 000 0000",
+  "support_phone_cta": "İndi Zəng Et",
+
+  "support_email_title": "E-poçt Dəstəyi",
+  "support_email_desc": "Bizə e-poçt göndərin, 2 saat ərzində cavab verəcəyik.",
+  "support_email_address": "support@eiphorusairlines.com",
+  "support_email_cta": "E-poçt Göndər",
+
+  "support_live_title": "Canlı Söhbət",
+  "support_live_desc": "Dəstək agenti ilə real vaxt rejimində söhbət edin. Ani cavablar zəmanət verilir.",
+  "support_live_cta": "Söhbəti Başlat",
+
+  "support_faq_title": "Tez-tez Verilən Suallar",
+  "support_faq_q1": "Uçuşumu necə dəyişdirə və ya ləğv edə bilərəm?",
+  "support_faq_a1": "Rezervasiyanızı hesabınız vasitəsilə və ya dəstək komandamızla əlaqə saxlayaraq idarə edə bilərsiniz.",
+  "support_faq_q2": "Baqaj norması nə qədərdir?",
+  "support_faq_a2": "Standart baqaj norması hər biletə daxildir. Əlavə baqaj rezervasiya zamanı satın alına bilər.",
+  "support_faq_q3": "Onlayn qeydiyyatdan keçə bilərəmmi?",
+  "support_faq_a3": "Bəli, onlayn qeydiyyat uçuşdan 24 saat əvvəl mövcuddur.",
+  "support_faq_q4": "Səfər üçün hansı sənədlər lazımdır?",
+  "support_faq_a4": "Bütün uçuşlar üçün etibarlı pasport və ya milli şəxsiyyət vəsiqəsi tələb olunur.",
+  "support_faq_q5": "Xüsusi yardım necə tələb edə bilərəm?",
+  "support_faq_a5": "Xüsusi yardım rezervasiya zamanı Əlavələr bölməsindən tələb oluna bilər.",
+
+  "support_contact_form_title": "Bizə Mesaj Göndərin",
+  "support_contact_name": "Ad Soyad",
+  "support_contact_name_placeholder": "Adınız Soyadınız",
+  "support_contact_email": "Elektron poçt",
+  "support_contact_email_placeholder": "siz@email.com",
+  "support_contact_subject": "Mövzu",
+  "support_contact_subject_placeholder": "Sizə necə kömək edə bilərik?",
+  "support_contact_message": "Mesaj",
+  "support_contact_message_placeholder": "Probleminizi ətraflı təsvir edin...",
+  "support_contact_submit": "Mesaj Göndər",
+  "support_contact_success": "Mesajınız göndərildi. Tezliklə sizinlə əlaqə saxlayacağıq.",
+
+  "support_hours_title": "Dəstək Saatları",
+  "support_hours_value": "24 saat / 7 gün",
+  "support_response_title": "Cavab Müddəti",
+  "support_response_value": "2 saatdan az"
+}

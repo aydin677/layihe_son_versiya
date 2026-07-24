@@ -1,0 +1,53 @@
+using Eiphorus.Domain.Enums;
+using Microsoft.AspNetCore.Identity;
+
+namespace Eiphorus.Domain.Entities;
+
+/// <summary>
+/// Uygulama kullanıcısı. ASP.NET Core Identity'den türeyerek genişletilmiş.
+/// Giriş için e-posta yerine ParticipantNumber kullanılır.
+/// E-posta ve telefon yalnızca kayıt, şifre sıfırlama ve bildirim amaçlıdır.
+/// </summary>
+public class AppUser : IdentityUser
+{
+    // IdentityUser'dan gelen alanlar:
+    // - Id (string GUID)
+    // - Email
+    // - PhoneNumber
+    // - PasswordHash
+    // - UserName (ParticipantNumber olarak kullanılacak)
+    // - NormalizedUserName
+    // - NormalizedEmail
+
+    /// <summary>
+    /// Sistem tarafından otomatik üretilen benzersiz katılımcı numarası.
+    /// Login ekranında bu numara ile giriş yapılır.
+    /// Örn: EP-20240001
+    /// </summary>
+    public string ParticipantNumber { get; set; } = string.Empty;
+
+    public string FirstName { get; set; } = string.Empty;
+    public string LastName  { get; set; } = string.Empty;
+
+    public DateOnly BirthDate { get; set; }
+
+    public Gender Gender { get; set; }
+
+    public DocumentType DocumentType   { get; set; }
+    public string       DocumentNumber { get; set; } = string.Empty;
+    public DateOnly     ExpiryDate     { get; set; }
+
+    /// <summary>Vatandaşlık — ISO 3166-1 alpha-2 ülke kodu. Örn: AZ</summary>
+    public string CitizenshipCountryCode { get; set; } = string.Empty;
+
+    public int?    CountryId { get; set; }
+    public Country? Country  { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? UpdatedAt { get; set; }
+
+    // Navigation properties
+    public ICollection<Booking>          Bookings          { get; set; } = new List<Booking>();
+    public ICollection<RefreshToken>     RefreshTokens     { get; set; } = new List<RefreshToken>();
+    public ICollection<ChatConversation> Conversations     { get; set; } = new List<ChatConversation>();
+}

@@ -1,0 +1,101 @@
+/* =====================================================
+   check_email.css
+   Mevcut auth sayfaları ile aynı görsel dil:
+     - Arkaplan : #0A2342
+     - Altın    : #E8C905
+     - Beyaz    : #FFFFFF
+===================================================== */
+
+/* ─── Reset ─────────────────────────────────────── */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #0A2342;
+}
+
+/* ─── Wrapper ────────────────────────────────────── */
+
+.page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background: #175ADE;
+    position: relative;
+}
+
+/* ─── Card ───────────────────────────────────────── */
+
+.check-email-card {
+    width: 100%;
+    max-width: 500px;
+    background: #0A2342;
+    border-radius: 20px;
+    padding: 48px 44px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, .56);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+}
+
+/* ─── Title ──────────────────────────────────────── */
+
+.check-email-card h1 {
+    color: #E8C905;
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: .3px;
+}
+
+/* ─── Body paragraphs ────────────────────────────── */
+
+.check-email-card p {
+    color: #ffffff;
+    font-size: 14px;
+    line-height: 1.7;
+    text-align: center;
+    width: 100%;
+}
+
+.check-email-card p strong {
+    color: #E8C905;
+    font-weight: 600;
+}
+
+/* ─── Spam notice ────────────────────────────────── */
+
+.check-email-spam {
+    color: #E8C905 !important;
+    font-size: 13px !important;
+    border-top: 1px solid #FFFFFF;
+    padding-top: 16px;
+    margin-top: 4px;
+}
+
+/* ─── Responsive ─────────────────────────────────── */
+
+@media (max-width: 600px) {
+    .check-email-card {
+        padding: 36px 24px;
+    }
+
+    .check-email-card h1 {
+        font-size: 22px;
+    }
+
+    .check-email-card p {
+        font-size: 13px;
+    }
+}

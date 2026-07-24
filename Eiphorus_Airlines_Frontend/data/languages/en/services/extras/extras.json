@@ -1,0 +1,56 @@
+{
+  "extras_back": "Back",
+
+  "extras_baggage_title": "Baggage Services",
+  "extras_baggage_subtitle": "Add checked baggage or increase your baggage allowance before departure.",
+  "extras_baggage_badge": "Optional Service",
+
+  "extras_meal_title": "In-Flight Meals",
+  "extras_meal_subtitle": "Select your preferred meal before departure.",
+  "extras_meal_badge": "Optional Service",
+
+  "extras_assistance_title": "Special Assistance",
+  "extras_assistance_subtitle": "Let us know if you require any additional assistance during your journey.",
+  "extras_assistance_badge": "Complimentary Service",
+
+  "extras_summary_title": "Booking Summary",
+  "extras_summary_subtitle": "Review all selected services before continuing.",
+  "extras_summary_badge": "Booking Summary",
+
+  "extras_flight_label": "Flight",
+  "extras_seat_label": "Seat",
+  "extras_baggage_label": "Baggage",
+  "extras_meal_label": "Meal",
+  "extras_assistance_label": "Assistance",
+  "extras_ticket_price_label": "Ticket Price",
+  "extras_extras_total_label": "Extras Total",
+  "extras_grand_total_label": "Grand Total",
+
+  "extras_clear_selection": "Clear Selection",
+  "extras_continue": "Continue",
+  "extras_none": "None",
+  "extras_free": "FREE",
+
+  "extras_bag_0_title": "No extra baggage",
+  "extras_bag_0_desc": "Travel with your standard baggage allowance.",
+  "extras_bag_20_title": "20 kg Checked Bag",
+  "extras_bag_20_desc": "One additional checked baggage.",
+  "extras_bag_32_title": "32 kg Checked Bag",
+  "extras_bag_32_desc": "Maximum baggage allowance.",
+
+  "extras_meal_standard_title": "Standard Meal",
+  "extras_meal_standard_desc": "Included with your ticket.",
+  "extras_meal_vegetarian_title": "Vegetarian Meal",
+  "extras_meal_vegetarian_desc": "Fresh vegetarian menu.",
+  "extras_meal_premium_title": "Premium Meal",
+  "extras_meal_premium_desc": "Chef's special selection.",
+
+  "extras_assist_none_title": "No assistance",
+  "extras_assist_none_desc": "No additional service.",
+  "extras_assist_wheelchair_title": "Wheelchair Assistance",
+  "extras_assist_wheelchair_desc": "Airport wheelchair support.",
+  "extras_assist_medical_title": "Medical Assistance",
+  "extras_assist_medical_desc": "Additional airport assistance.",
+
+  "extras_error_no_booking": "No booking found. Please start from the flight selection."
+}

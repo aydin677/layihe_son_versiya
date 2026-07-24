@@ -1,0 +1,10 @@
+{
+  "chat_title":       "Eiphorus AI",
+  "chat_status":      "● Online",
+  "chat_placeholder": "Type a message…",
+  "chat_fs_title":    "Eiphorus AI Assistant",
+  "chat_fs_status":   "● Online — 24/7",
+  "chat_fs_placeholder": "Type your question…",
+  "chat_error":       "Sorry, something went wrong. Please try again.",
+  "chat_welcome": "Hello! I'm the Eiphorus Airlines virtual assistant. ✈️ I can help you with flight bookings, seat selection, check-in, baggage, account management, and other airline services. How can I assist you today?"
+}

@@ -1,0 +1,41 @@
+{
+  "destinations_page_back": "Back",
+  "destinations_page_title": "Our Destinations",
+  "destinations_page_subtitle": "Explore breathtaking destinations across the globe served by Eiphorus Airlines.",
+
+  "destinations_filter_all": "All",
+  "destinations_filter_europe": "Europe",
+  "destinations_filter_asia": "Asia",
+  "destinations_filter_middle_east": "Middle East",
+  "destinations_filter_americas": "Americas",
+
+  "destinations_paris": "Paris",
+  "destinations_france": "France",
+  "destinations_paris_desc": "The city of light — art, culture and iconic landmarks await.",
+
+  "destinations_dubai": "Dubai",
+  "destinations_united_arab_emirates": "United Arab Emirates",
+  "destinations_dubai_desc": "A dazzling metropolis of luxury, innovation and adventure.",
+
+  "destinations_london": "London",
+  "destinations_united_kingdom": "United Kingdom",
+  "destinations_london_desc": "Historic charm meets vibrant modern culture in the British capital.",
+
+  "destinations_tokyo": "Tokyo",
+  "destinations_japan": "Japan",
+  "destinations_tokyo_desc": "A unique blend of ancient traditions and futuristic technology.",
+
+  "destinations_istanbul": "Istanbul",
+  "destinations_turkiye": "Türkiye",
+  "destinations_istanbul_desc": "Where East meets West — a city of magnificent history and culture.",
+
+  "destinations_new_york": "New York",
+  "destinations_united_states": "United States of America",
+  "destinations_new_york_desc": "The city that never sleeps — experience the energy of the Big Apple.",
+
+  "destinations_book_now": "Book Now",
+  "destinations_explore": "Explore",
+
+  "destinations_no_results": "No destinations found.",
+  "destinations_flights_available": "Flights available"
+}

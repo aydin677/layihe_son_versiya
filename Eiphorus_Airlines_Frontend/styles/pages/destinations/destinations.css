@@ -1,0 +1,313 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+/* =========================
+   RESET
+========================= */
+
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Inter", Arial, sans-serif;
+    background: #071320;
+    color: #ffffff;
+    overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+img { display: block; max-width: 100%; }
+
+/* =========================
+   BACK BUTTON
+========================= */
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    padding: 10px 20px;
+    background: #E8C905;
+    color: #ffffff;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.back-button:hover {
+    transform: translateY(-2px);
+    color: #0A2342;
+}
+
+.back-button span:first-child { transition: transform .2s; }
+.back-button:hover span:first-child { transform: translateX(-3px); }
+
+/* =========================
+   HERO
+========================= */
+
+.dest-hero {
+    width: 100%;
+    min-height: 340px;
+    background: #0A2342;
+    display: flex;
+    align-items: center;
+    padding: 60px 40px 50px;
+}
+
+.dest-hero-content {
+    width: min(1200px, 92%);
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.dest-badge {
+    width: max-content;
+    background: #E8C905;
+    color: #ffffff;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .3px;
+    display: none; /* h1 var, badge tekrar eder — gizle */
+}
+
+.dest-hero-content h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.dest-hero-content p {
+    color: rgba(255,255,255,.75);
+    font-size: 1.05rem;
+    max-width: 600px;
+    line-height: 1.7;
+}
+
+/* =========================
+   FILTER BAR
+========================= */
+
+.dest-filter-bar {
+    width: 100%;
+    background: #0A2342;
+    border-top: 1px solid rgba(255,255,255,.1);
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 22px 40px;
+}
+
+.filter-btn {
+    padding: 10px 24px;
+    border: 2px solid rgba(255,255,255,.25);
+    border-radius: 999px;
+    background: transparent;
+    color: rgba(255,255,255,.7);
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .25s;
+    font-family: inherit;
+}
+
+.filter-btn:hover {
+    border-color: #E8C905;
+    color: #E8C905;
+}
+
+.filter-btn.active {
+    background: #E8C905;
+    border-color: #E8C905;
+    color: #ffffff;
+}
+
+/* =========================
+   GRID SECTION
+========================= */
+
+.dest-grid-section {
+    width: 100%;
+    padding: 60px 40px 80px;
+}
+
+.dest-grid {
+    width: min(1280px, 100%);
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+}
+
+/* =========================
+   DESTINATION CARD
+========================= */
+
+.dest-card {
+    border-radius: 20px;
+    overflow: hidden;
+    background: #0d1f35;
+    border: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    flex-direction: column;
+    transition: transform .3s, box-shadow .3s;
+}
+
+.dest-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+}
+
+.dest-card.hidden {
+    display: none;
+}
+
+/* CARD IMAGE */
+.dest-card-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    margin: 0;
+}
+
+.dest-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .4s ease;
+}
+
+.dest-card:hover .dest-card-image img {
+    transform: scale(1.06);
+}
+
+.dest-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, rgba(10,35,66,.7));
+}
+
+/* CARD BODY */
+.dest-card-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+}
+
+.dest-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.dest-card-info h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.dest-country {
+    color: #E8C905;
+    font-size: .85rem;
+    font-weight: 600;
+    letter-spacing: .3px;
+}
+
+.dest-desc {
+    color: rgba(255,255,255,.65);
+    font-size: .9rem;
+    line-height: 1.6;
+    margin-top: 4px;
+}
+
+/* CARD ACTIONS */
+.dest-card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,.1);
+}
+
+.dest-available {
+    font-size: .82rem;
+    color: #4ade80;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dest-available::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    flex-shrink: 0;
+}
+
+.dest-book-btn {
+    padding: 9px 22px;
+    background: #E8C905;
+    color: #ffffff;
+    border-radius: 10px;
+    font-size: .88rem;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.dest-book-btn:hover {
+    color: #0A2342;
+    transform: translateY(-2px);
+}
+
+/* =========================
+   NO RESULTS
+========================= */
+
+.dest-no-results {
+    display: none;
+    text-align: center;
+    color: rgba(255,255,255,.5);
+    font-size: 1.1rem;
+    padding: 60px 0;
+    width: 100%;
+}
+
+.dest-no-results.visible {
+    display: block;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1100px) {
+    .dest-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .dest-hero { padding: 40px 20px 36px; }
+    .dest-filter-bar { padding: 16px 20px; gap: 8px; }
+    .filter-btn { padding: 8px 16px; font-size: .82rem; }
+    .dest-grid-section { padding: 36px 20px 60px; }
+    .dest-grid { grid-template-columns: 1fr; gap: 24px; }
+}

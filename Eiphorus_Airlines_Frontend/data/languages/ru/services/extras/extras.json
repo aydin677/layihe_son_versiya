@@ -1,0 +1,56 @@
+{
+  "extras_back": "Назад",
+
+  "extras_baggage_title": "Услуги по багажу",
+  "extras_baggage_subtitle": "Добавьте зарегистрированный багаж или увеличьте норму провоза до вылета.",
+  "extras_baggage_badge": "Дополнительная услуга",
+
+  "extras_meal_title": "Питание на борту",
+  "extras_meal_subtitle": "Выберите предпочтительное питание до вылета.",
+  "extras_meal_badge": "Дополнительная услуга",
+
+  "extras_assistance_title": "Специальная помощь",
+  "extras_assistance_subtitle": "Сообщите нам, если вам потребуется дополнительная помощь во время поездки.",
+  "extras_assistance_badge": "Бесплатная услуга",
+
+  "extras_summary_title": "Сводка бронирования",
+  "extras_summary_subtitle": "Проверьте все выбранные услуги перед продолжением.",
+  "extras_summary_badge": "Сводка бронирования",
+
+  "extras_flight_label": "Рейс",
+  "extras_seat_label": "Место",
+  "extras_baggage_label": "Багаж",
+  "extras_meal_label": "Питание",
+  "extras_assistance_label": "Помощь",
+  "extras_ticket_price_label": "Стоимость билета",
+  "extras_extras_total_label": "Итого за дополнения",
+  "extras_grand_total_label": "Общая сумма",
+
+  "extras_clear_selection": "Сбросить выбор",
+  "extras_continue": "Продолжить",
+  "extras_none": "Нет",
+  "extras_free": "Бесплатно",
+
+  "extras_bag_0_title": "Без дополнительного багажа",
+  "extras_bag_0_desc": "Путешествуйте со стандартной нормой провоза багажа.",
+  "extras_bag_20_title": "Зарегистрированный багаж 20 кг",
+  "extras_bag_20_desc": "Один дополнительный зарегистрированный багаж.",
+  "extras_bag_32_title": "Зарегистрированный багаж 32 кг",
+  "extras_bag_32_desc": "Максимально допустимый вес багажа.",
+
+  "extras_meal_standard_title": "Стандартное питание",
+  "extras_meal_standard_desc": "Включено в стоимость билета.",
+  "extras_meal_vegetarian_title": "Вегетарианское питание",
+  "extras_meal_vegetarian_desc": "Свежее вегетарианское меню.",
+  "extras_meal_premium_title": "Премиальное питание",
+  "extras_meal_premium_desc": "Авторское меню от шеф-повара.",
+
+  "extras_assist_none_title": "Помощь не требуется",
+  "extras_assist_none_desc": "Дополнительные услуги не нужны.",
+  "extras_assist_wheelchair_title": "Помощь с инвалидным креслом",
+  "extras_assist_wheelchair_desc": "Поддержка с инвалидным креслом в аэропорту.",
+  "extras_assist_medical_title": "Медицинская помощь",
+  "extras_assist_medical_desc": "Дополнительная помощь в аэропорту.",
+
+  "extras_error_no_booking": "Бронирование не найдено. Пожалуйста, начните с выбора рейса."
+}

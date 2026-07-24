@@ -1,0 +1,430 @@
+/* =====================================================
+   RESET
+===================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,
+body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#fff;
+}
+
+/* =====================================================
+   MAIN
+===================================================== */
+
+.auth-container{
+    width:100%;
+    height:100vh;
+    display:flex;
+}
+
+/* =====================================================
+   LEFT SIDE
+===================================================== */
+
+.auth-visual{
+    width:50%;
+    background:#0A2342;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.hostess-video{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+
+/* =====================================================
+   RIGHT SIDE
+===================================================== */
+
+.switch-text{
+    margin-top:24px;
+    text-align:center;
+    color:#fff;
+    font-size:15px;
+}
+
+.switch-text a{
+    color:#e8c905;
+    text-decoration:none;
+    font-weight:700;
+}
+
+.switch-text a:hover{
+    text-decoration:underline;
+    color:#E8C905;
+}
+
+/* =========================
+   PASSWORD FIELD
+========================= */
+
+.password-field{
+    position: relative;
+    width: 100%;
+}
+
+.password-field input{
+    width:100%;
+    padding-right:50px;
+}
+
+/* =========================
+   TOGGLE PASSWORD
+========================= */
+
+.toggle-password{
+    position:absolute;
+    top:50%;
+    right:16px;
+    transform:translateY(-50%);
+    display: flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    z-index:5;
+    
+}
+
+.toggle-password img{
+
+    width:22px;
+    height:22px;
+    object-fit:contain;
+
+}
+
+/* =====================================================
+   REGISTER CARD
+===================================================== */
+.auth-form{
+
+    width:50%;
+    height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:#ffffff;
+}
+
+.auth-form button {
+
+    width: 100%;
+    height: 52px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #e8c905;
+    color: #ffffff;
+
+    font-size: 28px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition:transform 0.2s;
+}
+
+.auth-form button:hover{
+
+    transform:translateY(-2px);
+    color: #0A2342;
+
+}
+
+/* =========================
+   LABEL
+========================= */
+
+#registerForm label{
+    display:block;
+    margin:8px 0 6px;
+    color:#FFFFFF;
+    font-size:13px;
+    font-weight:600;
+}
+
+.register-card{
+
+    width:100%;
+    max-width:560px;
+
+    background:#0A2342;
+
+    border-radius:20px;
+
+    padding:42px;
+    
+    max-height:92vh;
+
+    overflow-y:auto;
+}
+
+/* =====================================================
+   CUSTOM SCROLLBAR
+===================================================== */
+
+.register-card::-webkit-scrollbar{
+
+    width:8px;
+
+}
+
+.register-card::-webkit-scrollbar-thumb{
+
+    background:#E8C905;
+
+    border-radius:999px;
+
+}
+
+.register-card::-webkit-scrollbar-thumb:hover{
+
+    background:#AFAFAF;
+
+}
+
+.register-card::-webkit-scrollbar-track{
+
+    background:transparent;
+
+}
+
+/* =====================================================
+   TITLE
+===================================================== */
+
+.register-card h1{
+
+    color:#e8c905;
+    text-align:center;
+
+    font-size:34px;
+
+    margin-bottom:8px;
+}
+
+/* =====================================================
+   FORM
+===================================================== */
+
+.register-card form{
+
+    display:flex;
+    flex-direction:column;
+
+    gap:14px;
+}
+
+/* =========================
+   INPUT
+========================= */
+
+.register-card input{
+
+    width:100%;
+
+    height:52px;
+
+    border:none;
+
+    outline:none;
+
+    border-radius:10px;
+
+    padding:0 16px;
+
+    font-size:14px;
+
+    background:#fff;
+}
+
+/* =========================
+   INPUT FOCUS
+========================= */
+
+.register-card input:focus,
+.register-card select:focus{
+
+    box-shadow:0 0 0 3px #E8C905;
+
+}
+
+/* =====================================================
+   SELECT
+===================================================== */
+
+.register-card select{
+
+    width:100%;
+
+    height:52px;
+
+    border:none;
+
+    outline:none;
+
+    border-radius:10px;
+
+    padding:0 14px;
+
+    font-size:14px;
+
+    background:#fff;
+
+    cursor:pointer;
+
+    appearance:none;
+}
+
+/* =====================================================
+   DATE
+===================================================== */
+
+.register-card input[type="date"]{
+
+    cursor:pointer;
+}
+
+/* =====================================================
+   ROW
+===================================================== */
+
+.form-row{
+
+    display:flex;
+
+    gap:14px;
+}
+
+.form-row>*{
+
+    flex:1;
+}
+
+/* =====================================================
+   TITLE
+===================================================== */
+
+.subtitle{
+
+    color:#ffffff;
+
+    text-align:center;
+
+    margin-bottom:28px;
+
+    font-size:15px;
+}
+
+/* =====================================================
+   DYNAMIC DOCUMENT FIELDS
+===================================================== */
+
+.doc-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 2px;
+}
+
+.field-error {
+    color: #ff6b6b;
+    font-size: 12px;
+    min-height: 16px;
+    display: block;
+    margin-top: 2px;
+}
+
+.field-ok {
+    color: #4caf50;
+    font-size: 12px;
+    min-height: 16px;
+    display: block;
+    margin-top: 2px;
+}
+
+/* =====================================================
+   PASSWORD RULES
+===================================================== */
+
+.password-rules {
+    list-style: none;
+    padding: 8px 0 0 2px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.password-rules li {
+    font-size: 12px;
+    color: #aaa;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color .2s;
+}
+
+.password-rules li.rule-pass {
+    color: #4caf50;
+}
+
+.password-rules li.rule-fail {
+    color: #ff6b6b;
+}
+
+/* =========================
+   DOCUMENT GROUP — input/select override
+   (doc-field-group içindeki alanlar normal form alanlarıyla aynı görünüm)
+========================= */
+
+.doc-field-group input,
+.doc-field-group select {
+    width: 100%;
+    height: 52px;
+    border: none;
+    outline: none;
+    border-radius: 10px;
+    padding: 0 16px;
+    font-size: 14px;
+    background: #fff;
+    font-family: inherit;
+    color: inherit;
+    cursor: text;
+    appearance: none;
+}
+
+.doc-field-group select {
+    cursor: pointer;
+    appearance: none;
+}
+
+.doc-field-group input:focus,
+.doc-field-group select:focus {
+    box-shadow: 0 0 0 3px #E8C905;
+}
+
+/* Input geçersiz durumu */
+.input-error {
+    box-shadow: 0 0 0 2px #ff6b6b !important;
+}
+
+.input-ok {
+    box-shadow: 0 0 0 2px #4caf50 !important;
+}

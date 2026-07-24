@@ -1,0 +1,34 @@
+{
+  "check_in_back": "Geri",
+  "check_in_title": "Onlayn Qeydiyyat",
+  "check_in_subtitle": "Uçuşunuzdan 24 saat əvvələ qədər onlayn qeydiyyatdan keçin.",
+
+  "check_in_form_title": "Rezervasiya Məlumatlarınızı Daxil Edin",
+  "check_in_booking_ref_label": "Rezervasiya nömrəsi",
+  "check_in_booking_ref_placeholder": "məs. BK-20240001",
+  "check_in_last_name_label": "Soyad",
+  "check_in_last_name_placeholder": "Sənəddə göstərildiyi kimi",
+  "check_in_submit": "Qeydiyyatdan keç",
+
+  "check_in_status_title": "Qeydiyyat Statusu",
+  "check_in_confirmed": "Qeydiyyat Təsdiqləndi",
+  "check_in_not_found": "Rezervasiya tapılmadı. Zəhmət olmasa məlumatlarınızı yoxlayın.",
+  "check_in_already_done": "Bu uçuş üçün artıq qeydiyyatdan keçmisiniz.",
+  "check_in_window_closed": "Bu uçuş üçün qeydiyyat müddəti bitmişdir.",
+  "check_in_window_info": "Onlayn qeydiyyat uçuşdan 24 saat əvvəl açılır və 1 saat əvvəl bağlanır.",
+
+  "check_in_info_title": "Qeydiyyat Məlumatı",
+  "check_in_info_1": "Onlayn qeydiyyat uçuşdan 24 saatdan 1 saata qədər mövcuddur.",
+  "check_in_info_2": "Etibarlı səyahət sənədi (pasport və ya şəxsiyyət vəsiqəsi) özünüzlə gətirin.",
+  "check_in_info_3": "Uğurlu qeydiyyatdan sonra posadka kartınız göstəriləcək.",
+  "check_in_info_4": "Yardım üçün 24/7 dəstək komandamızla əlaqə saxlayın.",
+
+  "check_in_boarding_pass": "Posadka Kartına Bax",
+  "check_in_flight_label": "Uçuş",
+  "check_in_route_label": "Marşrut",
+  "check_in_date_label": "Tarix",
+  "check_in_seat_label": "Oturacaq",
+  "check_in_passenger_label": "Sərnişin",
+  "check_in_gate_label": "Qapı",
+  "check_in_boarding_label": "Posadka vaxtı"
+}

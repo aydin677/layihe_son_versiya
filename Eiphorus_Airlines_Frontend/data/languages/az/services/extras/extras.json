@@ -1,0 +1,56 @@
+{
+  "extras_back": "Geri",
+
+  "extras_baggage_title": "Baqaj Xidmətləri",
+  "extras_baggage_subtitle": "Uçuşdan əvvəl yoxlanılmış baqaj əlavə edin və ya baqaj limitinizi artırın.",
+  "extras_baggage_badge": "İstəyə bağlı xidmət",
+
+  "extras_meal_title": "Uçuş Yeməkləri",
+  "extras_meal_subtitle": "Uçuşdan əvvəl üstünlük verdiyiniz yeməyi seçin.",
+  "extras_meal_badge": "İstəyə bağlı xidmət",
+
+  "extras_assistance_title": "Xüsusi Yardım",
+  "extras_assistance_subtitle": "Səfəriniz zamanı əlavə yardıma ehtiyacınız varsa bildirin.",
+  "extras_assistance_badge": "Pulsuz xidmət",
+
+  "extras_summary_title": "Rezervasiya Xülasəsi",
+  "extras_summary_subtitle": "Davam etməzdən əvvəl seçilmiş bütün xidmətləri yoxlayın.",
+  "extras_summary_badge": "Rezervasiya Xülasəsi",
+
+  "extras_flight_label": "Uçuş",
+  "extras_seat_label": "Oturacaq",
+  "extras_baggage_label": "Baqaj",
+  "extras_meal_label": "Yemək",
+  "extras_assistance_label": "Yardım",
+  "extras_ticket_price_label": "Bilet qiyməti",
+  "extras_extras_total_label": "Əlavələr cəmi",
+  "extras_grand_total_label": "Yekun məbləğ",
+
+  "extras_clear_selection": "Seçimi Sil",
+  "extras_continue": "Davam et",
+  "extras_none": "Yoxdur",
+  "extras_free": "Pulsuz",
+
+  "extras_bag_0_title": "Əlavə baqaj yoxdur",
+  "extras_bag_0_desc": "Standart baqaj limiti ilə səfər edin.",
+  "extras_bag_20_title": "20 kq Yoxlanılmış Baqaj",
+  "extras_bag_20_desc": "Bir əlavə yoxlanılmış baqaj.",
+  "extras_bag_32_title": "32 kq Yoxlanılmış Baqaj",
+  "extras_bag_32_desc": "Maksimum baqaj limiti.",
+
+  "extras_meal_standard_title": "Standart Yemək",
+  "extras_meal_standard_desc": "Biletinizə daxildir.",
+  "extras_meal_vegetarian_title": "Vegetarian Yemək",
+  "extras_meal_vegetarian_desc": "Təzə vegetarian menyu.",
+  "extras_meal_premium_title": "Premium Yemək",
+  "extras_meal_premium_desc": "Aşpazın xüsusi seçimi.",
+
+  "extras_assist_none_title": "Yardım tələb etmirəm",
+  "extras_assist_none_desc": "Əlavə xidmət lazım deyil.",
+  "extras_assist_wheelchair_title": "Əlil Arabası Yardımı",
+  "extras_assist_wheelchair_desc": "Hava limanında əlil arabası dəstəyi.",
+  "extras_assist_medical_title": "Tibbi Yardım",
+  "extras_assist_medical_desc": "Əlavə hava limanı yardımı.",
+
+  "extras_error_no_booking": "Rezervasiya tapılmadı. Zəhmət olmasa uçuş seçimindən başlayın."
+}

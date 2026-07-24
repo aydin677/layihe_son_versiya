@@ -1,0 +1,50 @@
+{
+  "support_back": "Back",
+  "support_title": "24/7 Support",
+  "support_subtitle": "We are here for you around the clock. Get help anytime, anywhere.",
+
+  "support_channels_title": "How Can We Help You?",
+
+  "support_phone_title": "Phone Support",
+  "support_phone_desc": "Speak directly with our support team. Available 24 hours a day, 7 days a week.",
+  "support_phone_number": "+994 12 000 0000",
+  "support_phone_cta": "Call Now",
+
+  "support_email_title": "Email Support",
+  "support_email_desc": "Send us an email and we will respond within 2 hours.",
+  "support_email_address": "support@eiphorusairlines.com",
+  "support_email_cta": "Send Email",
+
+  "support_live_title": "Live Chat",
+  "support_live_desc": "Chat with a support agent in real time. Instant responses guaranteed.",
+  "support_live_cta": "Start Chat",
+
+  "support_faq_title": "Frequently Asked Questions",
+  "support_faq_q1": "How do I change or cancel my flight?",
+  "support_faq_a1": "You can manage your booking through your account or by contacting our support team.",
+  "support_faq_q2": "What is the baggage allowance?",
+  "support_faq_a2": "Standard baggage allowance is included with every ticket. Additional baggage can be purchased during booking.",
+  "support_faq_q3": "Can I check in online?",
+  "support_faq_a3": "Yes, online check-in is available from 24 hours before departure.",
+  "support_faq_q4": "What documents do I need to travel?",
+  "support_faq_a4": "A valid passport or national ID card is required for all flights.",
+  "support_faq_q5": "How do I request special assistance?",
+  "support_faq_a5": "Special assistance can be requested during booking in the Extras section.",
+
+  "support_contact_form_title": "Send Us a Message",
+  "support_contact_name": "Full Name",
+  "support_contact_name_placeholder": "Your full name",
+  "support_contact_email": "Email Address",
+  "support_contact_email_placeholder": "your@email.com",
+  "support_contact_subject": "Subject",
+  "support_contact_subject_placeholder": "How can we help you?",
+  "support_contact_message": "Message",
+  "support_contact_message_placeholder": "Describe your issue in detail...",
+  "support_contact_submit": "Send Message",
+  "support_contact_success": "Your message has been sent. We will get back to you shortly.",
+
+  "support_hours_title": "Support Hours",
+  "support_hours_value": "24 hours / 7 days",
+  "support_response_title": "Response Time",
+  "support_response_value": "Under 2 hours"
+}

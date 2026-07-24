@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | Eiphorus Airlines</title>
+
+    <link rel="stylesheet" href="../../styles/pages/auth/register.css">
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <!-- LANGUAGE -->
+        <div class="lang-switch">
+
+            <button type="button" data-lang-btn="az">
+                <img src="../../assets/images/flags/az.png" alt="AZ">
+                <span>AZ</span>
+            </button>
+
+            <button type="button" data-lang-btn="en">
+                <img src="../../assets/images/flags/en.svg" alt="EN">
+                <span>EN</span>
+            </button>
+
+            <button type="button" data-lang-btn="ru">
+                <img src="../../assets/images/flags/ru.png" alt="RU">
+                <span>RU</span>
+            </button>
+
+        </div>
+
+        <!-- LEFT -->
+        <section class="auth-visual">
+
+            <video
+                id="registerVideo"
+                class="hostess-video"
+                src="../../assets/videos/hostess/register_1.mp4"
+                muted
+                playsinline>
+            </video>
+
+        </section>
+
+        <!-- RIGHT -->
+        <section class="auth-form">
+
+            <div class="register-card">
+
+                <h1 data-lang="register_title"></h1>
+
+                <p class="subtitle" data-lang="register_subtitle"></p>
+
+                <form id="registerForm">
+
+                    <!-- FIRST NAME -->
+                    <label data-lang="first_name"></label>
+                    <input
+                        id="firstName"
+                        type="text"
+                        data-lang-placeholder="first_name"
+                        autocomplete="given-name"
+                        required>
+
+                    <!-- LAST NAME -->
+                    <label data-lang="last_name"></label>
+                    <input
+                        id="lastName"
+                        type="text"
+                        data-lang-placeholder="last_name"
+                        autocomplete="family-name"
+                        required>
+
+                    <!-- BIRTH DATE -->
+                    <label data-lang="birth_date"></label>
+                    <input
+                        id="birthDate"
+                        type="date"
+                        required>
+
+                    <!-- GENDER -->
+                    <label data-lang="gender"></label>
+                    <select id="gender" required>
+
+                        <option value="" disabled selected>
+                            <!-- placeholder language.js idarə edir -->
+                        </option>
+
+                        <option value="male" data-lang="male"></option>
+                        <option value="female" data-lang="female"></option>
+
+                    </select>
+
+                    <!-- DOCUMENT TYPE (citizenship'e göre JS tarafından doldurulur) -->
+                    <label data-lang="document_type"></label>
+                    <select id="documentType" required>
+                        <option value="" disabled selected></option>
+                    </select>
+
+                    <!-- ID CARD TYPE (sadece id_card seçilince görünür) -->
+                    <div id="idCardTypeGroup" class="doc-field-group" style="display:none;">
+                        <label data-lang="id_card_type"></label>
+                        <select id="idCardType">
+                            <option value="" disabled selected></option>
+                            <option value="new" data-lang="id_card_new"></option>
+                            <option value="old" data-lang="id_card_old"></option>
+                        </select>
+                        <span class="field-error" id="errorIdCardType"></span>
+                    </div>
+
+                    <!-- FIN KODU (yeni nesil kimlik seçilince görünür) -->
+                    <div id="finGroup" class="doc-field-group" style="display:none;">
+                        <label data-lang="fin_code"></label>
+                        <input
+                            id="finCode"
+                            type="text"
+                            data-lang-placeholder="fin_code"
+                            maxlength="7">
+                        <span class="field-error" id="errorFin"></span>
+                    </div>
+
+                    <!-- SERİ NUMARASI (eski nesil kimlik seçilince görünür) -->
+                    <div id="serialGroup" class="doc-field-group" style="display:none;">
+                        <label data-lang="serial_number"></label>
+                        <input
+                            id="serialNumber"
+                            type="text"
+                            data-lang-placeholder="serial_number">
+                        <span class="field-error" id="errorSerial"></span>
+                    </div>
+
+                    <!-- BELGE NUMARASI (kimlik ve pasaport için ortak, label dinamik) -->
+                    <div id="docNumberGroup" class="doc-field-group" style="display:none;">
+                        <label id="docNumberLabel" data-lang="doc_number_label"></label>
+                        <input
+                            id="documentNumber"
+                            type="text"
+                            data-lang-placeholder="doc_number_label">
+                        <span class="field-error" id="errorDocNum"></span>
+                    </div>
+
+                    <!-- EXPIRY DATE (belge türü seçilince görünür) -->
+                    <div id="expiryGroup" class="doc-field-group" style="display:none;">
+                        <label data-lang="expiry_date"></label>
+                        <input id="expiryDate" type="date">
+                        <span class="field-error" id="errorExpiry"></span>
+                    </div>
+                    <!-- Belge duplicate hata mesajı -->
+                    <span class="field-error" id="errorDocDuplicate"></span>
+
+                    <!-- CITIZENSHIP -->
+                    <label data-lang="citizenship"></label>
+                    <select id="citizenship" required>
+
+                        <!-- JS dolduracaq -->
+                        <option value="" disabled selected>
+                            <!-- placeholder -->
+                        </option>
+
+                    </select>
+
+                    <!-- COUNTRY CODE -->
+                    <label data-lang="country_code"></label>
+                    <select id="countryCode" required>
+
+                        <option value="" disabled selected>
+                        </option>
+
+                    </select>
+
+                    <!-- EMAIL -->
+                    <label data-lang="email"></label>
+                    <input
+                        id="email"
+                        type="email"
+                        data-lang-placeholder="email"
+                        required>
+                    <span class="field-error" id="errorEmail"></span>
+
+                    <!-- PASSWORD -->
+                    <label data-lang="password"></label>
+                    <div class="password-field">
+                        <input
+                            id="password"
+                            type="password"
+                            data-lang-placeholder="password"
+                            required>
+                        <span class="toggle-password">
+                            <img src="../../assets/images/icons/eye.svg" alt="Toggle password">
+                        </span>
+                    </div>
+                    <!-- PASSWORD RULES -->
+                    <ul class="password-rules" id="passwordRules">
+                        <li id="rule-length">  ☐ <span data-lang="pw_rule_length"></span></li>
+                        <li id="rule-upper">   ☐ <span data-lang="pw_rule_upper"></span></li>
+                        <li id="rule-lower">   ☐ <span data-lang="pw_rule_lower"></span></li>
+                        <li id="rule-digit">   ☐ <span data-lang="pw_rule_digit"></span></li>
+                        <li id="rule-special"> ☐ <span data-lang="pw_rule_special"></span></li>
+                    </ul>
+
+                    <!-- CONFIRM PASSWORD -->
+                    <label data-lang="confirm_password"></label>
+                    <div class="password-field">
+                        <input
+                            id="confirmPassword"
+                            type="password"
+                            data-lang-placeholder="confirm_password"
+                            required>
+                        <span class="toggle-password">
+                            <img src="../../assets/images/icons/eye.svg" alt="Toggle password">
+                        </span>
+                    </div>
+                    <span class="field-error" id="errorPasswordMatch"></span>
+
+                    <!-- PHONE -->
+                    <label data-lang="phone"></label>
+                    <input
+                        id="phone"
+                        type="tel"
+                        data-lang-placeholder="phone"
+                        required>
+                    <span class="field-error" id="errorPhone"></span>
+
+                    <!-- BUTTON -->
+                    <button type="submit" data-lang="sign_up"></button>
+                    <span class="field-error" id="errorFormGlobal" style="text-align:center;display:block;"></span>
+
+                </form>
+
+                <p class="switch-text">
+
+                    <span data-lang="have_account"></span>
+
+                    <a href="#" id="goLogin" data-lang="sign_in"></a>
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/pages/auth/register.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,43 @@
+{
+  "check_out_back": "Назад",
+  "check_out_title": "Оформление",
+  "check_out_subtitle": "Проверьте детали бронирования перед оплатой.",
+
+  "check_out_passenger_title": "Данные пассажира",
+  "check_out_passenger_label": "Пассажир",
+  "check_out_passengers_label": "Количество пассажиров",
+
+  "check_out_flight_title": "Детали рейса",
+  "check_out_airline_label": "Авиакомпания",
+  "check_out_flight_label": "Рейс",
+  "check_out_route_label": "Маршрут",
+  "check_out_aircraft_label": "Воздушное судно",
+  "check_out_cabin_label": "Класс обслуживания",
+  "check_out_seat_label": "Место",
+  "check_out_departure_date_label": "Дата вылета",
+  "check_out_return_date_label": "Дата возврата",
+
+  "check_out_extras_title": "Дополнительные услуги",
+  "check_out_baggage_label": "Багаж",
+  "check_out_meal_label": "Питание",
+  "check_out_assistance_label": "Специальная помощь",
+  "check_out_none": "Нет",
+
+  "check_out_payment_title": "Оплата",
+  "check_out_ticket_price_label": "Стоимость билета",
+  "check_out_extras_price_label": "Дополнения",
+  "check_out_total_label": "Итого",
+
+  "check_out_card_number_label": "Номер карты",
+  "check_out_card_number_placeholder": "1234 5678 9012 3456",
+  "check_out_expiry_label": "Срок действия",
+  "check_out_expiry_placeholder": "ММ / ГГ",
+  "check_out_cvv_label": "Код безопасности",
+  "check_out_cvv_placeholder": "CVV",
+
+  "check_out_pay_button": "Подтвердить оплату",
+  "check_out_success_title": "Бронирование подтверждено!",
+  "check_out_success_message": "Ваше бронирование подтверждено. Номер бронирования:",
+  "check_out_error_missing_booking": "Данные бронирования не найдены. Пожалуйста, начните сначала.",
+  "check_out_error_payment": "Оплата не прошла. Проверьте данные карты и попробуйте снова."
+}

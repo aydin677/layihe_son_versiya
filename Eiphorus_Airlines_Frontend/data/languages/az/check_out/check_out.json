@@ -1,0 +1,43 @@
+{
+  "check_out_back": "Geri",
+  "check_out_title": "Ödəniş",
+  "check_out_subtitle": "Ödənişdən əvvəl rezervasiya məlumatlarınızı yoxlayın.",
+
+  "check_out_passenger_title": "Sərnişin Məlumatları",
+  "check_out_passenger_label": "Sərnişin",
+  "check_out_passengers_label": "Sərnişin sayı",
+
+  "check_out_flight_title": "Uçuş Məlumatları",
+  "check_out_airline_label": "Aviaşirkət",
+  "check_out_flight_label": "Uçuş",
+  "check_out_route_label": "Marşrut",
+  "check_out_aircraft_label": "Təyyarə",
+  "check_out_cabin_label": "Kabin sinfi",
+  "check_out_seat_label": "Oturacaq",
+  "check_out_departure_date_label": "Uçuş tarixi",
+  "check_out_return_date_label": "Qayıdış tarixi",
+
+  "check_out_extras_title": "Əlavə Xidmətlər",
+  "check_out_baggage_label": "Baqaj",
+  "check_out_meal_label": "Yemək",
+  "check_out_assistance_label": "Xüsusi yardım",
+  "check_out_none": "Yoxdur",
+
+  "check_out_payment_title": "Ödəniş",
+  "check_out_ticket_price_label": "Bilet qiyməti",
+  "check_out_extras_price_label": "Əlavələr",
+  "check_out_total_label": "Yekun",
+
+  "check_out_card_number_label": "Kart nömrəsi",
+  "check_out_card_number_placeholder": "1234 5678 9012 3456",
+  "check_out_expiry_label": "Son istifadə tarixi",
+  "check_out_expiry_placeholder": "AA / İİ",
+  "check_out_cvv_label": "Təhlükəsizlik kodu",
+  "check_out_cvv_placeholder": "CVV",
+
+  "check_out_pay_button": "Ödənişi Təsdiqlə",
+  "check_out_success_title": "Rezervasiya Təsdiqləndi!",
+  "check_out_success_message": "Rezervasiyanız təsdiqləndi. Rezervasiya nömrəniz:",
+  "check_out_error_missing_booking": "Rezervasiya məlumatı tapılmadı. Zəhmət olmasa yenidən başlayın.",
+  "check_out_error_payment": "Ödəniş uğursuz oldu. Kart məlumatlarınızı yoxlayın və yenidən cəhd edin."
+}

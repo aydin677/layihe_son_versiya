@@ -1,0 +1,43 @@
+using Eiphorus.Domain.Entities;
+using Eiphorus.Domain.Enums;
+using Eiphorus.Domain.Interfaces;
+using Eiphorus.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace Eiphorus.Infrastructure.Repositories;
+
+/// <summary>
+/// ISeatRepository implementasyonu.
+/// </summary>
+public class SeatRepository : Repository<Seat>, ISeatRepository
+{
+    public SeatRepository(AppDbContext context) : base(context)
+    {
+    }
+
+    public async Task<IEnumerable<Seat>> GetSeatsByFlightAndCabinAsync(
+        int flightId,
+        CabinClass cabinClass,
+        CancellationToken cancellationToken = default)
+        => await _dbSet
+            .Where(s => s.FlightId == flightId && s.CabinClass == cabinClass)
+            .OrderBy(s => s.Row)
+            .ThenBy(s => s.Letter)
+            .ToListAsync(cancellationToken);
+
+    public async Task<Seat?> GetSeatByCodeAsync(
+        int flightId,
+        string seatCode,
+        CancellationToken cancellationToken = default)
+    {
+        // seatCode → "3C" gibi, Row=3 Letter="C"
+        var row    = int.Parse(seatCode[..^1]);
+        var letter = seatCode[^1..];
+
+        return await _dbSet
+            .FirstOrDefaultAsync(
+                s => s.FlightId == flightId && s.Row == row && s.Letter == letter,
+                cancellationToken
+            );
+    }
+}

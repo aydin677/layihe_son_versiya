@@ -1,0 +1,32 @@
+{
+  "legal_back": "Back",
+  "legal_badge": "Legal",
+  "legal_last_updated": "Last updated",
+  "legal_privacy_nav": "Privacy Policy",
+  "legal_terms_nav": "Terms & Conditions",
+  "legal_cookie_nav": "Cookie Policy",
+
+  "cookie_title": "Cookie Policy",
+  "cookie_subtitle": "This policy explains how Eiphorus Airlines uses cookies and similar tracking technologies on our website.",
+
+  "cookie_s1_title": "1. What Are Cookies?",
+  "cookie_s1_body": "Cookies are small text files placed on your device when you visit our website. They help us remember your preferences, keep you signed in, and understand how you use our site.",
+
+  "cookie_s2_title": "2. Types of Cookies We Use",
+  "cookie_s2_body": "We use essential cookies required for the site to function, preference cookies that remember your language and settings, and analytics cookies that help us understand site usage. We do not use advertising or tracking cookies.",
+
+  "cookie_s3_title": "3. Essential Cookies",
+  "cookie_s3_body": "These cookies are necessary for core functionality such as session management, language selection, and booking flow. The site cannot function properly without these cookies and they cannot be disabled.",
+
+  "cookie_s4_title": "4. Preference Cookies",
+  "cookie_s4_body": "These cookies remember your preferences such as your chosen language (AZ / EN / RU) so you do not need to select it every time you visit.",
+
+  "cookie_s5_title": "5. Managing Cookies",
+  "cookie_s5_body": "You can control cookies through your browser settings. Disabling certain cookies may affect the functionality of our website. Please note that essential cookies cannot be blocked.",
+
+  "cookie_s6_title": "6. Changes to This Policy",
+  "cookie_s6_body": "We may update this Cookie Policy from time to time. Any changes will be posted on this page with an updated date.",
+
+  "cookie_s7_title": "7. Contact Us",
+  "cookie_s7_body": "If you have questions about our use of cookies, contact us at privacy@eiphorusairlines.com."
+}

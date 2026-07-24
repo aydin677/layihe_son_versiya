@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24/7 Support | Eiphorus Airlines</title>
+
+    <link rel="stylesheet" href="../../styles/pages/services/24_7_support.css">
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
+    <link rel="stylesheet" href="../../styles/components/chatbot.css">
+
+</head>
+
+<body>
+
+    <!-- LANGUAGE -->
+    <div class="lang-switch">
+        <button type="button" data-lang-btn="az">
+            <img src="../../assets/images/flags/az.png" alt="AZ">
+            <span>AZ</span>
+        </button>
+        <button type="button" data-lang-btn="en">
+            <img src="../../assets/images/flags/en.svg" alt="EN">
+            <span>EN</span>
+        </button>
+        <button type="button" data-lang-btn="ru">
+            <img src="../../assets/images/flags/ru.png" alt="RU">
+            <span>RU</span>
+        </button>
+    </div>
+
+    <main class="support-page">
+
+        <!-- HERO -->
+        <section class="support-hero">
+            <div class="support-hero-inner">
+
+                <a href="../../pages/home/home.html" class="back-button">
+                    <span>←</span>
+                    <span data-lang="support_back"></span>
+                </a>
+
+                <div class="support-hero-stats">
+                    <div class="stat-item">
+                        <strong data-lang="support_hours_value"></strong>
+                        <span data-lang="support_hours_title"></span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <strong data-lang="support_response_value"></strong>
+                        <span data-lang="support_response_title"></span>
+                    </div>
+                </div>
+
+                <h1 data-lang="support_title"></h1>
+                <p data-lang="support_subtitle"></p>
+
+            </div>
+        </section>
+
+        <!-- AI CHAT SECTION -->
+        <section class="support-chat-section">
+            <h2 class="section-title" data-lang="support_live_title"></h2>
+            <div id="chatContainer" class="support-chat-container"></div>
+        </section>
+
+        <!-- CHANNELS -->
+        <section class="support-channels">
+
+            <h2 class="section-title" data-lang="support_channels_title"></h2>
+
+            <div class="channels-grid">
+
+                <!-- PHONE -->
+                <div class="channel-card">
+                    <div class="channel-icon">📞</div>
+                    <h3 data-lang="support_phone_title"></h3>
+                    <p data-lang="support_phone_desc"></p>
+                    <a href="tel:+994120000000" class="channel-number" data-lang="support_phone_number"></a>
+                    <a href="tel:+994120000000" class="channel-cta" data-lang="support_phone_cta"></a>
+                </div>
+
+                <!-- EMAIL -->
+                <div class="channel-card">
+                    <div class="channel-icon">✉️</div>
+                    <h3 data-lang="support_email_title"></h3>
+                    <p data-lang="support_email_desc"></p>
+                    <a href="mailto:support@eiphorusairlines.com" class="channel-number" data-lang="support_email_address"></a>
+                    <a href="mailto:support@eiphorusairlines.com" class="channel-cta" data-lang="support_email_cta"></a>
+                </div>
+
+                <!-- LIVE CHAT -->
+                <div class="channel-card">
+                    <div class="channel-icon">💬</div>
+                    <h3 data-lang="support_live_title"></h3>
+                    <p data-lang="support_live_desc"></p>
+                    <button type="button" class="channel-cta" id="liveChatBtn" data-lang="support_live_cta"></button>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FAQ -->
+        <section class="support-faq">
+
+            <h2 class="section-title" data-lang="support_faq_title"></h2>
+
+            <div class="faq-list">
+
+                <div class="faq-item">
+                    <button type="button" class="faq-question" data-lang="support_faq_q1"></button>
+                    <div class="faq-answer"><p data-lang="support_faq_a1"></p></div>
+                </div>
+
+                <div class="faq-item">
+                    <button type="button" class="faq-question" data-lang="support_faq_q2"></button>
+                    <div class="faq-answer"><p data-lang="support_faq_a2"></p></div>
+                </div>
+
+                <div class="faq-item">
+                    <button type="button" class="faq-question" data-lang="support_faq_q3"></button>
+                    <div class="faq-answer"><p data-lang="support_faq_a3"></p></div>
+                </div>
+
+                <div class="faq-item">
+                    <button type="button" class="faq-question" data-lang="support_faq_q4"></button>
+                    <div class="faq-answer"><p data-lang="support_faq_a4"></p></div>
+                </div>
+
+                <div class="faq-item">
+                    <button type="button" class="faq-question" data-lang="support_faq_q5"></button>
+                    <div class="faq-answer"><p data-lang="support_faq_a5"></p></div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- CONTACT FORM -->
+        <section class="support-contact">
+
+            <div class="support-contact-inner">
+
+                <div class="contact-intro">
+                    <h2 data-lang="support_contact_form_title"></h2>
+                </div>
+
+                <form id="supportForm" class="support-form" novalidate>
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label data-lang="support_contact_name"></label>
+                            <input type="text" id="supportName" data-lang-placeholder="support_contact_name_placeholder" required>
+                        </div>
+                        <div class="form-field">
+                            <label data-lang="support_contact_email"></label>
+                            <input type="email" id="supportEmail" data-lang-placeholder="support_contact_email_placeholder" required>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label data-lang="support_contact_subject"></label>
+                        <input type="text" id="supportSubject" data-lang-placeholder="support_contact_subject_placeholder" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label data-lang="support_contact_message"></label>
+                        <textarea id="supportMessage" rows="5" data-lang-placeholder="support_contact_message_placeholder" required></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-button" data-lang="support_contact_submit"></button>
+
+                    <p id="supportSuccess" class="success-message hidden" data-lang="support_contact_success"></p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/pages/services/24_7_support.js"></script>
+
+</body>
+</html>

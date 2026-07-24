@@ -1,0 +1,34 @@
+{
+  "check_in_back": "Back",
+  "check_in_title": "Online Check-In",
+  "check_in_subtitle": "Check in online up to 24 hours before your flight departure.",
+
+  "check_in_form_title": "Enter Your Booking Details",
+  "check_in_booking_ref_label": "Booking Reference",
+  "check_in_booking_ref_placeholder": "e.g. BK-20240001",
+  "check_in_last_name_label": "Last Name",
+  "check_in_last_name_placeholder": "As shown on your document",
+  "check_in_submit": "Check In",
+
+  "check_in_status_title": "Check-In Status",
+  "check_in_confirmed": "Check-In Confirmed",
+  "check_in_not_found": "Booking not found. Please check your details.",
+  "check_in_already_done": "You have already checked in for this flight.",
+  "check_in_window_closed": "Check-in window is closed for this flight.",
+  "check_in_window_info": "Online check-in opens 24 hours before departure and closes 1 hour before departure.",
+
+  "check_in_info_title": "Check-In Information",
+  "check_in_info_1": "Online check-in is available from 24 hours to 1 hour before departure.",
+  "check_in_info_2": "Please carry a valid travel document (passport or ID card).",
+  "check_in_info_3": "Your boarding pass will be displayed after successful check-in.",
+  "check_in_info_4": "For assistance, contact our 24/7 support team.",
+
+  "check_in_boarding_pass": "View Boarding Pass",
+  "check_in_flight_label": "Flight",
+  "check_in_route_label": "Route",
+  "check_in_date_label": "Date",
+  "check_in_seat_label": "Seat",
+  "check_in_passenger_label": "Passenger",
+  "check_in_gate_label": "Gate",
+  "check_in_boarding_label": "Boarding Time"
+}

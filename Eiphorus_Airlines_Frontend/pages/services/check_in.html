@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Check-In | Eiphorus Airlines</title>
+
+    <link rel="stylesheet" href="../../styles/pages/services/check_in.css">
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
+
+</head>
+
+<body>
+
+    <!-- LANGUAGE -->
+    <div class="lang-switch">
+        <button type="button" data-lang-btn="az">
+            <img src="../../assets/images/flags/az.png" alt="AZ">
+            <span>AZ</span>
+        </button>
+        <button type="button" data-lang-btn="en">
+            <img src="../../assets/images/flags/en.svg" alt="EN">
+            <span>EN</span>
+        </button>
+        <button type="button" data-lang-btn="ru">
+            <img src="../../assets/images/flags/ru.png" alt="RU">
+            <span>RU</span>
+        </button>
+    </div>
+
+    <main class="checkin-container">
+
+        <!-- LEFT PANEL -->
+        <section class="left-panel">
+            <img src="../../assets/images/services/check_in.jpeg" alt="Check In">
+        </section>
+
+        <!-- RIGHT PANEL -->
+        <section class="right-panel">
+
+            <!-- HEADER -->
+            <div class="page-header">
+
+                <a href="#" id="backButton" class="back-button">
+                    <span>←</span>
+                    <span data-lang="check_in_back"></span>
+                </a>
+
+                <h1 data-lang="check_in_title"></h1>
+                <p data-lang="check_in_subtitle"></p>
+
+            </div>
+
+            <!-- FORM PANEL -->
+            <div id="formPanel">
+
+                <section class="checkin-card">
+
+                    <h2 data-lang="check_in_form_title"></h2>
+
+                    <form id="checkInForm" class="checkin-form" novalidate>
+
+                        <div class="form-field">
+                            <label for="bookingRef" data-lang="check_in_booking_ref_label"></label>
+                            <input
+                                id="bookingRef"
+                                type="text"
+                                data-lang-placeholder="check_in_booking_ref_placeholder"
+                                autocomplete="off"
+                                required>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="lastName" data-lang="check_in_last_name_label"></label>
+                            <input
+                                id="lastName"
+                                type="text"
+                                data-lang-placeholder="check_in_last_name_placeholder"
+                                autocomplete="family-name"
+                                required>
+                        </div>
+
+                        <button type="submit" class="submit-button" data-lang="check_in_submit"></button>
+
+                    </form>
+
+                </section>
+
+                <!-- INFO -->
+                <section class="checkin-info">
+
+                    <h2 data-lang="check_in_info_title"></h2>
+
+                    <ul class="info-list">
+                        <li data-lang="check_in_info_1"></li>
+                        <li data-lang="check_in_info_2"></li>
+                        <li data-lang="check_in_info_3"></li>
+                        <li data-lang="check_in_info_4"></li>
+                    </ul>
+
+                    <p class="window-info" data-lang="check_in_window_info"></p>
+
+                </section>
+
+            </div>
+
+            <!-- STATUS PANEL (JS gösterir) -->
+            <div id="statusPanel" class="status-panel hidden">
+
+                <div class="status-icon" id="statusIcon">✓</div>
+                <h2 id="statusTitle" data-lang="check_in_status_title"></h2>
+                <p id="statusMessage"></p>
+
+                <!-- BOARDING PASS (onaylandıysa gösterilir) -->
+                <div id="boardingPass" class="boarding-pass hidden">
+
+                    <div class="bp-header">
+                        <img src="../../assets/images/logo/logo.jpeg" alt="Eiphorus Airlines">
+                        <span data-lang="check_in_boarding_pass"></span>
+                    </div>
+
+                    <div class="bp-grid">
+                        <div class="bp-item">
+                            <span data-lang="check_in_passenger_label"></span>
+                            <strong id="bpPassenger">—</strong>
+                        </div>
+                        <div class="bp-item">
+                            <span data-lang="check_in_flight_label"></span>
+                            <strong id="bpFlight">—</strong>
+                        </div>
+                        <div class="bp-item">
+                            <span data-lang="check_in_route_label"></span>
+                            <strong id="bpRoute">—</strong>
+                        </div>
+                        <div class="bp-item">
+                            <span data-lang="check_in_date_label"></span>
+                            <strong id="bpDate">—</strong>
+                        </div>
+                        <div class="bp-item">
+                            <span data-lang="check_in_seat_label"></span>
+                            <strong id="bpSeat">—</strong>
+                        </div>
+                        <div class="bp-item">
+                            <span data-lang="check_in_gate_label"></span>
+                            <strong id="bpGate">—</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/pages/services/check_in.js"></script>
+
+</body>
+</html>

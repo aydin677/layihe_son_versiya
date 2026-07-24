@@ -1,0 +1,12 @@
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\bin\Debug\net8.0\Eiphorus.Domain.deps.json
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\bin\Debug\net8.0\Eiphorus.Domain.dll
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\bin\Debug\net8.0\Eiphorus.Domain.pdb
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\obj\Debug\net8.0\Eiphorus.Domain.csproj.AssemblyReference.cache
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\obj\Debug\net8.0\Eiphorus.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\obj\Debug\net8.0\Eiphorus.Domain.AssemblyInfoInputs.cache
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\obj\Debug\net8.0\Eiphorus.Domain.AssemblyInfo.cs
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\obj\Debug\net8.0\Eiphorus.Domain.csproj.CoreCompileInputs.cache
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\obj\Debug\net8.0\Eiphorus.Domain.dll
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\obj\Debug\net8.0\refint\Eiphorus.Domain.dll
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\obj\Debug\net8.0\Eiphorus.Domain.pdb
+C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Domain\obj\Debug\net8.0\ref\Eiphorus.Domain.dll
