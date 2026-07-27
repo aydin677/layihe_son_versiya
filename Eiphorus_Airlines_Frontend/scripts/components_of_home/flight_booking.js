@@ -1,419 +1,373 @@
 /* =========================
-   FLIGHT BOOKING
+   FLIGHT BOOKING - HOME PAGE
+   With full validation and API integration
 ========================= */
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-    const form =
-        document.querySelector(".flight-booking-form");
-
+    const form = document.querySelector(".flight-booking-form");
     if (!form) return;
 
-
-    const tripType =
-        document.getElementById("trip-type");
-
-    const returnDate =
-        document.getElementById("return-date");
-
-    const departureCity =
-        document.getElementById("departure-city");
-
-    const destinationCity =
-        document.getElementById("destination-city");
-
-    const departureDate =
-        document.getElementById("departure-date");
-
-    const passengers =
-        document.getElementById("passengers");
-
-    const travelClass =
-        document.getElementById("travel-class");
-
-
-
-    /* =========================
-       CITIES
-    ========================= */
+    // Form elements
+    const tripType = document.getElementById("trip-type");
+    const departureCity = document.getElementById("departure-city");
+    const destinationCity = document.getElementById("destination-city");
+    const departureDate = document.getElementById("departure-date");
+    const returnDate = document.getElementById("return-date");
+    const passengers = document.getElementById("passengers");
+    const travelClass = document.getElementById("travel-class");
 
     let airports = [];
 
-
-    async function loadAirports(
-        lang = localStorage.getItem("lang") || "az"
-    ) {
-
+    /* =========================
+       LOAD AIRPORTS FROM API
+    ========================= */
+    async function loadAirports() {
         try {
+            // Use AirportService to load airports from API
+            airports = await AirportService.getAllAirports();
+            
+            if (!airports || airports.length === 0) {
+                console.error("No airports loaded from API");
+                return;
+            }
 
-            const response = await fetch(
-                `../../data/airports/airports_${lang}.json`
-            );
+            console.log(`Loaded ${airports.length} airports from API`);
 
+            // Save to sessionStorage for other pages
+            sessionStorage.setItem("airports", JSON.stringify(airports));
 
-            airports = await response.json();
+            // Populate dropdowns
+            populateAirports(departureCity, "flight_booking_from_placeholder");
+            populateAirports(destinationCity, "flight_booking_to_placeholder");
 
-
-            sessionStorage.setItem(
-                "airports",
-                JSON.stringify(airports)
-            );
-
-
-            populateAirports(
-                departureCity,
-                "flight_booking_from_placeholder"
-            );
-
-
-            populateAirports(
-                destinationCity,
-                "flight_booking_to_placeholder"
-            );
-
-
+        } catch (error) {
+            console.error("Failed to load airports:", error);
+            // Show error to user
+            alert("Failed to load airports. Please refresh the page.");
         }
-        catch (error) {
-
-            console.error(
-                "Airports could not be loaded.",
-                error
-            );
-
-        }
-
     }
 
-
-
-
-    function populateAirports(
-        selectElement,
-        placeholderKey
-    ) {
-
+    /* =========================
+       POPULATE AIRPORT DROPDOWNS
+    ========================= */
+    function populateAirports(selectElement, placeholderKey) {
         const previousValue = selectElement.value;
-
         selectElement.innerHTML = "";
 
-
-        const placeholder =
-            document.createElement("option");
-
-
+        // Add placeholder option
+        const placeholder = document.createElement("option");
         placeholder.value = "";
-
         placeholder.disabled = true;
-
         placeholder.selected = true;
-
         placeholder.hidden = true;
+        placeholder.setAttribute("data-lang", placeholderKey);
+        placeholder.textContent = window.translations?.[placeholderKey] || "";
+        selectElement.appendChild(placeholder);
 
-
-        placeholder.setAttribute(
-            "data-lang",
-            placeholderKey
-        );
-
-
-        placeholder.textContent =
-            translations[placeholderKey] || "";
-
-
-        selectElement.appendChild(
-            placeholder
-        );
-
-
-
+        // Add airport options
         airports.forEach(airport => {
-
-
-            const option =
-                document.createElement("option");
-
-
-            option.value =
-                airport.code;
-
-
-            option.textContent =
-                `${airport.city} - ${airport.airport} (${airport.code})`;
-
-
+            const option = document.createElement("option");
+            option.value = airport.code;
+            // Format: City - Airport Name (CODE)
+            option.textContent = `${airport.city} - ${airport.name} (${airport.code})`;
             selectElement.appendChild(option);
-
-
         });
 
+        // Restore previous value if exists
         if (previousValue) {
             selectElement.value = previousValue;
         }
-
     }
 
-
+    // Load airports on page load
     await loadAirports();
 
+    // Make loadAirports available globally for language switching
     window.loadBookingAirports = loadAirports;
 
     /* =========================
-       CITY DISABLE LOGIC
+       GET TODAY'S DATE (LOCAL TIMEZONE)
     ========================= */
-
-    function updateCityOptions() {
-
-        const selectedDeparture =
-            departureCity.value;
-
-        const selectedDestination =
-            destinationCity.value;
-
-
-        Array.from(destinationCity.options)
-            .forEach(option => {
-
-                if (!option.value) return;
-
-
-                option.disabled =
-                    option.value === selectedDeparture;
-
-            });
-
-
-
-        Array.from(departureCity.options)
-            .forEach(option => {
-
-                if (!option.value) return;
-
-
-                option.disabled =
-                    option.value === selectedDestination;
-
-            });
-
-
+    function getTodayLocalDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
     }
 
-
-    departureCity.addEventListener(
-        "change",
-        updateCityOptions
-    );
-
-
-    destinationCity.addEventListener(
-        "change",
-        updateCityOptions
-    );
-
-    window.loadAirports =
-        loadAirports;
-
-
     /* =========================
-       TRIP TYPE
+       INITIALIZE DATE CONSTRAINTS
     ========================= */
-
-    function updateReturnDate() {
-
+    function initializeDateConstraints() {
+        const today = getTodayLocalDate();
+        
+        // Set minimum departure date to today
+        departureDate.min = today;
+        
+        // Disable return date initially if one-way
         if (tripType.value === "one-way") {
-
             returnDate.disabled = true;
-
             returnDate.value = "";
-
         }
-
-        else {
-
-            returnDate.disabled = false;
-
-
-            if (departureDate.value) {
-
-                returnDate.min =
-                    departureDate.value;
-
-            }
-
-        }
-
     }
 
-
-    updateReturnDate();
-
-
-    tripType.addEventListener(
-        "change",
-        updateReturnDate
-    );
-
-    tripType.addEventListener(
-        "change",
-        updateReturnDate
-    );
-
-
-    departureDate.addEventListener(
-        "change",
-        () => {
-
-            if (tripType.value === "round-trip") {
-
-                returnDate.min =
-                    departureDate.value;
-
-            }
-
-        }
-    );
-
+    initializeDateConstraints();
 
     /* =========================
-       SUBMIT
+       VALIDATE SAME AIRPORT SELECTION
     ========================= */
+    function validateSameAirport() {
+        const from = departureCity.value;
+        const to = destinationCity.value;
 
+        if (from && to && from === to) {
+            alert(window.translations?.flight_booking_same_airport_error || 
+                  "Departure and arrival airports cannot be the same.");
+            destinationCity.value = "";
+            destinationCity.focus();
+            return false;
+        }
+        return true;
+    }
 
-    form.addEventListener("submit", event => {
+    /* =========================
+       VALIDATE PAST DATE
+    ========================= */
+    function validatePastDate(dateValue) {
+        if (!dateValue) return true;
 
+        const selectedDate = new Date(dateValue + 'T00:00:00');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
 
+        if (selectedDate < today) {
+            alert(window.translations?.flight_booking_past_date_error || 
+                  "Departure date cannot be in the past.");
+            departureDate.value = "";
+            departureDate.focus();
+            return false;
+        }
+        return true;
+    }
+
+    /* =========================
+       VALIDATE RETURN DATE
+    ========================= */
+    function validateReturnDate() {
+        const departure = departureDate.value;
+        const returning = returnDate.value;
+
+        if (!returning || !departure) return true;
+
+        const depDate = new Date(departure + 'T00:00:00');
+        const retDate = new Date(returning + 'T00:00:00');
+
+        if (retDate < depDate) {
+            alert(window.translations?.flight_booking_return_before_departure_error || 
+                  "Return date cannot be before departure date.");
+            returnDate.value = "";
+            returnDate.focus();
+            return false;
+        }
+        return true;
+    }
+
+    /* =========================
+       UPDATE CITY OPTIONS (DISABLE SAME SELECTION)
+    ========================= */
+    function updateCityOptions() {
+        const selectedDeparture = departureCity.value;
+        const selectedDestination = destinationCity.value;
+
+        // Disable matching options in destination dropdown
+        Array.from(destinationCity.options).forEach(option => {
+            if (!option.value) return;
+            option.disabled = option.value === selectedDeparture;
+        });
+
+        // Disable matching options in departure dropdown
+        Array.from(departureCity.options).forEach(option => {
+            if (!option.value) return;
+            option.disabled = option.value === selectedDestination;
+        });
+    }
+
+    /* =========================
+       UPDATE RETURN DATE CONSTRAINTS
+    ========================= */
+    function updateReturnDateConstraints() {
+        const departure = departureDate.value;
+
+        if (tripType.value === "round-trip") {
+            if (departure) {
+                // Set return date minimum to departure date
+                returnDate.min = departure;
+                returnDate.disabled = false;
+
+                // Clear return date if it's now invalid
+                if (returnDate.value && returnDate.value < departure) {
+                    returnDate.value = "";
+                }
+            } else {
+                // If no departure date, disable return date
+                returnDate.disabled = true;
+                returnDate.value = "";
+            }
+        } else {
+            // One-way trip - always disable return date
+            returnDate.disabled = true;
+            returnDate.value = "";
+        }
+    }
+
+    /* =========================
+       TRIP TYPE CHANGE
+    ========================= */
+    tripType.addEventListener("change", () => {
+        updateReturnDateConstraints();
+    });
+
+    /* =========================
+       DEPARTURE CITY CHANGE
+    ========================= */
+    departureCity.addEventListener("change", () => {
+        updateCityOptions();
+        validateSameAirport();
+    });
+
+    /* =========================
+       DESTINATION CITY CHANGE
+    ========================= */
+    destinationCity.addEventListener("change", () => {
+        updateCityOptions();
+        validateSameAirport();
+    });
+
+    /* =========================
+       DEPARTURE DATE CHANGE
+    ========================= */
+    departureDate.addEventListener("change", () => {
+        // Validate past date
+        if (!validatePastDate(departureDate.value)) {
+            return;
+        }
+
+        // Update return date constraints
+        updateReturnDateConstraints();
+    });
+
+    /* =========================
+       RETURN DATE CHANGE
+    ========================= */
+    returnDate.addEventListener("change", () => {
+        validateReturnDate();
+    });
+
+    /* =========================
+       RETURN DATE CLICK (BEFORE DEPARTURE SELECTED)
+    ========================= */
+    returnDate.addEventListener("click", (e) => {
+        if (!departureDate.value && tripType.value === "round-trip") {
+            e.preventDefault();
+            alert(window.translations?.flight_booking_select_departure_first || 
+                  "Please select a departure date first.");
+            departureDate.focus();
+        }
+    });
+
+    /* =========================
+       FORM SUBMISSION
+    ========================= */
+    form.addEventListener("submit", (event) => {
         event.preventDefault();
 
+        const fromCode = departureCity.value;
+        const toCode = destinationCity.value;
+        const departure = departureDate.value;
+        const returning = returnDate.value;
 
-
-        const fromCode =
-            departureCity.value;
-
-
-        const toCode =
-            destinationCity.value;
-
-
-        const departure =
-            departureDate.value;
-
-
-        const returning =
-            returnDate.value;
-
-
-
-
+        // Validation: Departure city
         if (!fromCode) {
-
-            alert(translations.flight_booking_select_departure_city);
-
+            alert(window.translations?.flight_booking_select_departure_city || 
+                  "Please select a departure city.");
             departureCity.focus();
-
             return;
-
         }
 
-
-
+        // Validation: Destination city
         if (!toCode) {
-
-            alert(translations.flight_booking_select_destination_city);
-
+            alert(window.translations?.flight_booking_select_destination_city || 
+                  "Please select a destination city.");
             destinationCity.focus();
-
             return;
-
         }
 
+        // Validation: Same airport
+        if (fromCode === toCode) {
+            alert(window.translations?.flight_booking_same_airport_error || 
+                  "Departure and arrival airports cannot be the same.");
+            destinationCity.focus();
+            return;
+        }
 
-
-
+        // Validation: Departure date
         if (!departure) {
-
-            alert(translations.flight_booking_select_departure_date);
-
+            alert(window.translations?.flight_booking_select_departure_date || 
+                  "Please select a departure date.");
             departureDate.focus();
-
             return;
-
         }
 
-
-
-
-        if (
-            tripType.value === "round-trip" &&
-            !returning
-        ) {
-
-
-            alert(translations.flight_booking_select_return_date);
-
-
-            returnDate.focus();
-
-
+        // Validation: Past date
+        if (!validatePastDate(departure)) {
             return;
-
         }
 
+        // Validation: Return date (for round-trip)
+        if (tripType.value === "round-trip") {
+            if (!returning) {
+                alert(window.translations?.flight_booking_select_return_date || 
+                      "Please select a return date.");
+                returnDate.focus();
+                return;
+            }
 
+            // Validate return date is not before departure
+            if (!validateReturnDate()) {
+                return;
+            }
+        }
+
+        // All validations passed - create booking data
         const bookingData = {
-
-
-            tripType:
-                tripType.value,
-
-
+            tripType: tripType.value,
             departure: {
                 code: fromCode
             },
-
             destination: {
                 code: toCode
             },
-
-
-            departureDate:
-                departure,
-
-
-            returnDate:
-                tripType.value === "round-trip"
-                    ? returning
-                    : null,
-
-
-            passengers:
-                Number(passengers.value),
-
-
-            travelClass:
-                travelClass.value
-
-
+            departureDate: departure,
+            returnDate: tripType.value === "round-trip" ? returning : null,
+            passengers: Number(passengers.value),
+            travelClass: travelClass.value
         };
-
 
         console.log("BOOKING DATA:", bookingData);
 
-        sessionStorage.setItem(
+        // Save to sessionStorage
+        sessionStorage.setItem("bookingData", JSON.stringify(bookingData));
 
-            "bookingData",
-
-            JSON.stringify(bookingData)
-
-        );
-
-
-
-
-        window.location.href =
-            "../flight_booking/flight_booking.html";
-
-
-
+        // Navigate to flight results page
+        window.location.href = "../flight_booking/flight_booking.html";
     });
 
+    /* =========================
+       INITIAL SETUP
+    ========================= */
+    updateReturnDateConstraints();
+    updateCityOptions();
 
 });

@@ -383,6 +383,13 @@ body{
 
 /* =========================
    SEAT STATES
+   Source of truth: backend API response.
+   "selected" is the only local-only state.
+
+   available  — default grey  (no class needed)
+   selected   — BLUE   (current user's pick)
+   pending    — YELLOW (locked by another session)
+   occupied   — RED    (payment confirmed, permanent)
 ========================= */
 
 .seat.selected{
@@ -395,13 +402,15 @@ body{
 
 }
 
-.seat.confirmed{
+.seat.pending{
 
-    background:#2FA84F;
+    background:#E8C905;
 
     border-color:#0A2342;
 
-    color:#FFFFFF;
+    color:#0A2342;
+
+    cursor:not-allowed;
 
 }
 
@@ -414,6 +423,16 @@ body{
     color:#FFFFFF;
 
     cursor:not-allowed;
+
+}
+
+/* Suppress hover lift on non-selectable seats */
+.seat.pending:hover,
+.seat.occupied:hover{
+
+    background:inherit;
+
+    transform:none;
 
 }
 
@@ -692,15 +711,9 @@ body{
 
 }
 
-.legend-color.reserved{
+.legend-color.pending{
 
     background:#E8C905;
-
-}
-
-.legend-color.confirmed{
-
-    background:#2FA84F;
 
 }
 

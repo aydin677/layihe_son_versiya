@@ -256,6 +256,24 @@ const AuthAPI = {
     logout() {
         Auth.logout();
         redirectToLogin();
+    },
+
+    /**
+     * Get the authenticated user's profile (name as recorded on document).
+     * Requires a valid JWT token in localStorage.
+     * GET /api/auth/me
+     * @returns {{ ok: boolean, data?: UserProfileResponse, error?: string }}
+     */
+    async getMe() {
+        try {
+            const res = await apiFetch("/auth/me");
+            if (!res) return { ok: false, error: "Not authenticated." };
+            if (!res.ok) return { ok: false, error: "Failed to load profile." };
+            const data = await res.json();
+            return { ok: true, data };
+        } catch {
+            return { ok: false, error: "Network error. Please try again." };
+        }
     }
 };
 
@@ -264,22 +282,125 @@ window.AuthAPI = AuthAPI;
 // ─── Airports API ─────────────────────────────────────────────────────────────
 
 const AirportsAPI = {
-    async getAll() {
+    /**
+     * Get all airports with localization support.
+     * @param {string} lang - Language code: 'az', 'en', 'ru' (default: 'en')
+     * @returns {Array} Localized airport list
+     */
+    async getAll(lang = null) {
         try {
-            const res = await apiFetch("/airports");
+            // Get language from localStorage if not provided
+            const language = lang || localStorage.getItem("lang") || "en";
+            const res = await apiFetch(`/airports?lang=${language}`);
             if (!res || !res.ok) return [];
             return await res.json();
         } catch {
             return [];
+        }
+    },
+
+    /**
+     * Get airport by code with localization support.
+     * @param {string} code - IATA airport code (e.g., 'GYD')
+     * @param {string} lang - Language code: 'az', 'en', 'ru' (default: 'en')
+     * @returns {Object|null} Localized airport details
+     */
+    async getByCode(code, lang = null) {
+        try {
+            const language = lang || localStorage.getItem("lang") || "en";
+            const res = await apiFetch(`/airports/${code}?lang=${language}`);
+            if (!res || !res.ok) return null;
+            return await res.json();
+        } catch {
+            return null;
         }
     }
 };
 
 window.AirportsAPI = AirportsAPI;
 
+// ─── Aircraft API ─────────────────────────────────────────────────────────────
+
+const AircraftAPI = {
+    /**
+     * Get all aircraft models with cabin configurations.
+     * @returns {Array} Aircraft list with cabin details and seat layouts
+     */
+    async getAll() {
+        try {
+            const res = await apiFetch("/aircrafts");
+            if (!res || !res.ok) return [];
+            return await res.json();
+        } catch {
+            return [];
+        }
+    },
+
+    /**
+     * Get aircraft by ID.
+     * @param {number} id - Aircraft ID
+     * @returns {Object|null} Aircraft details with cabins
+     */
+    async getById(id) {
+        try {
+            const res = await apiFetch(`/aircrafts/${id}`);
+            if (!res || !res.ok) return null;
+            return await res.json();
+        } catch {
+            return null;
+        }
+    },
+
+    /**
+     * Get aircraft by model name.
+     * @param {string} model - Aircraft model (e.g., "airbus-a320")
+     * @returns {Object|null} Aircraft details with cabins
+     */
+    async getByModel(model) {
+        try {
+            const res = await apiFetch(`/aircrafts/model/${encodeURIComponent(model)}`);
+            if (!res || !res.ok) return null;
+            return await res.json();
+        } catch {
+            return null;
+        }
+    }
+};
+
+window.AircraftAPI = AircraftAPI;
+
+// ─── Currency API ─────────────────────────────────────────────────────────────
+
+const CurrencyAPI = {
+    /**
+     * Fetch USD-based exchange rates from the backend.
+     * The backend caches these from an external provider so the frontend
+     * never contacts the provider directly and no API keys are exposed.
+     *
+     * @returns {{ baseCurrency: string, rates: Object, lastUpdatedUtc: string, isLive: boolean } | null}
+     */
+    async getRates() {
+        try {
+            const res = await apiFetch("/currency/rates");
+            if (!res || !res.ok) return null;
+            return await res.json();
+        } catch {
+            return null;
+        }
+    }
+};
+
+window.CurrencyAPI = CurrencyAPI;
+
 // ─── Flights API ──────────────────────────────────────────────────────────────
 
 const FlightsAPI = {
+    /**
+     * Search for flights with comprehensive filtering.
+     * Returns only bookable flights (Scheduled/Delayed status, future dates, available seats).
+     * @param {Object} searchRequest - { from, to, departureDate, returnDate?, passengers, cabinClass }
+     * @returns {{ ok: boolean, flights: Array, error?: string }}
+     */
     async search(searchRequest) {
         try {
             const res = await apiFetch("/flights/search", {
@@ -290,13 +411,20 @@ const FlightsAPI = {
                 const err = await res?.json();
                 return { ok: false, error: err?.message || "Search failed.", flights: [] };
             }
-            const flights = await res.json();
+            // Backend returns ApiResponse<T>: { success, message, data: [...] }
+            const body = await res.json();
+            const flights = Array.isArray(body) ? body : (body.data ?? []);
             return { ok: true, flights };
         } catch {
             return { ok: false, error: "Network error.", flights: [] };
         }
     },
 
+    /**
+     * Get flight details by ID.
+     * @param {number} id - Flight ID
+     * @returns {Object|null} Flight details with aircraft, airports, and availability
+     */
     async getById(id) {
         try {
             const res = await apiFetch(`/flights/${id}`);
@@ -304,6 +432,40 @@ const FlightsAPI = {
             return await res.json();
         } catch {
             return null;
+        }
+    },
+
+    /**
+     * Get flights by date and route.
+     * @param {string} flightDate - Flight date (YYYY-MM-DD)
+     * @param {string} from - Departure airport code
+     * @param {string} to - Arrival airport code
+     * @returns {Array} Flights for the specified date and route
+     */
+    async getByDateAndRoute(flightDate, from, to) {
+        try {
+            const params = new URLSearchParams({ flightDate, from, to });
+            const res = await apiFetch(`/flights/route?${params}`);
+            if (!res || !res.ok) return [];
+            return await res.json();
+        } catch {
+            return [];
+        }
+    },
+
+    /**
+     * Check seat availability for a specific flight.
+     * @param {number} flightId - Flight ID
+     * @param {number} passengers - Number of passengers
+     * @returns {{ available: boolean, availableSeats: number, totalSeats: number }}
+     */
+    async checkAvailability(flightId, passengers) {
+        try {
+            const res = await apiFetch(`/flights/${flightId}/availability?passengers=${passengers}`);
+            if (!res || !res.ok) return { available: false, availableSeats: 0, totalSeats: 0 };
+            return await res.json();
+        } catch {
+            return { available: false, availableSeats: 0, totalSeats: 0 };
         }
     }
 };
@@ -313,6 +475,12 @@ window.FlightsAPI = FlightsAPI;
 // ─── Seats API ────────────────────────────────────────────────────────────────
 
 const SeatsAPI = {
+    /**
+     * Get all seats for a flight and cabin class.
+     * @param {number} flightId - Flight ID
+     * @param {string} cabinClass - Cabin class (Economy, Business, etc.)
+     * @returns {Array} Seat list with status and pricing
+     */
     async getByFlight(flightId, cabinClass) {
         try {
             const res = await apiFetch(
@@ -322,6 +490,64 @@ const SeatsAPI = {
             return await res.json();
         } catch {
             return [];
+        }
+    },
+
+    /**
+     * Get seat availability for a flight.
+     * Shows which seats are available, reserved, or occupied.
+     * @param {number} flightId - Flight ID
+     * @param {string} cabinClass - Optional cabin class filter
+     * @returns {Array} Seat availability with isAvailable and isReserved flags
+     */
+    async getAvailability(flightId, cabinClass = null) {
+        try {
+            const url = cabinClass 
+                ? `/seats/flight/${flightId}/availability?cabinClass=${encodeURIComponent(cabinClass)}`
+                : `/seats/flight/${flightId}/availability`;
+            const res = await apiFetch(url);
+            if (!res || !res.ok) return [];
+            return await res.json();
+        } catch {
+            return [];
+        }
+    },
+
+    /**
+     * Check if a specific seat is available.
+     * @param {number} seatId - Seat ID
+     * @param {number} flightId - Flight ID
+     * @returns {{ available: boolean, seatId: number, flightId: number }}
+     */
+    async checkAvailable(seatId, flightId) {
+        try {
+            const res = await apiFetch(`/seats/${seatId}/available?flightId=${flightId}`);
+            if (!res || !res.ok) return { available: false, seatId, flightId };
+            return await res.json();
+        } catch {
+            return { available: false, seatId, flightId };
+        }
+    },
+
+    /**
+     * Reserve a seat for a booking.
+     * @param {Object} reserveRequest - { flightId, bookingId, seatId, passengerName }
+     * @returns {{ ok: boolean, data?: Object, error?: string }}
+     */
+    async reserve(reserveRequest) {
+        try {
+            const res = await apiFetch("/seats/reserve", {
+                method: "POST",
+                body: JSON.stringify(reserveRequest)
+            });
+            if (!res || !res.ok) {
+                const err = await res?.json();
+                return { ok: false, error: err?.error || "Reservation failed." };
+            }
+            const data = await res.json();
+            return { ok: true, data };
+        } catch {
+            return { ok: false, error: "Network error." };
         }
     }
 };

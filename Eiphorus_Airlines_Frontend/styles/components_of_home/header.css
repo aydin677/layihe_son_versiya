@@ -578,3 +578,162 @@ transform:translateY(-2px);
     }
 
 }
+
+/* ==========================================================
+   ACCOUNT DROPDOWN
+========================================================== */
+
+.account-dropdown {
+    position: relative;
+}
+
+.account-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #ffffff;
+    color: #0a2342;
+    font-size: .95rem;
+    font-weight: 600;
+    transition: .25s;
+    white-space: nowrap;
+}
+
+.account-button:hover {
+    background: #E8C905;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.account-button svg {
+    flex-shrink: 0;
+}
+
+.account-arrow {
+    font-size: .7rem;
+    transition: transform .25s;
+}
+
+.account-dropdown.active .account-arrow {
+    transform: rotate(180deg);
+}
+
+/* ── Dropdown panel ── */
+
+.account-menu {
+    position: absolute;
+    top: 58px;
+    right: 0;
+    width: 240px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .15);
+    z-index: 1100;
+}
+
+.account-dropdown.active .account-menu {
+    display: flex;
+}
+
+/* ── User info block ── */
+
+.account-menu-user {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px 20px 14px;
+}
+
+.account-menu-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0a2342;
+    line-height: 1.3;
+}
+
+.account-menu-participant {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .8rem;
+    color: #666;
+}
+
+.account-menu-participant strong {
+    color: #0a2342;
+    font-weight: 600;
+}
+
+/* ── Divider ── */
+
+.account-menu-divider {
+    height: 1px;
+    background: #f0f0f0;
+    margin: 0;
+}
+
+/* ── Logout button ── */
+
+.account-menu-logout {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    background: #ffffff;
+    color: #c0392b;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+    text-align: left;
+}
+
+.account-menu-logout:hover {
+    background: #fff0ef;
+}
+
+/* ==========================================================
+   MOBILE ACCOUNT BUTTON
+========================================================== */
+
+.mobile-account-btn {
+    background: #ffffff !important;
+    color: #0a2342 !important;
+    font-weight: 600;
+    border-radius: 12px;
+}
+
+.mobile-account-btn:hover {
+    background: #E8C905 !important;
+    color: #ffffff !important;
+}
+
+.mobile-logout-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 48px;
+    border-radius: 12px;
+    border: 2px solid #c0392b;
+    background: transparent;
+    color: #c0392b;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.mobile-logout-btn:hover {
+    background: #c0392b;
+    color: #ffffff;
+}

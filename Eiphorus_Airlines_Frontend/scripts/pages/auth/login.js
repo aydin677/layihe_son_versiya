@@ -59,17 +59,25 @@ if (forgotLink && video) {
 ========================= */
 
 if (registerLink && video) {
-    registerLink.addEventListener("click", e => {
+    registerLink?.addEventListener("click", e => {
         e.preventDefault();
+        
+        // Preserve returnUrl if coming from auth flow
+        const params = new URLSearchParams(window.location.search);
+        const returnUrl = params.get("returnUrl");
+        const targetUrl = returnUrl 
+            ? `register.html?returnUrl=${encodeURIComponent(returnUrl)}`
+            : "register.html";
+        
         video.currentTime = 0;
         const onEnd = () => {
             video.removeEventListener("ended", onEnd);
-            window.location.href = "register.html";
+            window.location.href = targetUrl;
         };
         video.addEventListener("ended", onEnd);
         video.play().catch(() => {
             video.removeEventListener("ended", onEnd);
-            window.location.href = "register.html";
+            window.location.href = targetUrl;
         });
     });
 }
@@ -161,8 +169,21 @@ if (form) {
                 localStorage.removeItem("remembered_participant");
             }
 
-            // Başarı → hemen yönlendir
-            window.location.href = "../home/home.html";
+            // ── RESTORE PENDING BOOKING ────────────────────────────────────
+            // If user came from the Select Flight auth checkpoint, restore
+            // the saved booking so the redirect goes straight to seat selection.
+            const pendingBooking = localStorage.getItem("pendingBooking");
+            if (pendingBooking) {
+                localStorage.setItem("selectedBooking", pendingBooking);
+                localStorage.removeItem("pendingBooking");
+            }
+
+            // Redirect: returnUrl if present (e.g. seat_selection), else home
+            const params    = new URLSearchParams(window.location.search);
+            const returnUrl = params.get("returnUrl");
+            window.location.href = returnUrl
+                ? decodeURIComponent(returnUrl)
+                : "../home/home.html";
 
         } catch {
             showError(t.network_error || "Network error. Please try again.");

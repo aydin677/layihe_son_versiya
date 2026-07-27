@@ -1,0 +1,86 @@
+=============================================================================
+  QUICK FIX COMMANDS - Run These Manually
+=============================================================================
+
+Problem: Airport migration has duplicate key error on 'FRA' code
+Solution: Drop database, create fresh migration with correct data
+
+-----------------------------------------------------------------------------
+Step 1: Navigate to Infrastructure Project
+-----------------------------------------------------------------------------
+
+cd c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure
+
+
+-----------------------------------------------------------------------------
+Step 2: Drop Existing Database (Development Only - Safe)
+-----------------------------------------------------------------------------
+
+dotnet ef database drop --force --context AppDbContext --startup-project ..\Eiphorus_Airlines.csproj
+
+Note: If error "database does not exist" appears, that's OK - continue!
+
+
+-----------------------------------------------------------------------------
+Step 3: Create Fresh Migration
+-----------------------------------------------------------------------------
+
+dotnet ef migrations add AddMultilingualAirportFields --context AppDbContext --startup-project ..\Eiphorus_Airlines.csproj
+
+Expected: New migration created with 100 multilingual airports
+
+
+-----------------------------------------------------------------------------
+Step 4: Apply Migration to Database
+-----------------------------------------------------------------------------
+
+dotnet ef database update --context AppDbContext --startup-project ..\Eiphorus_Airlines.csproj
+
+Expected:
+- Database created
+- Schema applied
+- 100 airports seeded (with AZ/EN/RU translations)
+- 20 countries seeded
+- 5 aircraft seeded
+- 13 cabin configurations seeded
+- 14 flights seeded
+- 9 extra options seeded
+
+
+-----------------------------------------------------------------------------
+Step 5: Build Project
+-----------------------------------------------------------------------------
+
+cd ..
+dotnet build
+
+Expected: Build succeeded. 0 Error(s)
+
+
+-----------------------------------------------------------------------------
+Step 6: Run and Test API
+-----------------------------------------------------------------------------
+
+dotnet run
+
+Then test these endpoints in browser or Postman:
+
+http://localhost:5123/api/airports?lang=en  (English names)
+http://localhost:5123/api/airports?lang=az  (Azerbaijani names)
+http://localhost:5123/api/airports?lang=ru  (Russian names)
+
+Each should return 100 airports in the selected language.
+
+
+=============================================================================
+  After Successful Migration
+=============================================================================
+
+✅ Airport migration complete
+✅ 100 multilingual airports working
+✅ Backend is single source of truth
+✅ Frontend consuming data via API
+
+Next: Proceed with aircraft migration (add 8 more aircraft models)
+
+=============================================================================

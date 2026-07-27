@@ -21,14 +21,34 @@ public static class MappingProfile
     // Airport
     // ──────────────────────────────────────────
 
-    public static AirportResponse ToResponse(this Airport airport) => new()
+    public static AirportResponse ToResponse(this Airport airport, string language = "en")
     {
-        Id      = airport.Id,
-        Code    = airport.Code,
-        Airport = airport.Name,
-        City    = airport.City,
-        Country = airport.Country
-    };
+        var lang = language?.ToLower() ?? "en";
+        
+        return new AirportResponse
+        {
+            Id = airport.Id,
+            Code = airport.Code,
+            Name = lang switch
+            {
+                "az" => airport.NameAz,
+                "ru" => airport.NameRu,
+                _ => airport.NameEn
+            },
+            City = lang switch
+            {
+                "az" => airport.CityAz,
+                "ru" => airport.CityRu,
+                _ => airport.CityEn
+            },
+            Country = lang switch
+            {
+                "az" => airport.CountryAz,
+                "ru" => airport.CountryRu,
+                _ => airport.CountryEn
+            }
+        };
+    }
 
     // ──────────────────────────────────────────
     // Country
@@ -102,10 +122,13 @@ public static class MappingProfile
         Id           = flight.Id,
         Airline      = flight.Airline,
         FlightNumber = flight.FlightNumber,
+        FlightDate   = flight.FlightDate.ToString("yyyy-MM-dd"),
         Aircraft     = flight.Aircraft?.Model ?? string.Empty,
         Stops        = flight.Stops,
         Status       = flight.Status.ToString(),
         SelectedClassPrice = selectedClassPrice,
+        AvailableSeats = flight.AvailableSeats,
+        TotalSeats     = flight.TotalSeats,
 
         Route = new FlightRouteDto
         {

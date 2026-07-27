@@ -25,6 +25,16 @@ public class SeatRepository : Repository<Seat>, ISeatRepository
             .ThenBy(s => s.Letter)
             .ToListAsync(cancellationToken);
 
+    public async Task<IEnumerable<Seat>> GetSeatsByFlightAsync(
+        int flightId,
+        CancellationToken cancellationToken = default)
+        => await _dbSet
+            .Where(s => s.FlightId == flightId)
+            .OrderBy(s => s.CabinClass)
+            .ThenBy(s => s.Row)
+            .ThenBy(s => s.Letter)
+            .ToListAsync(cancellationToken);
+
     public async Task<Seat?> GetSeatByCodeAsync(
         int flightId,
         string seatCode,

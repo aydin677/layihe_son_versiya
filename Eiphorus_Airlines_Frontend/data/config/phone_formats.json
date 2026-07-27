@@ -1,0 +1,792 @@
+{
+  "formats": {
+    "AF": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "AL": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "DZ": {
+      "length": 9,
+      "format": "XXX XX XX XX"
+    },
+    "AD": {
+      "length": 6,
+      "format": "XXX XXX"
+    },
+    "AO": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "AG": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "AR": {
+      "length": 10,
+      "format": "XX XXXX-XXXX"
+    },
+    "AM": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "AU": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "AT": {
+      "length": 10,
+      "format": "XXX XXXXXXX"
+    },
+    "AZ": {
+      "length": 9,
+      "format": "XX-XXX-XX-XX"
+    },
+    "BS": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "BH": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "BD": {
+      "length": 10,
+      "format": "XXXX-XXXXXX"
+    },
+    "BB": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "BY": {
+      "length": 9,
+      "format": "XX XXX-XX-XX"
+    },
+    "BE": {
+      "length": 9,
+      "format": "XXX XX XX XX"
+    },
+    "BZ": {
+      "length": 7,
+      "format": "XXX-XXXX"
+    },
+    "BJ": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "BT": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "BO": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "BA": {
+      "length": 8,
+      "format": "XX XXX-XXX"
+    },
+    "BW": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "BR": {
+      "length": 11,
+      "format": "(XX) XXXXX-XXXX"
+    },
+    "BN": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "BG": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "BF": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "BI": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "CV": {
+      "length": 7,
+      "format": "XXX XX XX"
+    },
+    "KH": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "CM": {
+      "length": 9,
+      "format": "X XX XX XX XX"
+    },
+    "CA": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "CF": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "TD": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "CL": {
+      "length": 9,
+      "format": "X XXXX XXXX"
+    },
+    "CN": {
+      "length": 11,
+      "format": "XXX XXXX XXXX"
+    },
+    "CO": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "KM": {
+      "length": 7,
+      "format": "XXX XX XX"
+    },
+    "CG": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "CD": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "CR": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "CI": {
+      "length": 10,
+      "format": "XX XX XX XX XX"
+    },
+    "HR": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "CU": {
+      "length": 8,
+      "format": "X XXX XXXX"
+    },
+    "CY": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "CZ": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "DK": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "DJ": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "DM": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "DO": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "EC": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "EG": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "SV": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "GQ": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "ER": {
+      "length": 7,
+      "format": "X XXX XXX"
+    },
+    "EE": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "SZ": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "ET": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "FJ": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "FI": {
+      "length": 9,
+      "format": "XX XXX XX XX"
+    },
+    "FR": {
+      "length": 9,
+      "format": "X XX XX XX XX"
+    },
+    "GA": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "GM": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "GE": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "DE": {
+      "length": 10,
+      "format": "XXX XXXXXXX"
+    },
+    "GH": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "GR": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "GD": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "GT": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "GN": {
+      "length": 9,
+      "format": "XXX XX XX XX"
+    },
+    "GW": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "GY": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "HT": {
+      "length": 8,
+      "format": "XX XX XXXX"
+    },
+    "HN": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "HU": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "IS": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "IN": {
+      "length": 10,
+      "format": "XXXXX XXXXX"
+    },
+    "ID": {
+      "length": 10,
+      "format": "XXX-XXX-XXXX"
+    },
+    "IR": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "IQ": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "IE": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "IL": {
+      "length": 9,
+      "format": "XX-XXX-XXXX"
+    },
+    "IT": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "JM": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "JP": {
+      "length": 10,
+      "format": "XX-XXXX-XXXX"
+    },
+    "JO": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "KZ": {
+      "length": 10,
+      "format": "XXX XXX-XX-XX"
+    },
+    "KE": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "KI": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "KP": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "KR": {
+      "length": 10,
+      "format": "XX-XXXX-XXXX"
+    },
+    "KW": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "KG": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "LA": {
+      "length": 10,
+      "format": "XX XX XXX XXX"
+    },
+    "LV": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "LB": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "LS": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "LR": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "LY": {
+      "length": 9,
+      "format": "XX-XXX XXXX"
+    },
+    "LI": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "LT": {
+      "length": 8,
+      "format": "XXX XXXXX"
+    },
+    "LU": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "MG": {
+      "length": 9,
+      "format": "XX XX XXX XX"
+    },
+    "MW": {
+      "length": 9,
+      "format": "XXX XX XX XX"
+    },
+    "MY": {
+      "length": 9,
+      "format": "XX-XXX XXXX"
+    },
+    "MV": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "ML": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "MT": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "MH": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "MR": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "MU": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "MX": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "FM": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "MD": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "MC": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "MN": {
+      "length": 8,
+      "format": "XX XX XXXX"
+    },
+    "ME": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "MA": {
+      "length": 9,
+      "format": "XX-XXX-XXXX"
+    },
+    "MZ": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "MM": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "NA": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "NR": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "NP": {
+      "length": 10,
+      "format": "XXX-XXX XXXX"
+    },
+    "NL": {
+      "length": 9,
+      "format": "X XXXX XXXX"
+    },
+    "NZ": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "NI": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "NE": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "NG": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "MK": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "NO": {
+      "length": 8,
+      "format": "XXX XX XXX"
+    },
+    "OM": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "PK": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "PW": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "PS": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "PA": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "PG": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "PY": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "PE": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "PH": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "PL": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "PT": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "QA": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "RO": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "RU": {
+      "length": 10,
+      "format": "XXX XXX-XX-XX"
+    },
+    "RW": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "KN": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "LC": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "VC": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "WS": {
+      "length": 7,
+      "format": "XX XXXXX"
+    },
+    "SM": {
+      "length": 10,
+      "format": "XXXX XXXXXX"
+    },
+    "ST": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "SA": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "SN": {
+      "length": 9,
+      "format": "XX XXX XX XX"
+    },
+    "RS": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "SC": {
+      "length": 7,
+      "format": "X XX XX XX"
+    },
+    "SL": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "SG": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "SK": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "SI": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "SB": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "SO": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "ZA": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "SS": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "ES": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "LK": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "SD": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "SR": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "SE": {
+      "length": 9,
+      "format": "XX XXX XX XX"
+    },
+    "CH": {
+      "length": 9,
+      "format": "XX XXX XX XX"
+    },
+    "SY": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "TW": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "TJ": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "TZ": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "TH": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "TL": {
+      "length": 8,
+      "format": "XXXX XXXX"
+    },
+    "TG": {
+      "length": 8,
+      "format": "XX XX XX XX"
+    },
+    "TO": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "TT": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "TN": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "TR": {
+      "length": 10,
+      "format": "XXX XXX XX XX"
+    },
+    "TM": {
+      "length": 8,
+      "format": "XX XXXXXX"
+    },
+    "TV": {
+      "length": 6,
+      "format": "XXX XXX"
+    },
+    "UG": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "UA": {
+      "length": 9,
+      "format": "XX XXX XX XX"
+    },
+    "AE": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "GB": {
+      "length": 10,
+      "format": "XXXX XXX XXX"
+    },
+    "US": {
+      "length": 10,
+      "format": "(XXX) XXX-XXXX"
+    },
+    "UY": {
+      "length": 8,
+      "format": "XX XXX XXX"
+    },
+    "UZ": {
+      "length": 9,
+      "format": "XX XXX XX XX"
+    },
+    "VU": {
+      "length": 7,
+      "format": "XXX XXXX"
+    },
+    "VA": {
+      "length": 10,
+      "format": "XXX XXX XXXX"
+    },
+    "VE": {
+      "length": 10,
+      "format": "XXX-XXX XXXX"
+    },
+    "VN": {
+      "length": 9,
+      "format": "XX XXX XX XX"
+    },
+    "YE": {
+      "length": 9,
+      "format": "XXX XXX XXX"
+    },
+    "ZM": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "ZW": {
+      "length": 9,
+      "format": "XX XXX XXXX"
+    },
+    "DEFAULT": {
+      "length": 15,
+      "format": null
+    }
+  }
+}

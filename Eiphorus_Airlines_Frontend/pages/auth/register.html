@@ -61,22 +61,30 @@
                 <form id="registerForm">
 
                     <!-- FIRST NAME -->
-                    <label data-lang="first_name"></label>
+                    <label>
+                        <span data-lang="first_name"></span>
+                        <span data-lang="as_shown_on_document"></span>
+                    </label>
                     <input
                         id="firstName"
                         type="text"
                         data-lang-placeholder="first_name"
                         autocomplete="given-name"
                         required>
+                    <span class="field-error" id="errorFirstName"></span>
 
                     <!-- LAST NAME -->
-                    <label data-lang="last_name"></label>
+                    <label>
+                        <span data-lang="last_name"></span>
+                        <span data-lang="as_shown_on_document"></span>
+                    </label>
                     <input
                         id="lastName"
                         type="text"
                         data-lang-placeholder="last_name"
                         autocomplete="family-name"
                         required>
+                    <span class="field-error" id="errorLastName"></span>
 
                     <!-- BIRTH DATE -->
                     <label data-lang="birth_date"></label>
@@ -84,6 +92,7 @@
                         id="birthDate"
                         type="date"
                         required>
+                    <span class="field-error" id="errorBirthDate"></span>
 
                     <!-- GENDER -->
                     <label data-lang="gender"></label>
@@ -98,11 +107,23 @@
 
                     </select>
 
+                    <!-- CITIZENSHIP -->
+                    <label data-lang="citizenship"></label>
+                    <select id="citizenship" required>
+
+                        <!-- JS dolduracaq -->
+                        <option value="" disabled selected>
+                            <!-- placeholder -->
+                        </option>
+
+                    </select>
+
                     <!-- DOCUMENT TYPE (citizenship'e göre JS tarafından doldurulur) -->
                     <label data-lang="document_type"></label>
                     <select id="documentType" required>
                         <option value="" disabled selected></option>
                     </select>
+                    <span class="field-error" id="errorDocumentType"></span>
 
                     <!-- ID CARD TYPE (sadece id_card seçilince görünür) -->
                     <div id="idCardTypeGroup" class="doc-field-group" style="display:none;">
@@ -155,26 +176,6 @@
                     <!-- Belge duplicate hata mesajı -->
                     <span class="field-error" id="errorDocDuplicate"></span>
 
-                    <!-- CITIZENSHIP -->
-                    <label data-lang="citizenship"></label>
-                    <select id="citizenship" required>
-
-                        <!-- JS dolduracaq -->
-                        <option value="" disabled selected>
-                            <!-- placeholder -->
-                        </option>
-
-                    </select>
-
-                    <!-- COUNTRY CODE -->
-                    <label data-lang="country_code"></label>
-                    <select id="countryCode" required>
-
-                        <option value="" disabled selected>
-                        </option>
-
-                    </select>
-
                     <!-- EMAIL -->
                     <label data-lang="email"></label>
                     <input
@@ -212,6 +213,7 @@
                             id="confirmPassword"
                             type="password"
                             data-lang-placeholder="confirm_password"
+                            readonly
                             required>
                         <span class="toggle-password">
                             <img src="../../assets/images/icons/eye.svg" alt="Toggle password">
@@ -219,7 +221,25 @@
                     </div>
                     <span class="field-error" id="errorPasswordMatch"></span>
 
-                    <!-- PHONE -->
+                    <!-- PHONE COUNTRY CODE -->
+                    <label data-lang="phone_country_code"></label>
+                    <select id="phoneCountryCode" required>
+                        <option value="" disabled selected>
+                            <!-- placeholder -->
+                        </option>
+                    </select>
+                    <span class="field-error" id="errorPhoneCountryCode"></span>
+
+                    <!-- PHONE PREFIX (shown only when prefixRequired = true) -->
+                    <div id="phonePrefixGroup" style="display:none;">
+                        <label data-lang="phone_prefix"></label>
+                        <select id="phonePrefix">
+                            <option value="" disabled selected></option>
+                        </select>
+                        <span class="field-error" id="errorPhonePrefix"></span>
+                    </div>
+
+                    <!-- PHONE (subscriber number only — country code and prefix are separate) -->
                     <label data-lang="phone"></label>
                     <input
                         id="phone"
@@ -233,6 +253,64 @@
                     <span class="field-error" id="errorFormGlobal" style="text-align:center;display:block;"></span>
 
                 </form>
+
+                <!-- EMAIL SENT WAITING CARD (shown after registration, same page) -->
+                <div id="emailSentCard" style="display:none;flex-direction:column;align-items:center;text-align:center;padding:8px 0;">
+
+                    <div style="font-size:52px;margin-bottom:16px;">📧</div>
+
+                    <h2 style="margin:0 0 8px;color:#0A2342;font-size:20px;"
+                        data-lang="verify_email_title">Check Your Email</h2>
+
+                    <p style="color:#555;margin:0 0 6px;font-size:14px;"
+                       data-lang="verify_email_sent">A verification email has been sent to</p>
+                    <p id="emailSentDisplay"
+                       style="color:#0A2342;font-weight:700;margin:0 0 18px;font-size:15px;word-break:break-all;"></p>
+
+                    <p style="color:#555;margin:0 0 12px;font-size:13px;"
+                       data-lang="verify_email_instructions">Please check your inbox and click the verification link.</p>
+
+                    <p style="color:#888;margin:0 0 24px;font-size:12px;"
+                       data-lang="verify_email_spam">⚠️ Don't forget to check your Spam/Junk folder.</p>
+
+                    <button id="resendVerifyBtn"
+                            class="btn-secondary"
+                            style="width:100%;margin-bottom:10px;"
+                            data-lang="verify_email_resend">Resend Verification Email</button>
+
+                    <span class="field-error" id="resendVerifyMsg" style="display:block;text-align:center;"></span>
+
+                </div>
+
+                <!-- POST-VERIFICATION SUCCESS CARD (shown after email verification) -->
+                <div id="postVerificationCard" style="display:none;flex-direction:column;align-items:center;text-align:center;padding:8px 0;">
+
+                    <div style="font-size:52px;margin-bottom:12px;">✅</div>
+
+                    <h2 style="margin:0 0 8px;color:#ffffff;font-size:22px;"
+                        data-lang="register_verified_title">Account Created</h2>
+
+                    <p style="color:#ffffff;margin:0 0 24px;font-size:14px;"
+                       data-lang="register_success_desc">Your account has been created successfully.</p>
+
+                    <div style="background:#f0f4ff;border:2px dashed #0A2342;border-radius:12px;padding:20px;margin-bottom:28px;width:100%;">
+                        <p style="margin:0 0 6px;font-size:11px;color:#0A2342;text-transform:uppercase;letter-spacing:.5px;"
+                           data-lang="participant_code_label">Your Member / Participant Code</p>
+                        <p id="postVerifCode"
+                           style="margin:0;font-size:28px;font-weight:700;color:#0A2342;letter-spacing:3px;"></p>
+                        <p style="margin:8px 0 0;font-size:12px;color:#e63946;"
+                           data-lang="participant_code_warning">Save this code — you will use it to log in.</p>
+                    </div>
+
+                    <button id="postVerifCopyBtn"
+                            style="background:#f0f4ff;border:1px solid #0A2342;color:#0A2342;padding:10px 22px;border-radius:10px;cursor:pointer;font-size:13px;margin-bottom:12px;width:100%;">
+                        📋 <span data-lang="copy_code">Copy Code</span>
+                    </button>
+
+                    <button id="postVerifActionBtn"
+                            style="background:#E8C905;border:none;color:#0A2342;padding:12px 28px;border-radius:10px;cursor:pointer;font-size:15px;font-weight:700;width:100%;"></button>
+
+                </div>
 
                 <p class="switch-text">
 

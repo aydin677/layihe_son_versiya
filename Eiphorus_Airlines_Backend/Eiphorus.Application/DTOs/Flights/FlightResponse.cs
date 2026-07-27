@@ -10,6 +10,9 @@ public class FlightResponse
     public string Airline      { get; set; } = string.Empty;
     public string FlightNumber { get; set; } = string.Empty;
 
+    /// <summary>Actual flight date (ISO 8601 format: YYYY-MM-DD)</summary>
+    public string FlightDate { get; set; } = string.Empty;
+
     public FlightRouteDto  Route    { get; set; } = null!;
     public FlightScheduleDto Schedule { get; set; } = null!;
     public FlightPriceDto  Prices   { get; set; } = null!;
@@ -20,6 +23,12 @@ public class FlightResponse
 
     /// <summary>İstenen kabin sınıfı için birim fiyat.</summary>
     public decimal SelectedClassPrice { get; set; }
+
+    /// <summary>Number of available seats remaining</summary>
+    public int AvailableSeats { get; set; }
+
+    /// <summary>Total capacity of the aircraft</summary>
+    public int TotalSeats { get; set; }
 }
 
 public class FlightRouteDto

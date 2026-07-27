@@ -159,17 +159,9 @@
 
                     <div class="legend-item">
 
-                        <span class="legend-color reserved"></span>
+                        <span class="legend-color pending"></span>
 
-                        <span data-lang="seat_selection_reserved"></span>
-
-                    </div>
-
-                    <div class="legend-item">
-
-                        <span class="legend-color confirmed"></span>
-
-                        <span data-lang="seat_selection_confirmed"></span>
+                        <span data-lang="seat_selection_pending"></span>
 
                     </div>
 
@@ -231,9 +223,29 @@
 
     <script src="../../scripts/languages/language.js"></script>
 
+    <!-- API CLIENT (needed for AirportsAPI and AircraftAPI) -->
+
+    <script src="../../scripts/api.js"></script>
+
+    <!-- CURRENCY -->
+
+    <script src="../../scripts/services/currencyService.js"></script>
+
+    <script src="../../scripts/components/currencySelector.js"></script>
+
+    <!-- SIGNALR — real-time seat status updates -->
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+
     <!-- PAGE -->
 
     <script src="../../scripts/pages/services/seat_selection.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            await CurrencyService.init();
+            CurrencySelector.init();
+        });
+    </script>
 
 </body>
 

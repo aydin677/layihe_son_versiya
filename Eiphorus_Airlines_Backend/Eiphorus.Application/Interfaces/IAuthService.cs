@@ -19,4 +19,17 @@ public interface IAuthService
     Task<bool> FindByEmailAsync(string email);
     Task<bool> FindByPhoneAsync(string phone);
     Task<bool> FindByDocumentNumberAsync(string documentNumber);
+
+    /// <summary>
+    /// Returns the profile of the authenticated user identified by their
+    /// ASP.NET Identity user ID (from the JWT sub claim).
+    /// Returns null when the user is not found.
+    /// </summary>
+    Task<UserProfileResponse?> GetCurrentUserAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>E-posta doğrulama linki ile hesabı doğrula.</summary>
+    Task<ConfirmEmailResponse> ConfirmEmailAsync(ConfirmEmailRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>Doğrulama e-postasını yeniden gönder.</summary>
+    Task ResendVerificationEmailAsync(ResendVerificationRequest request, CancellationToken cancellationToken = default);
 }

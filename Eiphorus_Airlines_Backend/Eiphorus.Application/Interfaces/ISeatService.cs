@@ -15,4 +15,31 @@ public interface ISeatService
         int flightId,
         string cabinClass,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get seat availability for a specific flight.
+    /// Includes reservation status for each seat.
+    /// </summary>
+    Task<IEnumerable<SeatAvailabilityResponse>> GetSeatAvailabilityAsync(
+        int flightId,
+        string? cabinClass = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Reserve a seat for a booking.
+    /// </summary>
+    Task<SeatReservationResponse> ReserveSeatAsync(
+        int flightId,
+        int bookingId,
+        int seatId,
+        string? passengerName = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Check if a specific seat is available for reservation.
+    /// </summary>
+    Task<bool> IsSeatAvailableAsync(
+        int seatId,
+        int flightId,
+        CancellationToken cancellationToken = default);
 }

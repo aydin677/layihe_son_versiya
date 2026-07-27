@@ -11,12 +11,16 @@
   "seat_selection_cabin_class": "Cabin Class",
   "seat_selection_route": "Route",
 
+  "seat_selection_cabin_economy": "Economy",
+  "seat_selection_cabin_premium_economy": "Premium Economy",
+  "seat_selection_cabin_business": "Business",
+  "seat_selection_cabin_first": "First Class",
+
   "seat_selection_select_your_seat": "Select Your Seat:",
 
   "seat_selection_available": "Available",
   "seat_selection_selected": "Selected",
-  "seat_selection_reserved": "Reserved",
-  "seat_selection_confirmed": "Confirmed",
+  "seat_selection_pending": "Temporarily reserved",
   "seat_selection_occupied": "Occupied",
 
   "seat_selection_continue": "Continue",
@@ -24,10 +28,17 @@
   "seat_selection_cabin_not_found": "Cabin class not found.",
   "seat_selection_aircraft_not_loaded": "Unable to load aircraft layout.",
   "seat_selection_select_seat_warning": "Please, select a seat first.",
+  "seat_selection_select_seats_required": "Please select {required} seat(s) to continue.",
+  "seat_selection_max_seats_warning": "You can only select {required} seat(s).",
+  "seat_selection_seats_selected_count": "{selected} / {required} seats selected",
 
 
   "seat_selection_price_summary": "Price Summary:",
   "seat_selection_ticket_price": "Ticket price:",
   "seat_selection_seat_fee": "Seat fee:",
-  "seat_selection_total_price": "Total price:"
+  "seat_selection_total_price": "Total price:",
+
+  "currency_azn": "AZN",
+  "currency_usd": "USD",
+  "currency_eur": "EUR"
 }

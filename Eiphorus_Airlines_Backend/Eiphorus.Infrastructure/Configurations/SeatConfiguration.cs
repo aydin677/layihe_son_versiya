@@ -20,9 +20,11 @@ public class SeatConfiguration : IEntityTypeConfiguration<Seat>
         // SeatCode computed column değil, property — index için
         builder.Ignore(s => s.SeatCode);
 
-        // Aynı uçuşta aynı koltuk kodu bir kez olabilir
-        builder.HasIndex(s => new { s.FlightId, s.Row, s.Letter })
-            .IsUnique();
+        // A320 Economy 1A and A320 Business 1A are different seats on the same flight.
+        // The unique constraint must include CabinClass so both can coexist.
+        builder.HasIndex(s => new { s.FlightId, s.CabinClass, s.Row, s.Letter })
+            .IsUnique()
+            .HasDatabaseName("IX_Seats_FlightId_CabinClass_Row_Letter");
 
         builder.HasOne(s => s.Flight)
             .WithMany(f => f.Seats)

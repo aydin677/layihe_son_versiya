@@ -11,12 +11,16 @@
   "seat_selection_cabin_class": "Класс салона",
   "seat_selection_route": "Маршрут",
 
+  "seat_selection_cabin_economy": "Эконом",
+  "seat_selection_cabin_premium_economy": "Премиум-эконом",
+  "seat_selection_cabin_business": "Бизнес",
+  "seat_selection_cabin_first": "Первый класс",
+
   "seat_selection_select_your_seat": "Выберите Место:",
 
   "seat_selection_available": "Свободно",
   "seat_selection_selected": "Выбрано",
-  "seat_selection_reserved": "Забронировано",
-  "seat_selection_confirmed": "Подтверждено",
+  "seat_selection_pending": "Временно занято",
   "seat_selection_occupied": "Занято",
 
   "seat_selection_continue": "Продолжить",
@@ -24,10 +28,17 @@
   "seat_selection_cabin_not_found": "Класс салона не найден.",
   "seat_selection_aircraft_not_loaded": "Не удалось загрузить схему самолёта.",
   "seat_selection_select_seat_warning": "Пожалуйста, сначала выберите место.",
+  "seat_selection_select_seats_required": "Пожалуйста, выберите {required} место(а).",
+  "seat_selection_max_seats_warning": "Можно выбрать только {required} место(а).",
+  "seat_selection_seats_selected_count": "{selected} / {required} мест выбрано",
 
 
   "seat_selection_price_summary": "Сводка Стоимости:",
   "seat_selection_ticket_price": "Стоимость билета:",
   "seat_selection_seat_fee": "Доплата за место:",
-  "seat_selection_total_price": "Итоговая стоимость:"
+  "seat_selection_total_price": "Итоговая стоимость:",
+
+  "currency_azn": "AZN",
+  "currency_usd": "USD",
+  "currency_eur": "EUR"
 }

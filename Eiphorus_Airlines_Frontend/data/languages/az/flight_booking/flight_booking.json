@@ -45,6 +45,7 @@
 
   "flight_results_departure_date": "Gediş tarixi",
   "flight_results_departure_time": "Gediş saatı",
+  "flight_results_arrival_time": "Gəliş saatı",
 
   "flight_results_return_date": "Qayıdış tarixi",
   "flight_results_return_time": "Qayıdış saatı",
@@ -58,6 +59,8 @@
 
   "flight_results_hour": "saat",
   "flight_results_minute": "dəqiqə",
+  "flight_results_hour_short": "s",
+  "flight_results_minute_short": "d",
 
   "flight_results_passenger": "Sərnişin",
   "flight_results_passenger_multiplier": "×",
@@ -68,5 +71,9 @@
   "auth_modal_message": "Uçuş seçimi və rezervasiya prosesini davam etdirmək üçün hesabınıza daxil olmalısınız. Hesabınız yoxdursa, əvvəlcə qeydiyyatdan keçməlisiniz.",
   "auth_modal_sign_in": "Daxil Ol",
   "auth_modal_register": "Qeydiyyat",
-  "auth_modal_close": "Bağla"
+  "auth_modal_close": "Bağla",
+
+  "currency_azn": "AZN",
+  "currency_usd": "USD",
+  "currency_eur": "EUR"
 }

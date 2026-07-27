@@ -34,6 +34,28 @@ public class FlightConfiguration : IEntityTypeConfiguration<Flight>
             .IsRequired()
             .HasMaxLength(50);
 
+        // New fields for dynamic flight management
+        builder.Property(f => f.FlightDate)
+            .IsRequired(); // FlightDate is non-nullable in entity
+
+        builder.Property(f => f.FlightScheduleId)
+            .IsRequired(false); // Nullable for legacy flights not generated from schedules
+
+        builder.Property(f => f.AvailableSeats)
+            .IsRequired()
+            .HasDefaultValue(0);
+
+        builder.Property(f => f.TotalSeats)
+            .IsRequired()
+            .HasDefaultValue(0);
+
+        builder.Property(f => f.CreatedAt)
+            .IsRequired()
+            .HasDefaultValueSql("GETUTCDATE()");
+
+        // Note: UpdatedAt is nullable in entity, so no IsRequired or default value
+
+        // Relationships
         builder.HasOne(f => f.Aircraft)
             .WithMany(a => a.Flights)
             .HasForeignKey(f => f.AircraftId)
@@ -48,5 +70,16 @@ public class FlightConfiguration : IEntityTypeConfiguration<Flight>
             .WithMany(a => a.ArrivalFlights)
             .HasForeignKey(f => f.ArrivalAirportId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(f => f.FlightSchedule)
+            .WithMany(s => s.GeneratedFlights)
+            .HasForeignKey(f => f.FlightScheduleId)
+            .OnDelete(DeleteBehavior.SetNull)
+            .IsRequired(false);
+
+        // Index for efficient querying
+        builder.HasIndex(f => f.FlightDate);
+        builder.HasIndex(f => new { f.FlightDate, f.Status });
+        builder.HasIndex(f => f.FlightScheduleId);
     }
 }

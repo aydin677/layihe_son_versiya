@@ -28,4 +28,7 @@ public class Seat
 
     /// <summary>Bu koltuğun ek ücreti (USD). Örn: Window=15, Aisle=10, Standard=0</summary>
     public decimal ExtraPrice { get; set; } = 0;
+
+    // ── Navigation ───────────────────────────────────────────
+    public ICollection<SeatReservation> Reservations { get; set; } = new List<SeatReservation>();
 }

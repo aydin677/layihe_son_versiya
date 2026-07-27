@@ -18,7 +18,35 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
         CabinClass cabinClass,
         CancellationToken cancellationToken = default)
     {
-        // ISO haftanın günü: Pazartesi=1 … Pazar=7
+        // Filter by status (only Scheduled and Delayed flights are bookable)
+        var bookableStatuses = new[] { FlightStatus.Scheduled, FlightStatus.Delayed };
+
+        // First try to find flights with FlightDate (new dynamic system)
+        var dynamicFlights = await _dbSet
+            .Include(f => f.Aircraft)
+            .Include(f => f.DepartureAirport)
+            .Include(f => f.ArrivalAirport)
+            .Where(f =>
+                bookableStatuses.Contains(f.Status) &&
+                f.RouteFrom == fromCode.ToUpperInvariant() &&
+                f.RouteTo == toCode.ToUpperInvariant() &&
+                f.FlightDate == departureDate)
+            .ToListAsync(cancellationToken);
+
+        if (dynamicFlights.Any())
+        {
+            // Filter by cabin class price availability
+            return dynamicFlights.Where(f => cabinClass switch
+            {
+                CabinClass.Economy => f.PriceEconomy.HasValue,
+                CabinClass.PremiumEconomy => f.PricePremiumEconomy.HasValue,
+                CabinClass.Business => f.PriceBusiness.HasValue,
+                CabinClass.First => f.PriceFirst.HasValue,
+                _ => false
+            });
+        }
+
+        // Fallback to legacy flight system (scheduled with date ranges and days of week)
         int dayOfWeek = departureDate.DayOfWeek == DayOfWeek.Sunday
             ? 7
             : (int)departureDate.DayOfWeek;
@@ -28,14 +56,14 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
             .Include(f => f.DepartureAirport)
             .Include(f => f.ArrivalAirport)
             .Where(f =>
-                f.Status == FlightStatus.Active &&
+                f.Status == FlightStatus.Scheduled &&
                 f.RouteFrom == fromCode.ToUpperInvariant() &&
-                f.RouteTo   == toCode.ToUpperInvariant() &&
+                f.RouteTo == toCode.ToUpperInvariant() &&
                 f.OperationStartDate <= departureDate &&
-                f.OperationEndDate   >= departureDate)
+                f.OperationEndDate >= departureDate)
             .ToListAsync(cancellationToken);
 
-        // DaysOfWeekJson ve fiyat filtresi — in-memory
+        // DaysOfWeekJson and price filter - in-memory
         return candidates.Where(f =>
         {
             var days = JsonSerializer.Deserialize<List<int>>(f.DaysOfWeekJson) ?? new();
@@ -43,13 +71,67 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
 
             return cabinClass switch
             {
-                CabinClass.Economy        => f.PriceEconomy.HasValue,
+                CabinClass.Economy => f.PriceEconomy.HasValue,
                 CabinClass.PremiumEconomy => f.PricePremiumEconomy.HasValue,
-                CabinClass.Business       => f.PriceBusiness.HasValue,
-                CabinClass.First          => f.PriceFirst.HasValue,
-                _                         => false
+                CabinClass.Business => f.PriceBusiness.HasValue,
+                CabinClass.First => f.PriceFirst.HasValue,
+                _ => false
             };
         });
+    }
+
+    public async Task<IEnumerable<Flight>> GetFlightsByDateAndRouteAsync(
+        int departureAirportId,
+        int arrivalAirportId,
+        DateOnly flightDate,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbSet
+            .Include(f => f.Aircraft)
+            .Include(f => f.DepartureAirport)
+            .Include(f => f.ArrivalAirport)
+            .Where(f =>
+                f.FlightDate == flightDate &&
+                f.DepartureAirportId == departureAirportId &&
+                f.ArrivalAirportId == arrivalAirportId)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> FlightExistsForScheduleAndDateAsync(
+        int scheduleId,
+        DateOnly flightDate,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbSet
+            .AnyAsync(f =>
+                f.FlightScheduleId == scheduleId &&
+                f.FlightDate == flightDate,
+                cancellationToken);
+    }
+
+    public async Task<IEnumerable<Flight>> GetFlightsToCompleteAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        
+        return await _dbSet
+            .Where(f =>
+                f.FlightDate < today &&
+                f.Status != FlightStatus.Completed &&
+                f.Status != FlightStatus.Cancelled)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IEnumerable<Flight>> GetFlightsByStatusAsync(
+        FlightStatus status,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbSet
+            .Include(f => f.Aircraft)
+            .Include(f => f.DepartureAirport)
+            .Include(f => f.ArrivalAirport)
+            .Where(f => f.Status == status)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<Flight?> GetByFlightNumberAsync(

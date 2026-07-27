@@ -2,8 +2,21 @@ namespace Eiphorus.Domain.Enums;
 
 public enum FlightStatus
 {
-    Active,
+    /// <summary>Flight is scheduled and available for booking</summary>
+    Scheduled,
+    
+    /// <summary>Flight is ready for boarding</summary>
+    Boarding,
+    
+    /// <summary>Flight has departed</summary>
+    Departed,
+    
+    /// <summary>Flight has landed and completed</summary>
+    Completed,
+    
+    /// <summary>Flight has been cancelled</summary>
     Cancelled,
-    Delayed,
-    Completed
+    
+    /// <summary>Flight is delayed (still bookable)</summary>
+    Delayed
 }

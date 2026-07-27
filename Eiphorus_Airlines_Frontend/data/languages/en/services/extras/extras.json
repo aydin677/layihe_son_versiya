@@ -22,6 +22,8 @@
   "extras_baggage_label": "Baggage",
   "extras_meal_label": "Meal",
   "extras_assistance_label": "Assistance",
+  "extras_flight_price_label": "Flight Price",
+  "extras_seat_price_label": "Seat Selection",
   "extras_ticket_price_label": "Ticket Price",
   "extras_extras_total_label": "Extras Total",
   "extras_grand_total_label": "Grand Total",
@@ -52,5 +54,9 @@
   "extras_assist_medical_title": "Medical Assistance",
   "extras_assist_medical_desc": "Additional airport assistance.",
 
-  "extras_error_no_booking": "No booking found. Please start from the flight selection."
+  "extras_error_no_booking": "No booking found. Please start from the flight selection.",
+
+  "currency_azn": "AZN",
+  "currency_usd": "USD",
+  "currency_eur": "EUR"
 }

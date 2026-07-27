@@ -10,6 +10,7 @@ public interface IFlightRepository : IRepository<Flight>
 {
     /// <summary>
     /// Kalkış kodu, varış kodu, tarih ve kabin sınıfına göre uygun uçuşları döndürür.
+    /// Only returns flights with status Scheduled or Delayed.
     /// </summary>
     Task<IEnumerable<Flight>> SearchFlightsAsync(
         string fromCode,
@@ -18,5 +19,37 @@ public interface IFlightRepository : IRepository<Flight>
         CabinClass cabinClass,
         CancellationToken cancellationToken = default);
 
-    Task<Flight?> GetByFlightNumberAsync(string flightNumber, CancellationToken cancellationToken = default);
+    Task<Flight?> GetByFlightNumberAsync(
+        string flightNumber, 
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get flights for a specific date and route.
+    /// </summary>
+    Task<IEnumerable<Flight>> GetFlightsByDateAndRouteAsync(
+        int departureAirportId,
+        int arrivalAirportId,
+        DateOnly flightDate,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Check if a flight already exists for a schedule on a specific date.
+    /// </summary>
+    Task<bool> FlightExistsForScheduleAndDateAsync(
+        int scheduleId,
+        DateOnly flightDate,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get flights that should be marked as completed (past departure time).
+    /// </summary>
+    Task<IEnumerable<Flight>> GetFlightsToCompleteAsync(
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get flights by status.
+    /// </summary>
+    Task<IEnumerable<Flight>> GetFlightsByStatusAsync(
+        FlightStatus status,
+        CancellationToken cancellationToken = default);
 }

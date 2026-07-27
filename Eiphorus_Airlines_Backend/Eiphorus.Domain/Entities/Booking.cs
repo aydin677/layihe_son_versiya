@@ -45,4 +45,5 @@ public class Booking
 
     // Navigation properties
     public ICollection<BookingExtra> Extras { get; set; } = new List<BookingExtra>();
+    public ICollection<SeatReservation> SeatReservations { get; set; } = new List<SeatReservation>();
 }

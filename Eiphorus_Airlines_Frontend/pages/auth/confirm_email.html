@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Confirmation | Eiphorus Airlines</title>
+    <link rel="stylesheet" href="../../styles/pages/auth/confirm_email.css">
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
+</head>
+<body>
+    <div class="confirm-container">
+        <div class="confirm-card">
+
+            <div id="loadingState" class="state-content">
+                <div class="spinner"></div>
+                <h1 data-lang="verification_loading">Verifying Your Email...</h1>
+                <p data-lang="verification_loading_desc">Please wait while we confirm your account.</p>
+            </div>
+
+            <div id="successState" class="state-content" style="display:none;">
+                <div class="icon success">✓</div>
+                <h1 data-lang="verification_success">Email Verified Successfully</h1>
+                <p data-lang="verification_success_desc">Your account has been activated.</p>
+                <p id="redirectMessage" data-lang="verification_redirecting">Redirecting...</p>
+            </div>
+
+            <div id="errorState" class="state-content" style="display:none;">
+                <div class="icon error">✗</div>
+                <h1 data-lang="verification_failed_title">Verification Failed</h1>
+                <p id="errorMessage"></p>
+                <button id="backToLoginBtn" class="btn-primary" data-lang="verification_go_login">Go to Login</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/pages/auth/confirm_email.js"></script>
+</body>
+</html>

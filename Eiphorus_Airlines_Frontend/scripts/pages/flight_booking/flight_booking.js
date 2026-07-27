@@ -1,685 +1,489 @@
 /* =========================
-   BACK BUTTON
+   FLIGHT BOOKING PAGE
+   Now uses Backend API instead of flights.json
 ========================= */
 
+/* =========================
+   BACK BUTTON
+========================= */
 const backButton = document.getElementById("backButton");
 
 if (backButton) {
-
     backButton.addEventListener("click", e => {
-
         e.preventDefault();
-
         history.back();
-
     });
-
 }
 
 /* =========================
-   BOOKING DATA
+   BOOKING DATA FROM SESSION
 ========================= */
-
-const bookingData =
-    JSON.parse(sessionStorage.getItem("bookingData"));
+const bookingData = JSON.parse(sessionStorage.getItem("bookingData"));
 
 if (!bookingData) {
-
-    window.location.href =
-        "../home/home.html";
-
-}
-
-function updateBookingSummary() {
-
-    const t = window.translations;
-
-    if (!t) return;
-
-    document.getElementById("summaryFrom").textContent =
-        getAirportName(bookingData.departure.code);
-
-    document.getElementById("summaryTo").textContent =
-        getAirportName(bookingData.destination.code);
-
-    document.getElementById("summaryTripType").textContent =
-        bookingData.tripType === "round-trip"
-            ? t.flight_booking_round_trip
-            : t.flight_booking_one_way;
-
-    document.getElementById("summaryDeparture").textContent =
-        bookingData.departureDate;
-
-    document.getElementById("summaryReturn").textContent =
-        bookingData.tripType === "round-trip"
-            ? bookingData.returnDate
-            : "—";
-
-    document.getElementById("summaryPassengers").textContent =
-        bookingData.passengers;
-
-
-
-    const classMap = {
-
-        "Economy": t.flight_booking_economy,
-
-        "Premium Economy": t.flight_booking_premium_economy,
-
-        "Business": t.flight_booking_business,
-
-        "First": t.flight_booking_first_class
-
-    };
-
-    document.getElementById("summaryClass").textContent =
-        classMap[bookingData.travelClass] ||
-        bookingData.travelClass;
-
+    window.location.href = "../home/home.html";
 }
 
 /* =========================
    ELEMENTS
 ========================= */
-
-const flightResults =
-    document.getElementById("flightResults");
-
-const flightCount =
-    document.getElementById("flightCount");
-
-const sortSelect =
-    document.getElementById("sortFlights");
-
-const filterStops =
-    document.getElementById("filterStops");
-
+const flightResults = document.getElementById("flightResults");
+const flightCount = document.getElementById("flightCount");
+const sortSelect = document.getElementById("sortFlights");
+const filterStops = document.getElementById("filterStops");
 
 /* =========================
    DATA
 ========================= */
-
 let allFlights = [];
-
 let displayedFlights = [];
-
-let airports =
-    JSON.parse(
-        sessionStorage.getItem("airports")
-    ) || [];
-
-async function loadAirports() {
-
-    const lang =
-        localStorage.getItem("lang") ||
-        "az";
-
-    const response = await fetch(
-        `../../data/airports/airports_${lang}.json`
-    );
-
-    airports =
-        await response.json();
-
-}
+let airports = [];
 
 /* =========================
-   AIRPORT NAME
+   INITIALIZE
 ========================= */
-
-function getAirportName(code) {
-
-    const airport =
-        airports.find(
-            airport => airport.code === code
-        );
-
-    if (!airport)
-        return code;
-
-    return `${airport.city} (${airport.code})`;
-
-}
-
-/* =========================
-   LOAD FLIGHTS
-========================= */
-
-async function loadFlights() {
-
-    try {
-
-        const response =
-            await fetch("../../data/flights/flights.json");
-
-        allFlights =
-            await response.json();
-
-    }
-
-    catch (error) {
-
-        console.error(error);
-
-    }
-
-}
-
-
-window.updateBookingSummary = updateBookingSummary;
-window.loadBookingAirports = loadAirports;
-window.renderFlights = renderFlights;
-
-
 (async () => {
-
     await loadAirports();
-
     updateBookingSummary();
-
     await loadFlights();
-
-    applyFilters();
-
 })();
 
+/* =========================
+   LOAD AIRPORTS FROM API
+========================= */
+async function loadAirports() {
+    try {
+        airports = await AirportService.getAllAirports();
+        console.log(`Loaded ${airports.length} airports from API`);
+    } catch (error) {
+        console.error("Error loading airports:", error);
+        // Fallback to empty array
+        airports = [];
+    }
+}
 
 /* =========================
-   RENDER
+   LOAD FLIGHTS FROM API
 ========================= */
+async function loadFlights() {
+    try {
+        // Show loading state
+        flightResults.innerHTML = `
+            <div class="loading-state">
+                <p data-lang="flight_results_loading"></p>
+            </div>
+        `;
 
-function renderFlights() {
+        // Prepare search criteria from booking data
+        const searchCriteria = {
+            from:          bookingData.departure.code,
+            to:            bookingData.destination.code,
+            departureDate: bookingData.departureDate,
+            returnDate:    bookingData.tripType === "round-trip" ? bookingData.returnDate : null,
+            passengers:    parseInt(bookingData.passengers) || 1,
+            cabinClass:    bookingData.travelClass || "Economy",
+            tripType:      bookingData.tripType || "one-way"
+        };
 
-    flightResults.innerHTML = "";
+        console.log("Searching flights with criteria:", searchCriteria);
 
+        // Call FlightService
+        const result = await FlightService.searchFlights(searchCriteria);
+
+        if (!result.success) {
+            // Show error message
+            flightResults.innerHTML = `
+                <div class="error-state">
+                    <p>${result.error || "Failed to load flights. Please try again."}</p>
+                </div>
+            `;
+            flightCount.textContent = "0";
+            return;
+        }
+
+        // Store flights
+        allFlights = result.flights;
+        console.log(`Found ${allFlights.length} flights from API`);
+
+        // Apply initial filtering and sorting
+        applyFilters();
+
+    } catch (error) {
+        console.error("Error loading flights:", error);
+        flightResults.innerHTML = `
+            <div class="error-state">
+                <p>Network error. Please check your connection and try again.</p>
+            </div>
+        `;
+        flightCount.textContent = "0";
+    }
+}
+
+/* =========================
+   UPDATE BOOKING SUMMARY
+========================= */
+function updateBookingSummary() {
     const t = window.translations;
+    if (!t) return;
+
+    document.getElementById("summaryFrom").textContent = 
+        getAirportDisplay(bookingData.departure.code);
+    
+    document.getElementById("summaryTo").textContent = 
+        getAirportDisplay(bookingData.destination.code);
+    
+    document.getElementById("summaryTripType").textContent = 
+        bookingData.tripType === "round-trip" 
+            ? t.flight_booking_round_trip 
+            : t.flight_booking_one_way;
+    
+    document.getElementById("summaryDeparture").textContent = 
+        bookingData.departureDate;
+    
+    document.getElementById("summaryReturn").textContent = 
+        bookingData.tripType === "round-trip" 
+            ? bookingData.returnDate 
+            : "—";
+    
+    document.getElementById("summaryPassengers").textContent = 
+        bookingData.passengers;
 
     const classMap = {
-
         "Economy": t.flight_booking_economy,
-
         "Premium Economy": t.flight_booking_premium_economy,
-
         "Business": t.flight_booking_business,
-
         "First": t.flight_booking_first_class
-
     };
+    
+    document.getElementById("summaryClass").textContent = 
+        classMap[bookingData.travelClass] || bookingData.travelClass;
+}
 
-    if (displayedFlights.length === 0) {
+/* =========================
+   AIRPORT DISPLAY
+========================= */
+function getAirportDisplay(code) {
+    if (!code) return "N/A";
+    
+    const airport = airports.find(a => a.code === code);
+    if (airport) {
+        return `${airport.city} (${airport.code})`;
+    }
+    return code;
+}
 
-        flightResults.innerHTML = `
+/* =========================
+   APPLY FILTERS
+========================= */
+function applyFilters() {
+    // Start with all flights (already filtered by API)
+    displayedFlights = [...allFlights];
 
-<div class="no-flights">
-
-    <p>${t.flight_results_no_flights}</p>
-
-</div>
-
-`;
-
-        flightCount.textContent = "0";
-
-        return;
-
+    // Apply stops filter if selected
+    const stopsValue = filterStops ? filterStops.value : "all";
+    
+    if (stopsValue === "direct") {
+        displayedFlights = displayedFlights.filter(f => (f.stops ?? 0) === 0);
+    } else if (stopsValue === "one-stop") {
+        displayedFlights = displayedFlights.filter(f => f.stops === 1);
     }
 
+    // Apply sorting
+    applySorting();
+}
+
+/* =========================
+   APPLY SORTING
+========================= */
+function applySorting() {
+    const cabinClass = bookingData.travelClass;
+    const sortValue = sortSelect ? sortSelect.value : "recommended";
+
+    switch (sortValue) {
+        case "price-low":
+            displayedFlights.sort((a, b) => {
+                const priceA = FlightService.getFlightPrice(a, cabinClass);
+                const priceB = FlightService.getFlightPrice(b, cabinClass);
+                return priceA - priceB;
+            });
+            break;
+
+        case "price-high":
+            displayedFlights.sort((a, b) => {
+                const priceA = FlightService.getFlightPrice(a, cabinClass);
+                const priceB = FlightService.getFlightPrice(b, cabinClass);
+                return priceB - priceA;
+            });
+            break;
+
+        case "departure":
+            displayedFlights.sort((a, b) =>
+                (a.schedule?.departureTime || "").localeCompare(b.schedule?.departureTime || "")
+            );
+            break;
+
+        case "duration":
+            displayedFlights.sort((a, b) =>
+                (a.schedule?.durationMinutes || 0) - (b.schedule?.durationMinutes || 0)
+            );
+            break;
+
+        default: // recommended
+            // Keep API order (already optimized)
+            break;
+    }
+
+    renderFlights();
+}
+
+/* =========================
+   RENDER FLIGHTS
+========================= */
+function renderFlights() {
+    flightResults.innerHTML = "";
+    const t = window.translations;
+
+    if (!displayedFlights || displayedFlights.length === 0) {
+        flightResults.innerHTML = `
+            <div class="no-flights">
+                <p>${t?.flight_results_no_flights || "No flights found matching your criteria."}</p>
+            </div>
+        `;
+        flightCount.textContent = "0";
+        return;
+    }
+
+    const cabinClass = bookingData.travelClass;
+    const passengers = parseInt(bookingData.passengers) || 1;
+
     displayedFlights.forEach(flight => {
+        // ── Price — read from flight.prices nested object ──────────────
+        const basePrice = FlightService.getFlightPrice(flight, cabinClass);
+        const totalBasePrice = basePrice * passengers;
 
-        const cabinClass = bookingData.travelClass;
+        // Use CurrencyService for display if available, otherwise raw USD
+        const priceDisplay = window.CurrencyService
+            ? CurrencyService.formatTotal(basePrice, passengers)
+            : { unit: `$${basePrice.toFixed(2)}`, total: `$${totalBasePrice.toFixed(2)}`, symbol: "$" };
 
-        const selectedPrice = flight.prices[cabinClass];
+        // ── Route — flight.route.from / flight.route.to ────────────────
+        const fromCode   = flight.route?.from || "";
+        const toCode     = flight.route?.to   || "";
+        const fromLabel  = getAirportDisplay(fromCode);
+        const toLabel    = getAirportDisplay(toCode);
 
-        const totalPrice =
-            selectedPrice * bookingData.passengers;
+        // ── Schedule — flight.schedule.* ───────────────────────────────
+        const departureTime   = flight.schedule?.departureTime   || "";
+        const arrivalTime     = flight.schedule?.arrivalTime     || "";
+        const durationMinutes = flight.schedule?.durationMinutes || 0;
+        const durationText    = FlightService.formatDuration(durationMinutes);
 
-        const stopsText =
-            flight.stops === 0
-                ? t.flight_results_direct
-                : `${flight.stops} ${t.flight_results_stop}`;
+        // ── Aircraft — plain string on flight.aircraft ─────────────────
+        const aircraftName = flight.aircraft || "";
 
-        const hours =
-            Math.floor(flight.schedule.durationMinutes / 60);
+        // ── Stops ──────────────────────────────────────────────────────
+        const stops = flight.stops ?? 0;
+        const stopsText = stops === 0
+            ? (t?.flight_results_direct || "Direct")
+            : `${stops} ${t?.flight_results_stop || "stop"}`;
 
-        const minutes =
-            flight.schedule.durationMinutes % 60;
+        // ── Cabin class label ──────────────────────────────────────────
+        const classMap = {
+            "Economy":         t?.flight_booking_economy         || "Economy",
+            "Premium Economy": t?.flight_booking_premium_economy || "Premium Economy",
+            "Business":        t?.flight_booking_business        || "Business",
+            "First":           t?.flight_booking_first_class     || "First Class"
+        };
 
-        let durationText = "";
-
-        if (hours > 0)
-            durationText += `${hours} ${t.flight_results_hour}`;
-
-        if (minutes > 0)
-            durationText += `${hours > 0 ? " " : ""}${minutes} ${t.flight_results_minute}`;
+        // ── Available seats — only show when > 0 ──────────────────────
+        const seatsHtml = flight.availableSeats > 0
+            ? `<span>
+                   <strong>${t?.flight_results_available_seats || "Available Seats"}:</strong>
+                   ${flight.availableSeats}
+               </span>`
+            : "";
 
         flightResults.innerHTML += `
+            <div class="flight-card">
+                <div class="flight-info">
 
-<div class="flight-card">
+                    <div class="flight-route">
+                        ${fromLabel} → ${toLabel}
+                    </div>
 
-    <div class="flight-info">
+                    <div class="flight-details">
+                        <span>
+                            <strong>${t?.flight_results_airline || "Airline"}:</strong>
+                            ${flight.airline}
+                        </span>
+                        <span>
+                            <strong>${t?.flight_results_flight || "Flight"}:</strong>
+                            ${flight.flightNumber}
+                        </span>
+                        <span>
+                            <strong>${t?.flight_results_departure_date || "Departure Date"}:</strong>
+                            ${flight.flightDate}
+                        </span>
+                        ${departureTime ? `
+                        <span>
+                            <strong>${t?.flight_results_departure_time || "Departure Time"}:</strong>
+                            ${departureTime}
+                        </span>` : ""}
+                        ${arrivalTime ? `
+                        <span>
+                            <strong>${t?.flight_results_arrival_time || "Arrival Time"}:</strong>
+                            ${arrivalTime}
+                        </span>` : ""}
+                        ${durationMinutes ? `
+                        <span>
+                            <strong>${t?.flight_results_duration || "Duration"}:</strong>
+                            ${durationText}
+                        </span>` : ""}
+                        ${aircraftName ? `
+                        <span>
+                            <strong>${t?.flight_results_aircraft || "Aircraft"}:</strong>
+                            ${aircraftName}
+                        </span>` : ""}
+                        <span>
+                            <strong>${t?.flight_results_stops_label || "Stops"}:</strong>
+                            ${stopsText}
+                        </span>
+                        <span>
+                            <strong>${t?.flight_results_cabin_class || "Cabin Class"}:</strong>
+                            ${classMap[cabinClass] || cabinClass}
+                        </span>
+                        ${seatsHtml}
+                    </div>
+                </div>
 
-        <div class="flight-route">
-
-            ${getAirportName(flight.route.from)}
-            →
-            ${getAirportName(flight.route.to)}
-
-        </div>
-
-        <div class="flight-details">
-
-            <span>
-                <strong>${t.flight_results_airline}:</strong>
-                ${flight.airline}
-            </span>
-
-            <span>
-                <strong>${t.flight_results_flight}:</strong>
-                ${flight.flightNumber}
-            </span>
-
-            ${bookingData.tripType === "one-way"
-                ? `
-                <span>
-                    <strong>${t.flight_results_departure_date}:</strong>
-                    ${bookingData.departureDate}
-                </span>
-
-                <span>
-                    <strong>${t.flight_results_departure_time}:</strong>
-                    ${flight.schedule.departureTime}
-                </span>
-                `
-                : `
-                <span>
-                    <strong>${t.flight_results_departure_date}:</strong>
-                    ${bookingData.departureDate}
-                </span>
-
-                <span>
-                    <strong>${t.flight_results_departure_time}:</strong>
-                    ${flight.schedule.departureTime}
-                </span>
-
-                <span>
-                    <strong>${t.flight_results_return_date}:</strong>
-                    ${bookingData.returnDate}
-                </span>
-
-                <span>
-                    <strong>${t.flight_results_return_time}:</strong>
-                    ${flight.schedule.arrivalTime}
-                </span>
-                `
-            }
-
-            <span>
-                <strong>${t.flight_results_duration}:</strong>
-                ${durationText}
-            </span>
-
-            <span>
-                <strong>${t.flight_results_aircraft}:</strong>
-                ${flight.aircraft}
-            </span>
-
-            <span>
-                <strong>${t.flight_results_stops_label}:</strong>
-                ${stopsText}
-            </span>
-
-            <span>
-                <strong>${t.flight_results_cabin_class}:</strong>
-                ${classMap[cabinClass]}
-            </span>
-
-            <span>
-                <strong>${t.flight_results_passenger}:</strong>
-                ${bookingData.passengers}
-            </span>
-
-        </div>
-
-    </div>
-
-    <div class="flight-price">
-
-        <h3>$${totalPrice}</h3>
-
-        <p>
-
-            ${bookingData.passengers}
-            ${t.flight_results_passenger_multiplier}
-            $${selectedPrice}
-
-        </p>
-
-        <button
-            class="select-flight"
-            data-id="${flight.id}">
-
-            ${t.flight_results_select_flight}
-
-        </button>
-
-    </div>
-
-</div>
-
-`;
-
+                <div class="flight-price">
+                    <h3 class="price-total" data-base-price="${basePrice}" data-passengers="${passengers}">
+                        ${priceDisplay.total}
+                    </h3>
+                    <p class="price-per-pax">
+                        ${passengers} ${t?.flight_results_passenger_multiplier || "×"}
+                        <span class="price-unit">${priceDisplay.unit}</span>
+                    </p>
+                    <button class="select-flight" data-id="${flight.id}">
+                        ${t?.flight_results_select_flight || "Select Flight"}
+                    </button>
+                </div>
+            </div>
+        `;
     });
 
     flightCount.textContent = displayedFlights.length;
-
 }
 
 /* =========================
    SELECT FLIGHT
 ========================= */
+document.addEventListener("click", async (e) => {
+    if (!e.target.classList.contains("select-flight")) return;
 
-document.addEventListener("click", e => {
+    const flightId = Number(e.target.dataset.id);
+    const selectedFlight = allFlights.find(f => f.id === flightId);
 
-    if (!e.target.classList.contains("select-flight"))
-        return;
-
-    // Check authentication
-    const token = localStorage.getItem("access_token");
-    if (!token) {
-        showAuthModal();
+    if (!selectedFlight) {
+        alert("Flight not found. Please try again.");
         return;
     }
 
-    const id =
-        Number(e.target.dataset.id);
+    const passengers  = parseInt(bookingData.passengers) || 1;
+    const cabinClass  = bookingData.travelClass || "Economy";
+    const basePrice   = FlightService.getFlightPrice(selectedFlight, cabinClass);
 
-    const selectedFlight =
-        allFlights.find(
-            flight => flight.id === id
-        );
+    // ── Build canonical selectedBooking ───────────────────────────────
+    const priceSnapshot = window.CurrencyService
+        ? CurrencyService.buildPriceSnapshot(basePrice)
+        : { basePrice, baseCurrency: "USD", selectedCurrency: "USD",
+            displayPrice: basePrice, displayCurrency: "USD" };
 
-    const cabinClass =
-        bookingData.travelClass;
+    const selectedBooking = {
+        // ── Flight identity ────────────────────────────────────────
+        flightId:     selectedFlight.id,
+        flightNumber: selectedFlight.flightNumber,
+        airline:      selectedFlight.airline,
+        flightDate:   selectedFlight.flightDate,
 
-    localStorage.setItem(
+        // ── Route ──────────────────────────────────────────────────
+        departureAirport: selectedFlight.route?.from || "",
+        arrivalAirport:   selectedFlight.route?.to   || "",
 
-        "selectedBooking",
+        // ── Schedule ───────────────────────────────────────────────
+        departureTime:   selectedFlight.schedule?.departureTime   || "",
+        arrivalTime:     selectedFlight.schedule?.arrivalTime     || "",
+        durationMinutes: selectedFlight.schedule?.durationMinutes || 0,
 
-        JSON.stringify({
+        // ── Aircraft ───────────────────────────────────────────────
+        aircraftId:   null,
+        aircraftName: selectedFlight.aircraft || "",
 
-            ...bookingData,
+        // ── Booking intent ─────────────────────────────────────────
+        cabinClass: cabinClass,
+        passengers: passengers,
+        tripType:   bookingData.tripType || "one-way",
 
-            travelClass: cabinClass,
+        // ── Price (USD base — NEVER overwrite with converted value) ─
+        basePrice:       priceSnapshot.basePrice,
+        baseCurrency:    priceSnapshot.baseCurrency,
+        price:           priceSnapshot.basePrice,
+        currency:        priceSnapshot.baseCurrency,
+        selectedCurrency: priceSnapshot.selectedCurrency,
+        displayPrice:     priceSnapshot.displayPrice,
+        prices:          selectedFlight.prices || {},
 
-            flight: selectedFlight,
+        // ── Seat selection (populated by seat_selection.js) ────────
+        selectedSeats: []
+    };
 
-            selectedPrice:
-                selectedFlight.prices[cabinClass],
+    // ── AUTHENTICATION CHECKPOINT ──────────────────────────────────────
+    // Use Auth from api.js: checks both token presence and expiry
+    const isAuthenticated = window.Auth
+        ? (window.Auth.isLoggedIn() && !window.Auth.isTokenExpired())
+        : (!!localStorage.getItem("access_token") && (() => {
+            const exp = localStorage.getItem("token_expires");
+            return exp ? new Date(exp) > new Date() : false;
+          })());
 
-            totalPrice:
-                selectedFlight.prices[cabinClass] *
-                bookingData.passengers
+    if (!isAuthenticated) {
+        // Save booking data temporarily for restoration after login
+        localStorage.setItem("pendingBooking", JSON.stringify(selectedBooking));
 
-        })
-
-    );
-
-    window.location.href =
-        "../services/seat_selection.html";
-
-});
-
-/* =========================
-   AUTH MODAL
-========================= */
-
-function showAuthModal() {
-    const modal = document.getElementById("authModal");
-    if (!modal) return;
-    
-    modal.classList.add("show");
-    document.body.style.overflow = "hidden";
-}
-
-function hideAuthModal() {
-    const modal = document.getElementById("authModal");
-    if (!modal) return;
-    
-    modal.classList.remove("show");
-    document.body.style.overflow = "";
-}
-
-// Modal close button
-document.addEventListener("click", e => {
-    if (e.target.classList.contains("auth-modal-close")) {
-        hideAuthModal();
-    }
-});
-
-// Click outside to close
-document.addEventListener("click", e => {
-    if (e.target.id === "authModal" && e.target.classList.contains("show")) {
-        hideAuthModal();
-    }
-});
-
-// Escape key to close
-document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-        hideAuthModal();
-    }
-});
-
-// Sign In button
-document.addEventListener("click", e => {
-    if (e.target.classList.contains("auth-modal-signin")) {
-        // Booking data is already in sessionStorage, will be preserved
-        window.location.href = "../auth/login.html";
-    }
-});
-
-// Register button
-document.addEventListener("click", e => {
-    if (e.target.classList.contains("auth-modal-register")) {
-        // Booking data is already in sessionStorage, will be preserved
-        window.location.href = "../auth/register.html";
-    }
-});
-
-
-/* =========================
-   FILTERS
-========================= */
-
-function applyFilters() {
-
-    const departureDate = new Date(bookingData.departureDate);
-
-    const dayMap = [7, 1, 2, 3, 4, 5, 6];
-    const dayOfWeek = dayMap[departureDate.getDay()];
-
-    displayedFlights = allFlights.filter(flight => {
-
-        if (flight.status !== "active")
-            return false;
-
-        if (flight.route.from !== bookingData.departure.code)
-            return false;
-
-        if (flight.route.to !== bookingData.destination.code)
-            return false;
-
-        if (!flight.tripType.includes(bookingData.tripType))
-            return false;
-
-        /* Flight operation dates */
-
-        if (
-            bookingData.departureDate < flight.operation.startDate ||
-            bookingData.departureDate > flight.operation.endDate
-        )
-            return false;
-
-        /* Flight weekday */
-
-        if (
-            !flight.operation.daysOfWeek.includes(dayOfWeek)
-        )
-            return false;
-
-        const cabinClass = bookingData.travelClass;
-
-        if (flight.prices[cabinClass] == null)
-            return false;
-
-        /* Stops */
-
-        if (
-            filterStops &&
-            filterStops.value === "direct" &&
-            flight.stops !== 0
-        )
-            return false;
-
-        if (
-            filterStops &&
-            filterStops.value === "one-stop" &&
-            flight.stops !== 1
-        )
-            return false;
-
-        return true;
-
-    });
-
-    applySorting();
-
-}
-
-
-/* =========================
-   SORT
-========================= */
-
-function applySorting() {
-
-    const cabinClass =
-        bookingData.travelClass;
-
-    if (!sortSelect) {
-
-        renderFlights();
-
+        // Redirect to login, passing seat selection as the return destination
+        const returnUrl = encodeURIComponent("../services/seat_selection.html");
+        window.location.href = "../auth/login.html?returnUrl=" + returnUrl;
         return;
-
     }
 
-    switch (sortSelect.value) {
-
-        case "price-low":
-
-            displayedFlights.sort(
-
-                (a, b) =>
-
-                    a.prices[cabinClass] -
-
-                    b.prices[cabinClass]
-
-            );
-
-            break;
-
-        case "price-high":
-
-            displayedFlights.sort(
-
-                (a, b) =>
-
-                    b.prices[cabinClass] -
-
-                    a.prices[cabinClass]
-
-            );
-
-            break;
-
-        case "departure":
-
-            displayedFlights.sort(
-
-                (a, b) =>
-
-                    a.schedule.departureTime.localeCompare(
-                        b.schedule.departureTime
-                    )
-
-            );
-
-            break;
-
-        case "duration":
-
-            displayedFlights.sort(
-
-                (a, b) =>
-
-                    a.schedule.durationMinutes -
-                    b.schedule.durationMinutes
-
-            );
-
-            break;
-
-    }
-
-    renderFlights();
-
-}
+    // User is authenticated — proceed to seat selection
+    localStorage.setItem("selectedBooking", JSON.stringify(selectedBooking));
+    window.location.href = "../services/seat_selection.html";
+});
 
 /* =========================
-   EVENTS
+   FILTER EVENTS
 ========================= */
-
 if (filterStops) {
-
-    filterStops.addEventListener(
-
-        "change",
-
-        applyFilters
-
-    );
-
+    filterStops.addEventListener("change", applyFilters);
 }
 
 if (sortSelect) {
-
-    sortSelect.addEventListener(
-
-        "change",
-
-        applySorting
-
-    );
-
+    sortSelect.addEventListener("change", applySorting);
 }
 
 /* =========================
    MODIFY SEARCH
 ========================= */
-
-const modifyButton =
-    document.getElementById("modifySearch");
+const modifyButton = document.getElementById("modifySearch");
 
 if (modifyButton) {
-
-    modifyButton.addEventListener(
-
-        "click",
-
-        () => history.back()
-
-    );
-
+    modifyButton.addEventListener("click", () => history.back());
 }
+
+/* =========================
+   EXPOSE FOR LANGUAGE UPDATES
+========================= */
+window.updateBookingSummary = updateBookingSummary;
+window.renderFlights = renderFlights;
+window.loadBookingAirports = loadAirports;

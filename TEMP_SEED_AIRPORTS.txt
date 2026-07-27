@@ -1,0 +1,605 @@
+    // ── Airports (All 100 airports with multilingual support: AZ, EN, RU) ───
+    private static void SeedAirports(ModelBuilder mb)
+    {
+        mb.Entity<Airport>().HasData(
+            // 1. GYD - Baku, Azerbaijan
+            new Airport { Id = 1, Code = "GYD",
+                NameAz = "Heydər Əliyev Beynəlxalq Hava Limanı", NameEn = "Heydar Aliyev International Airport", NameRu = "Международный аэропорт Гейдар Алиев",
+                CityAz = "Bakı", CityEn = "Baku", CityRu = "Баку",
+                CountryAz = "Azərbaycan", CountryEn = "Azerbaijan", CountryRu = "Азербайджан" },
+            
+            // 2. IST - Istanbul, Turkey
+            new Airport { Id = 2, Code = "IST",
+                NameAz = "İstanbul Hava Limanı", NameEn = "Istanbul Airport", NameRu = "Стамбульский аэропорт",
+                CityAz = "İstanbul", CityEn = "Istanbul", CityRu = "Стамбул",
+                CountryAz = "Türkiyə", CountryEn = "Turkey", CountryRu = "Турция" },
+            
+            // 3. SAW - Istanbul Sabiha Gokcen, Turkey
+            new Airport { Id = 3, Code = "SAW",
+                NameAz = "Sabiha Gökçen Beynəlxalq Hava Limanı", NameEn = "Sabiha Gokcen International Airport", NameRu = "Международный аэропорт имени Сабихи Гёкчен",
+                CityAz = "İstanbul", CityEn = "Istanbul", CityRu = "Стамбул",
+                CountryAz = "Türkiyə", CountryEn = "Turkey", CountryRu = "Турция" },
+            
+            // 4. DXB - Dubai, UAE
+            new Airport { Id = 4, Code = "DXB",
+                NameAz = "Dubay Beynəlxalq Hava Limanı", NameEn = "Dubai International Airport", NameRu = "Международный аэропорт Дубай",
+                CityAz = "Dubay", CityEn = "Dubai", CityRu = "Дубай",
+                CountryAz = "BƏƏ", CountryEn = "United Arab Emirates", CountryRu = "Объединённые Арабские Эмираты" },
+            
+            // 5. AUH - Abu Dhabi, UAE
+            new Airport { Id = 5, Code = "AUH",
+                NameAz = "Zayed Beynəlxalq Hava Limanı", NameEn = "Zayed International Airport", NameRu = "Международный аэропорт имени Заида",
+                CityAz = "Əbu-Dabi", CityEn = "Abu Dhabi", CityRu = "Абу-Даби",
+                CountryAz = "BƏƏ", CountryEn = "United Arab Emirates", CountryRu = "Объединённые Арабские Эмираты" },
+            
+            // 6. DOH - Doha, Qatar
+            new Airport { Id = 6, Code = "DOH",
+                NameAz = "Həməd Beynəlxalq Hava Limanı", NameEn = "Hamad International Airport", NameRu = "Международный аэропорт Хамад",
+                CityAz = "Doha", CityEn = "Doha", CityRu = "Доха",
+                CountryAz = "Qətər", CountryEn = "Qatar", CountryRu = "Катар" },
+            
+            // 7. FRA - Frankfurt, Germany
+            new Airport { Id = 7, Code = "FRA",
+                NameAz = "Frankfurt Hava Limanı", NameEn = "Frankfurt Airport", NameRu = "Аэропорт Франкфурт",
+                CityAz = "Frankfurt", CityEn = "Frankfurt", CityRu = "Франкфурт",
+                CountryAz = "Almaniya", CountryEn = "Germany", CountryRu = "Германия" },
+            
+            // 8. MUC - Munich, Germany
+            new Airport { Id = 8, Code = "MUC",
+                NameAz = "Münhen Beynəlxalq Hava Limanı", NameEn = "Munich International Airport", NameRu = "Международный аэропорт Мюнхен",
+                CityAz = "Münhen", CityEn = "Munich", CityRu = "Мюнхен",
+                CountryAz = "Almaniya", CountryEn = "Germany", CountryRu = "Германия" },
+            
+            // 9. CDG - Paris, France
+            new Airport { Id = 9, Code = "CDG",
+                NameAz = "Şarl de Qoll Beynəlxalq Hava Limanı", NameEn = "Charles de Gaulle Airport", NameRu = "Международный аэропорт имени Шарля де Голля",
+                CityAz = "Paris", CityEn = "Paris", CityRu = "Париж",
+                CountryAz = "Fransa", CountryEn = "France", CountryRu = "Франция" },
+            
+            // 10. LHR - London, UK
+            new Airport { Id = 10, Code = "LHR",
+                NameAz = "Hitrou Hava Limanı", NameEn = "Heathrow Airport", NameRu = "Аэропорт Хитроу",
+                CityAz = "London", CityEn = "London", CityRu = "Лондон",
+                CountryAz = "Böyük Britaniya", CountryEn = "United Kingdom", CountryRu = "Великобритания" },
+            
+            // 11. AMS - Amsterdam, Netherlands
+            new Airport { Id = 11, Code = "AMS",
+                NameAz = "Amsterdam Schiphol Hava Limanı", NameEn = "Amsterdam Schiphol Airport", NameRu = "Аэропорт Амстердам Схипхол",
+                CityAz = "Amsterdam", CityEn = "Amsterdam", CityRu = "Амстердам",
+                CountryAz = "Niderland", CountryEn = "Netherlands", CountryRu = "Нидерланды" },
+            
+            // 12. FCO - Rome, Italy
+            new Airport { Id = 12, Code = "FCO",
+                NameAz = "Leonardo da Vinçi-Fiumicino Hava Limanı", NameEn = "Leonardo da Vinci–Fiumicino Airport", NameRu = "Аэропорт имени Леонардо да Винчи — Фьюмичино",
+                CityAz = "Roma", CityEn = "Rome", CityRu = "Рим",
+                CountryAz = "İtaliya", CountryEn = "Italy", CountryRu = "Италия" },
+            
+            // 13. BER - Berlin, Germany
+            new Airport { Id = 13, Code = "BER",
+                NameAz = "Berlin Brandenburg Hava Limanı", NameEn = "Berlin Brandenburg Airport", NameRu = "Аэропорт Берлин-Бранденбург",
+                CityAz = "Berlin", CityEn = "Berlin", CityRu = "Берлин",
+                CountryAz = "Almaniya", CountryEn = "Germany", CountryRu = "Германия" },
+            
+            // 14. VIE - Vienna, Austria
+            new Airport { Id = 14, Code = "VIE",
+                NameAz = "Vyana Beynəlxalq Hava Limanı", NameEn = "Vienna International Airport", NameRu = "Венский международный аэропорт",
+                CityAz = "Vyana", CityEn = "Vienna", CityRu = "Вена",
+                CountryAz = "Avstriya", CountryEn = "Austria", CountryRu = "Австрия" },
+            
+            // 15. JFK - New York, USA
+            new Airport { Id = 15, Code = "JFK",
+                NameAz = "Con Kennedi Beynəlxalq Hava Limanı", NameEn = "John F. Kennedy International Airport", NameRu = "Международный аэропорт имени Джона Кеннеди",
+                CityAz = "Nyu-York", CityEn = "New York", CityRu = "Нью-Йорк",
+                CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
+            
+            // 16. LAX - Los Angeles, USA
+            new Airport { Id = 16, Code = "LAX",
+                NameAz = "Los Anceles Beynəlxalq Hava Limanı", NameEn = "Los Angeles International Airport", NameRu = "Международный аэропорт Лос-Анджелес",
+                CityAz = "Los Anceles", CityEn = "Los Angeles", CityRu = "Лос-Анджелес",
+                CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
+            
+            // 17. ORD - Chicago, USA
+            new Airport { Id = 17, Code = "ORD",
+                NameAz = "O'Hare Beynəlxalq Hava Limanı", NameEn = "O'Hare International Airport", NameRu = "Международный аэропорт О'Хара",
+                CityAz = "Çikaqo", CityEn = "Chicago", CityRu = "Чикаго",
+                CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
+            
+            // 18. YYZ - Toronto, Canada
+            new Airport { Id = 18, Code = "YYZ",
+                NameAz = "Toronto Pearson Beynəlxalq Hava Limanı", NameEn = "Toronto Pearson International Airport", NameRu = "Международный аэропорт Торонто Пирсон",
+                CityAz = "Toronto", CityEn = "Toronto", CityRu = "Торонто",
+                CountryAz = "Kanada", CountryEn = "Canada", CountryRu = "Канада" },
+            
+            // 19. NRT - Tokyo, Japan
+            new Airport { Id = 19, Code = "NRT",
+                NameAz = "Narita Beynəlxalq Hava Limanı", NameEn = "Narita International Airport", NameRu = "Международный аэропорт Нарита",
+                CityAz = "Tokio", CityEn = "Tokyo", CityRu = "Токио",
+                CountryAz = "Yaponiya", CountryEn = "Japan", CountryRu = "Япония" },
+            
+            // 20. HND - Tokyo, Japan
+            new Airport { Id = 20, Code = "HND",
+                NameAz = "Haneda Beynəlxalq Hava Limanı", NameEn = "Haneda International Airport", NameRu = "Международный аэропорт Ханэда",
+                CityAz = "Tokio", CityEn = "Tokyo", CityRu = "Токио",
+                CountryAz = "Yaponiya", CountryEn = "Japan", CountryRu = "Япония" },
+            
+            // 21. SIN - Singapore
+            new Airport { Id = 21, Code = "SIN",
+                NameAz = "Sinqapur Çanqi Hava Limanı", NameEn = "Singapore Changi Airport", NameRu = "Сингапурский аэропорт Чанги",
+                CityAz = "Sinqapur", CityEn = "Singapore", CityRu = "Сингапур",
+                CountryAz = "Sinqapur", CountryEn = "Singapore", CountryRu = "Сингапур" },
+            
+            // 22. BKK - Bangkok, Thailand
+            new Airport { Id = 22, Code = "BKK",
+                NameAz = "Suvarnabhumi Beynəlxalq Hava Limanı", NameEn = "Suvarnabhumi Airport", NameRu = "Аэропорт Суварнабхуми",
+                CityAz = "Banqkok", CityEn = "Bangkok", CityRu = "Бангкок",
+                CountryAz = "Tayland", CountryEn = "Thailand", CountryRu = "Таиланд" },
+            
+            // 23. HKG - Hong Kong, China
+            new Airport { Id = 23, Code = "HKG",
+                NameAz = "Honq Konq Beynəlxalq Hava Limanı", NameEn = "Hong Kong International Airport", NameRu = "Международный аэропорт Гонконг",
+                CityAz = "Honq Konq", CityEn = "Hong Kong", CityRu = "Гонконг",
+                CountryAz = "Çin", CountryEn = "China", CountryRu = "Китай" },
+            
+            // 24. PVG - Shanghai, China
+            new Airport { Id = 24, Code = "PVG",
+                NameAz = "Şanxay Pudong Beynəlxalq Hava Limanı", NameEn = "Shanghai Pudong International Airport", NameRu = "Международный аэропорт Шанхай Пудун",
+                CityAz = "Şanxay", CityEn = "Shanghai", CityRu = "Шанхай",
+                CountryAz = "Çin", CountryEn = "China", CountryRu = "Китай" },
+            
+            // 25. SYD - Sydney, Australia
+            new Airport { Id = 25, Code = "SYD",
+                NameAz = "Sidney Kingsford Smith Hava Limanı", NameEn = "Sydney Kingsford Smith Airport", NameRu = "Аэропорт Сидней Кингсфорд Смит",
+                CityAz = "Sidney", CityEn = "Sydney", CityRu = "Сидней",
+                CountryAz = "Avstraliya", CountryEn = "Australia", CountryRu = "Австралия" },
+            
+            // 26. MEL - Melbourne, Australia
+            new Airport { Id = 26, Code = "MEL",
+                NameAz = "Melburn Hava Limanı", NameEn = "Melbourne Airport", NameRu = "Аэропорт Мельбурн",
+                CityAz = "Melburn", CityEn = "Melbourne", CityRu = "Мельбурн",
+                CountryAz = "Avstraliya", CountryEn = "Australia", CountryRu = "Австралия" },
+            
+            // 27. DEL - Delhi, India
+            new Airport { Id = 27, Code = "DEL",
+                NameAz = "İndira Qandi Beynəlxalq Hava Limanı", NameEn = "Indira Gandhi International Airport", NameRu = "Международный аэропорт имени Индиры Ганди",
+                CityAz = "Dehli", CityEn = "Delhi", CityRu = "Дели",
+                CountryAz = "Hindistan", CountryEn = "India", CountryRu = "Индия" },
+            
+            // 28. BOM - Mumbai, India
+            new Airport { Id = 28, Code = "BOM",
+                NameAz = "Çhatrapati Şivaci Maharaj Beynəlxalq Hava Limanı", NameEn = "Chhatrapati Shivaji Maharaj International Airport", NameRu = "Международный аэропорт имени Чхатрапати Шиваджи Махараджа",
+                CityAz = "Mumbay", CityEn = "Mumbai", CityRu = "Мумбаи",
+                CountryAz = "Hindistan", CountryEn = "India", CountryRu = "Индия" },
+            
+            // 29. RUH - Riyadh, Saudi Arabia
+            new Airport { Id = 29, Code = "RUH",
+                NameAz = "Kral Xalid Beynəlxalq Hava Limanı", NameEn = "King Khalid International Airport", NameRu = "Международный аэропорт имени короля Халида",
+                CityAz = "Ər-Riyad", CityEn = "Riyadh", CityRu = "Эр-Рияд",
+                CountryAz = "Səudiyyə Ərəbistanı", CountryEn = "Saudi Arabia", CountryRu = "Саудовская Аравия" },
+            
+            // 30. JED - Jeddah, Saudi Arabia
+            new Airport { Id = 30, Code = "JED",
+                NameAz = "Kral Əbdüləziz Beynəlxalq Hava Limanı", NameEn = "King Abdulaziz International Airport", NameRu = "Международный аэропорт имени короля Абдул-Азиза",
+                CityAz = "Ciddə", CityEn = "Jeddah", CityRu = "Джидда",
+                CountryAz = "Səudiyyə Ərəbistanı", CountryEn = "Saudi Arabia", CountryRu = "Саудовская Аравия" },
+            
+            // 31. CAI - Cairo, Egypt
+            new Airport { Id = 31, Code = "CAI",
+                NameAz = "Qahirə Beynəlxalq Hava Limanı", NameEn = "Cairo International Airport", NameRu = "Международный аэропорт Каир",
+                CityAz = "Qahirə", CityEn = "Cairo", CityRu = "Каир",
+                CountryAz = "Misir", CountryEn = "Egypt", CountryRu = "Египет" },
+            
+            // 32. ATH - Athens, Greece
+            new Airport { Id = 32, Code = "ATH",
+                NameAz = "Afina Beynəlxalq Hava Limanı", NameEn = "Athens International Airport", NameRu = "Международный аэропорт Афины",
+                CityAz = "Afina", CityEn = "Athens", CityRu = "Афины",
+                CountryAz = "Yunanıstan", CountryEn = "Greece", CountryRu = "Греция" },
+            
+            // 33. MAD - Madrid, Spain
+            new Airport { Id = 33, Code = "MAD",
+                NameAz = "Adolfo Suares Madrid-Baraxas Hava Limanı", NameEn = "Adolfo Suarez Madrid–Barajas Airport", NameRu = "Аэропорт имени Адольфо Суареса Мадрид-Барахас",
+                CityAz = "Madrid", CityEn = "Madrid", CityRu = "Мадрид",
+                CountryAz = "İspaniya", CountryEn = "Spain", CountryRu = "Испания" },
+            
+            // 34. BCN - Barcelona, Spain
+            new Airport { Id = 34, Code = "BCN",
+                NameAz = "Barselona El Prat Hava Limanı", NameEn = "Barcelona El Prat Airport", NameRu = "Аэропорт Барселона Эль-Прат",
+                CityAz = "Barselona", CityEn = "Barcelona", CityRu = "Барселона",
+                CountryAz = "İspaniya", CountryEn = "Spain", CountryRu = "Испания" },
+            
+            // 35. BRU - Brussels, Belgium
+            new Airport { Id = 35, Code = "BRU",
+                NameAz = "Brüssel Hava Limanı", NameEn = "Brussels Airport", NameRu = "Брюссельский аэропорт",
+                CityAz = "Brüssel", CityEn = "Brussels", CityRu = "Брюссель",
+                CountryAz = "Belçika", CountryEn = "Belgium", CountryRu = "Бельгия" },
+            
+            // 36. CPH - Copenhagen, Denmark
+            new Airport { Id = 36, Code = "CPH",
+                NameAz = "Kopenhagen Hava Limanı", NameEn = "Copenhagen Airport", NameRu = "Копенгагенский аэропорт",
+                CityAz = "Kopenhagen", CityEn = "Copenhagen", CityRu = "Копенгаген",
+                CountryAz = "Danimarka", CountryEn = "Denmark", CountryRu = "Дания" },
+            
+            // 37. LIS - Lisbon, Portugal
+            new Airport { Id = 37, Code = "LIS",
+                NameAz = "Lissabon Humberto Delgado Hava Limanı", NameEn = "Lisbon Humberto Delgado Airport", NameRu = "Аэропорт имени Умберту Делгаду",
+                CityAz = "Lissabon", CityEn = "Lisbon", CityRu = "Лиссабон",
+                CountryAz = "Portuqaliya", CountryEn = "Portugal", CountryRu = "Португалия" },
+            
+            // 38. OPO - Porto, Portugal
+            new Airport { Id = 38, Code = "OPO",
+                NameAz = "Porto Fransisko Sá Karneiro Hava Limanı", NameEn = "Porto Francisco Sa Carneiro Airport", NameRu = "Аэропорт имени Франсишку Са Карнейру",
+                CityAz = "Porto", CityEn = "Porto", CityRu = "Порту",
+                CountryAz = "Portuqaliya", CountryEn = "Portugal", CountryRu = "Португалия" },
+            
+            // 39. DUB - Dublin, Ireland
+            new Airport { Id = 39, Code = "DUB",
+                NameAz = "Dublin Hava Limanı", NameEn = "Dublin Airport", NameRu = "Дублинский аэропорт",
+                CityAz = "Dublin", CityEn = "Dublin", CityRu = "Дублин",
+                CountryAz = "İrlandiya", CountryEn = "Ireland", CountryRu = "Ирландия" },
+            
+            // 40. PRG - Prague, Czech Republic
+            new Airport { Id = 40, Code = "PRG",
+                NameAz = "Praqa Vatslav Havel Hava Limanı", NameEn = "Prague Vaclav Havel Airport", NameRu = "Аэропорт имени Вацлава Гавела",
+                CityAz = "Praqa", CityEn = "Prague", CityRu = "Прага",
+                CountryAz = "Çexiya", CountryEn = "Czech Republic", CountryRu = "Чехия" },
+            
+            // 41. BUD - Budapest, Hungary
+            new Airport { Id = 41, Code = "BUD",
+                NameAz = "Budapeşt Ferents List Hava Limanı", NameEn = "Budapest Ferenc Liszt International Airport", NameRu = "Международный аэропорт имени Ференца Листа",
+                CityAz = "Budapeşt", CityEn = "Budapest", CityRu = "Будапешт",
+                CountryAz = "Macarıstan", CountryEn = "Hungary", CountryRu = "Венгрия" },
+            
+            // 42. WAW - Warsaw, Poland
+            new Airport { Id = 42, Code = "WAW",
+                NameAz = "Varşava Şopen Hava Limanı", NameEn = "Warsaw Chopin Airport", NameRu = "Аэропорт имени Фредерика Шопена",
+                CityAz = "Varşava", CityEn = "Warsaw", CityRu = "Варшава",
+                CountryAz = "Polşa", CountryEn = "Poland", CountryRu = "Польша" },
+            
+            // 43. SOF - Sofia, Bulgaria
+            new Airport { Id = 43, Code = "SOF",
+                NameAz = "Sofiya Hava Limanı", NameEn = "Sofia Airport", NameRu = "Аэропорт София",
+                CityAz = "Sofiya", CityEn = "Sofia", CityRu = "София",
+                CountryAz = "Bolqarıstan", CountryEn = "Bulgaria", CountryRu = "Болгария" },
+            
+            // 44. OTP - Bucharest, Romania
+            new Airport { Id = 44, Code = "OTP",
+                NameAz = "Henri Koandă Beynəlxalq Hava Limanı", NameEn = "Henri Coanda International Airport", NameRu = "Международный аэропорт имени Анри Коанды",
+                CityAz = "Buxarest", CityEn = "Bucharest", CityRu = "Бухарест",
+                CountryAz = "Rumıniya", CountryEn = "Romania", CountryRu = "Румыния" },
+            
+            // 45. BEG - Belgrade, Serbia
+            new Airport { Id = 45, Code = "BEG",
+                NameAz = "Nikola Tesla Belqrad Hava Limanı", NameEn = "Belgrade Nikola Tesla Airport", NameRu = "Аэропорт Белград имени Николы Теслы",
+                CityAz = "Belqrad", CityEn = "Belgrade", CityRu = "Белград",
+                CountryAz = "Serbiya", CountryEn = "Serbia", CountryRu = "Сербия" },
+            
+            // 46. ZAG - Zagreb, Croatia
+            new Airport { Id = 46, Code = "ZAG",
+                NameAz = "Franjo Tuđman Zagreb Hava Limanı", NameEn = "Franjo Tudman Zagreb Airport", NameRu = "Аэропорт Загреб имени Франьо Туджмана",
+                CityAz = "Zaqreb", CityEn = "Zagreb", CityRu = "Загреб",
+                CountryAz = "Xorvatiya", CountryEn = "Croatia", CountryRu = "Хорватия" },
+            
+            // 47. TIA - Tirana, Albania
+            new Airport { Id = 47, Code = "TIA",
+                NameAz = "Tirana Beynəlxalq Hava Limanı", NameEn = "Tirana International Airport", NameRu = "Международный аэропорт Тирана",
+                CityAz = "Tirana", CityEn = "Tirana", CityRu = "Тирана",
+                CountryAz = "Albaniya", CountryEn = "Albania", CountryRu = "Албания" },
+            
+            // 48. SKP - Skopje, North Macedonia
+            new Airport { Id = 48, Code = "SKP",
+                NameAz = "Skopye Beynəlxalq Hava Limanı", NameEn = "Skopje International Airport", NameRu = "Международный аэропорт Скопье",
+                CityAz = "Skopye", CityEn = "Skopje", CityRu = "Скопье",
+                CountryAz = "Şimali Makedoniya", CountryEn = "North Macedonia", CountryRu = "Северная Македония" },
+            
+            // 49. ALA - Almaty, Kazakhstan
+            new Airport { Id = 49, Code = "ALA",
+                NameAz = "Almatı Beynəlxalq Hava Limanı", NameEn = "Almaty International Airport", NameRu = "Международный аэропорт Алматы",
+                CityAz = "Almatı", CityEn = "Almaty", CityRu = "Алматы",
+                CountryAz = "Qazaxıstan", CountryEn = "Kazakhstan", CountryRu = "Казахстан" },
+            
+            // 50. NQZ - Astana, Kazakhstan
+            new Airport { Id = 50, Code = "NQZ",
+                NameAz = "Astana Beynəlxalq Hava Limanı", NameEn = "Astana International Airport", NameRu = "Международный аэропорт Астана",
+                CityAz = "Astana", CityEn = "Astana", CityRu = "Астана",
+                CountryAz = "Qazaxıstan", CountryEn = "Kazakhstan", CountryRu = "Казахстан" },
+            
+            // 51. TAS - Tashkent, Uzbekistan
+            new Airport { Id = 51, Code = "TAS",
+                NameAz = "Daşkənd Beynəlxalq Hava Limanı", NameEn = "Tashkent International Airport", NameRu = "Международный аэропорт Ташкент",
+                CityAz = "Daşkənd", CityEn = "Tashkent", CityRu = "Ташкент",
+                CountryAz = "Özbəkistan", CountryEn = "Uzbekistan", CountryRu = "Узбекистан" },
+            
+            // 52. ASB - Ashgabat, Turkmenistan
+            new Airport { Id = 52, Code = "ASB",
+                NameAz = "Aşgabat Beynəlxalq Hava Limanı", NameEn = "Ashgabat International Airport", NameRu = "Международный аэропорт Ашхабад",
+                CityAz = "Aşgabat", CityEn = "Ashgabat", CityRu = "Ашхабад",
+                CountryAz = "Türkmənistan", CountryEn = "Turkmenistan", CountryRu = "Туркменистан" },
+            
+            // 53. DYU - Dushanbe, Tajikistan
+            new Airport { Id = 53, Code = "DYU",
+                NameAz = "Düşənbə Beynəlxalq Hava Limanı", NameEn = "Dushanbe International Airport", NameRu = "Международный аэропорт Душанбе",
+                CityAz = "Düşənbə", CityEn = "Dushanbe", CityRu = "Душанбе",
+                CountryAz = "Tacikistan", CountryEn = "Tajikistan", CountryRu = "Таджикистан" },
+            
+            // 54. FRU - Bishkek, Kyrgyzstan
+            new Airport { Id = 54, Code = "FRU",
+                NameAz = "Manas Beynəlxalq Hava Limanı", NameEn = "Manas International Airport", NameRu = "Международный аэропорт Манас",
+                CityAz = "Bişkek", CityEn = "Bishkek", CityRu = "Бишкек",
+                CountryAz = "Qırğızıstan", CountryEn = "Kyrgyzstan", CountryRu = "Кыргызстан" },
+            
+            // 55. IKA - Tehran, Iran
+            new Airport { Id = 55, Code = "IKA",
+                NameAz = "İmam Xomeyni Beynəlxalq Hava Limanı", NameEn = "Imam Khomeini International Airport", NameRu = "Международный аэропорт имени Имама Хомейни",
+                CityAz = "Tehran", CityEn = "Tehran", CityRu = "Тегеран",
+                CountryAz = "İran", CountryEn = "Iran", CountryRu = "Иран" },
+            
+            // 56. THR - Tehran Mehrabad, Iran
+            new Airport { Id = 56, Code = "THR",
+                NameAz = "Mehrabad Beynəlxalq Hava Limanı", NameEn = "Mehrabad International Airport", NameRu = "Международный аэропорт Мехрабад",
+                CityAz = "Tehran", CityEn = "Tehran", CityRu = "Тегеран",
+                CountryAz = "İran", CountryEn = "Iran", CountryRu = "Иран" },
+            
+            // 57. TBZ - Tabriz, Iran
+            new Airport { Id = 57, Code = "TBZ",
+                NameAz = "Təbriz Beynəlxalq Hava Limanı", NameEn = "Tabriz International Airport", NameRu = "Международный аэропорт Тебриз",
+                CityAz = "Təbriz", CityEn = "Tabriz", CityRu = "Тебриз",
+                CountryAz = "İran", CountryEn = "Iran", CountryRu = "Иран" },
+            
+            // 58. BGW - Baghdad, Iraq
+            new Airport { Id = 58, Code = "BGW",
+                NameAz = "Bağdad Beynəlxalq Hava Limanı", NameEn = "Baghdad International Airport", NameRu = "Международный аэропорт Багдад",
+                CityAz = "Bağdad", CityEn = "Baghdad", CityRu = "Багдад",
+                CountryAz = "İraq", CountryEn = "Iraq", CountryRu = "Ирак" },
+            
+            // 59. EBL - Erbil, Iraq
+            new Airport { Id = 59, Code = "EBL",
+                NameAz = "Ərbil Beynəlxalq Hava Limanı", NameEn = "Erbil International Airport", NameRu = "Международный аэропорт Эрбиль",
+                CityAz = "Ərbil", CityEn = "Erbil", CityRu = "Эрбиль",
+                CountryAz = "İraq", CountryEn = "Iraq", CountryRu = "Ирак" },
+            
+            // 60. SHJ - Sharjah, UAE
+            new Airport { Id = 60, Code = "SHJ",
+                NameAz = "Şarja Beynəlxalq Hava Limanı", NameEn = "Sharjah International Airport", NameRu = "Международный аэропорт Шарджа",
+                CityAz = "Şarja", CityEn = "Sharjah", CityRu = "Шарджа",
+                CountryAz = "BƏƏ", CountryEn = "United Arab Emirates", CountryRu = "Объединённые Арабские Эмираты" },
+            
+            // 61. KWI - Kuwait City, Kuwait
+            new Airport { Id = 61, Code = "KWI",
+                NameAz = "Küveyt Beynəlxalq Hava Limanı", NameEn = "Kuwait International Airport", NameRu = "Международный аэропорт Кувейт",
+                CityAz = "Küveyt", CityEn = "Kuwait City", CityRu = "Кувейт",
+                CountryAz = "Küveyt", CountryEn = "Kuwait", CountryRu = "Кувейт" },
+            
+            // 62. MCT - Muscat, Oman
+            new Airport { Id = 62, Code = "MCT",
+                NameAz = "Maskat Beynəlxalq Hava Limanı", NameEn = "Muscat International Airport", NameRu = "Международный аэропорт Маскат",
+                CityAz = "Maskat", CityEn = "Muscat", CityRu = "Маскат",
+                CountryAz = "Oman", CountryEn = "Oman", CountryRu = "Оман" },
+            
+            // 63. BAH - Manama, Bahrain
+            new Airport { Id = 63, Code = "BAH",
+                NameAz = "Bəhreyn Beynəlxalq Hava Limanı", NameEn = "Bahrain International Airport", NameRu = "Международный аэропорт Бахрейн",
+                CityAz = "Manama", CityEn = "Manama", CityRu = "Манама",
+                CountryAz = "Bəhreyn", CountryEn = "Bahrain", CountryRu = "Бахрейн" },
+            
+            // 64. AMM - Amman, Jordan
+            new Airport { Id = 64, Code = "AMM",
+                NameAz = "Kral Hüseyn Beynəlxalq Hava Limanı", NameEn = "Queen Alia International Airport", NameRu = "Международный аэропорт имени короля Хусейна",
+                CityAz = "Əmman", CityEn = "Amman", CityRu = "Амман",
+                CountryAz = "İordaniya", CountryEn = "Jordan", CountryRu = "Иордания" },
+            
+            // 65. BEY - Beirut, Lebanon
+            new Airport { Id = 65, Code = "BEY",
+                NameAz = "Rafik Hariri Beynəlxalq Hava Limanı", NameEn = "Rafic Hariri International Airport", NameRu = "Международный аэропорт имени Рафика Харири",
+                CityAz = "Beyrut", CityEn = "Beirut", CityRu = "Бейрут",
+                CountryAz = "Livan", CountryEn = "Lebanon", CountryRu = "Ливан" },
+            
+            // 66. TLV - Tel Aviv, Israel
+            new Airport { Id = 66, Code = "TLV",
+                NameAz = "Ben Qurion Beynəlxalq Hava Limanı", NameEn = "Ben Gurion International Airport", NameRu = "Международный аэропорт Бен-Гурион",
+                CityAz = "Tel-Əviv", CityEn = "Tel Aviv", CityRu = "Тель-Авив",
+                CountryAz = "İsrail", CountryEn = "Israel", CountryRu = "Израиль" },
+            
+            // 67. CMN - Casablanca, Morocco
+            new Airport { Id = 67, Code = "CMN",
+                NameAz = "Məhəmməd V Beynəlxalq Hava Limanı", NameEn = "Mohammed V International Airport", NameRu = "Международный аэропорт имени Мухаммеда V",
+                CityAz = "Kasablanka", CityEn = "Casablanca", CityRu = "Касабланка",
+                CountryAz = "Mərakeş", CountryEn = "Morocco", CountryRu = "Марокко" },
+            
+            // 68. ALG - Algiers, Algeria
+            new Airport { Id = 68, Code = "ALG",
+                NameAz = "Hüari Bumedien Hava Limanı", NameEn = "Houari Boumediene Airport", NameRu = "Аэропорт имени Хуари Бумедьена",
+                CityAz = "Əlcəzair", CityEn = "Algiers", CityRu = "Алжир",
+                CountryAz = "Əlcəzair", CountryEn = "Algeria", CountryRu = "Алжир" },
+            
+            // 69. EDI - Edinburgh, UK
+            new Airport { Id = 69, Code = "EDI",
+                NameAz = "Edinburq Hava Limanı", NameEn = "Edinburgh Airport", NameRu = "Аэропорт Эдинбург",
+                CityAz = "Edinburq", CityEn = "Edinburgh", CityRu = "Эдинбург",
+                CountryAz = "Böyük Britaniya", CountryEn = "United Kingdom", CountryRu = "Великобритания" },
+            
+            // 70. MAN - Manchester, UK
+            new Airport { Id = 70, Code = "MAN",
+                NameAz = "Mançester Hava Limanı", NameEn = "Manchester Airport", NameRu = "Аэропорт Манчестер",
+                CityAz = "Mançester", CityEn = "Manchester", CityRu = "Манчестер",
+                CountryAz = "Böyük Britaniya", CountryEn = "United Kingdom", CountryRu = "Великобритания" },
+            
+            // 71. GLA - Glasgow, UK
+            new Airport { Id = 71, Code = "GLA",
+                NameAz = "Qlazqo Hava Limanı", NameEn = "Glasgow Airport", NameRu = "Аэропорт Глазго",
+                CityAz = "Qlazqo", CityEn = "Glasgow", CityRu = "Глазго",
+                CountryAz = "Böyük Britaniya", CountryEn = "United Kingdom", CountryRu = "Великобритания" },
+            
+            // 72. ZRH - Zurich, Switzerland
+            new Airport { Id = 72, Code = "ZRH",
+                NameAz = "Sürix Hava Limanı", NameEn = "Zurich Airport", NameRu = "Цюрихский аэропорт",
+                CityAz = "Sürix", CityEn = "Zurich", CityRu = "Цюрих",
+                CountryAz = "İsveçrə", CountryEn = "Switzerland", CountryRu = "Швейцария" },
+            
+            // 73. ARN - Stockholm, Sweden
+            new Airport { Id = 73, Code = "ARN",
+                NameAz = "Stokholm Arlanda Hava Limanı", NameEn = "Stockholm Arlanda Airport", NameRu = "Аэропорт Стокгольм Арланда",
+                CityAz = "Stokholm", CityEn = "Stockholm", CityRu = "Стокгольм",
+                CountryAz = "İsveç", CountryEn = "Sweden", CountryRu = "Швеция" },
+            
+            // 74. OSL - Oslo, Norway
+            new Airport { Id = 74, Code = "OSL",
+                NameAz = "Oslo Qardermoen Hava Limanı", NameEn = "Oslo Gardermoen Airport", NameRu = "Аэропорт Осло Гардермуэн",
+                CityAz = "Oslo", CityEn = "Oslo", CityRu = "Осло",
+                CountryAz = "Norveç", CountryEn = "Norway", CountryRu = "Норвегия" },
+            
+            // 75. HEL - Helsinki, Finland
+            new Airport { Id = 75, Code = "HEL",
+                NameAz = "Helsinki-Vantaa Hava Limanı", NameEn = "Helsinki-Vantaa Airport", NameRu = "Аэропорт Хельсинки-Вантаа",
+                CityAz = "Helsinki", CityEn = "Helsinki", CityRu = "Хельсинки",
+                CountryAz = "Finlandiya", CountryEn = "Finland", CountryRu = "Финляндия" },
+            
+            // 76. IAD - Washington, USA
+            new Airport { Id = 76, Code = "IAD",
+                NameAz = "Vaşinqton Dulles Beynəlxalq Hava Limanı", NameEn = "Washington Dulles International Airport", NameRu = "Международный аэропорт Вашингтон Даллес",
+                CityAz = "Vaşinqton", CityEn = "Washington", CityRu = "Вашингтон",
+                CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
+            
+            // 77. SFO - San Francisco, USA
+            new Airport { Id = 77, Code = "SFO",
+                NameAz = "San-Fransisko Beynəlxalq Hava Limanı", NameEn = "San Francisco International Airport", NameRu = "Международный аэропорт Сан-Франциско",
+                CityAz = "San-Fransisko", CityEn = "San Francisco", CityRu = "Сан-Франциско",
+                CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
+            
+            // 78. ICN - Seoul, South Korea
+            new Airport { Id = 78, Code = "ICN",
+                NameAz = "İnçon Beynəlxalq Hava Limanı", NameEn = "Incheon International Airport", NameRu = "Международный аэропорт Инчхон",
+                CityAz = "Seul", CityEn = "Seoul", CityRu = "Сеул",
+                CountryAz = "Cənubi Koreya", CountryEn = "South Korea", CountryRu = "Южная Корея" },
+            
+            // 79. PEK - Beijing, China
+            new Airport { Id = 79, Code = "PEK",
+                NameAz = "Pekin Kapital Beynəlxalq Hava Limanı", NameEn = "Beijing Capital International Airport", NameRu = "Международный аэропорт Пекин Столичный",
+                CityAz = "Pekin", CityEn = "Beijing", CityRu = "Пекин",
+                CountryAz = "Çin", CountryEn = "China", CountryRu = "Китай" },
+            
+            // 80. LGW - London Gatwick, UK
+            new Airport { Id = 80, Code = "LGW",
+                NameAz = "Qetvikk Hava Limanı", NameEn = "Gatwick Airport", NameRu = "Аэропорт Гатвик",
+                CityAz = "London", CityEn = "London", CityRu = "Лондон",
+                CountryAz = "Böyük Britaniya", CountryEn = "United Kingdom", CountryRu = "Великобритания" },
+            
+            // 81. ORY - Paris Orly, France
+            new Airport { Id = 81, Code = "ORY",
+                NameAz = "Orli Hava Limanı", NameEn = "Orly Airport", NameRu = "Аэропорт Орли",
+                CityAz = "Paris", CityEn = "Paris", CityRu = "Париж",
+                CountryAz = "Fransa", CountryEn = "France", CountryRu = "Франция" },
+            
+            // 82. MXP - Milan Malpensa, Italy
+            new Airport { Id = 82, Code = "MXP",
+                NameAz = "Milan Malpensa Hava Limanı", NameEn = "Milan Malpensa Airport", NameRu = "Аэропорт Милан Мальпенса",
+                CityAz = "Milan", CityEn = "Milan", CityRu = "Милан",
+                CountryAz = "İtaliya", CountryEn = "Italy", CountryRu = "Италия" },
+            
+            // 83. LIN - Milan Linate, Italy
+            new Airport { Id = 83, Code = "LIN",
+                NameAz = "Milan Linate Hava Limanı", NameEn = "Milan Linate Airport", NameRu = "Аэропорт Милан Линате",
+                CityAz = "Milan", CityEn = "Milan", CityRu = "Милан",
+                CountryAz = "İtaliya", CountryEn = "Italy", CountryRu = "Италия" },
+            
+            // 84. VCE - Venice, Italy
+            new Airport { Id = 84, Code = "VCE",
+                NameAz = "Venesiya Marko Polo Hava Limanı", NameEn = "Venice Marco Polo Airport", NameRu = "Аэропорт Венеция Марко Поло",
+                CityAz = "Venesiya", CityEn = "Venice", CityRu = "Венеция",
+                CountryAz = "İtaliya", CountryEn = "Italy", CountryRu = "Италия" },
+            
+            // 85. NAP - Naples, Italy
+            new Airport { Id = 85, Code = "NAP",
+                NameAz = "Neapol Beynəlxalq Hava Limanı", NameEn = "Naples International Airport", NameRu = "Международный аэропорт Неаполь",
+                CityAz = "Neapol", CityEn = "Naples", CityRu = "Неаполь",
+                CountryAz = "İtaliya", CountryEn = "Italy", CountryRu = "Италия" },
+            
+            // 86. GVA - Geneva, Switzerland
+            new Airport { Id = 86, Code = "GVA",
+                NameAz = "Cenevrə Hava Limanı", NameEn = "Geneva Airport", NameRu = "Аэропорт Женева",
+                CityAz = "Cenevrə", CityEn = "Geneva", CityRu = "Женева",
+                CountryAz = "İsveçrə", CountryEn = "Switzerland", CountryRu = "Швейцария" },
+            
+            // 87. BSL - Basel, Switzerland
+            new Airport { Id = 87, Code = "BSL",
+                NameAz = "Bazel-Miluz-Frayburq Hava Limanı", NameEn = "EuroAirport Basel-Mulhouse-Freiburg", NameRu = "Аэропорт Базель-Мюлуз-Фрайбург",
+                CityAz = "Bazel", CityEn = "Basel", CityRu = "Базель",
+                CountryAz = "İsveçrə", CountryEn = "Switzerland", CountryRu = "Швейцария" },
+            
+            // 88. MIA - Miami, USA
+            new Airport { Id = 88, Code = "MIA",
+                NameAz = "Mayami Beynəlxalq Hava Limanı", NameEn = "Miami International Airport", NameRu = "Международный аэропорт Майами",
+                CityAz = "Mayami", CityEn = "Miami", CityRu = "Майами",
+                CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
+            
+            // 89. ATL - Atlanta, USA
+            new Airport { Id = 89, Code = "ATL",
+                NameAz = "Hartsfild-Cekson Atlanta Beynəlxalq Hava Limanı", NameEn = "Hartsfield-Jackson Atlanta International Airport", NameRu = "Международный аэропорт Хартсфилд-Джексон Атланта",
+                CityAz = "Atlanta", CityEn = "Atlanta", CityRu = "Атланта",
+                CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
+            
+            // 90. DFW - Dallas, USA
+            new Airport { Id = 90, Code = "DFW",
+                NameAz = "Dallas/Fort Uort Beynəlxalq Hava Limanı", NameEn = "Dallas/Fort Worth International Airport", NameRu = "Международный аэропорт Даллас/Форт-Уэрт",
+                CityAz = "Dallas", CityEn = "Dallas", CityRu = "Даллас",
+                CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
+            
+            // 91. SEA - Seattle, USA
+            new Airport { Id = 91, Code = "SEA",
+                NameAz = "Sietl-Takoma Beynəlxalq Hava Limanı", NameEn = "Seattle-Tacoma International Airport", NameRu = "Международный аэропорт Сиэтл-Такома",
+                CityAz = "Sietl", CityEn = "Seattle", CityRu = "Сиэтл",
+                CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
+            
+            // 92. LAS - Las Vegas, USA
+            new Airport { Id = 92, Code = "LAS",
+                NameAz = "Harri Rid Beynəlxalq Hava Limanı", NameEn = "Harry Reid International Airport", NameRu = "Международный аэропорт Гарри Рида",
+                CityAz = "Las Veqas", CityEn = "Las Vegas", CityRu = "Лас-Вегас",
+                CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
+            
+            // 93. YVR - Vancouver, Canada
+            new Airport { Id = 93, Code = "YVR",
+                NameAz = "Vankuver Beynəlxalq Hava Limanı", NameEn = "Vancouver International Airport", NameRu = "Международный аэропорт Ванкувер",
+                CityAz = "Vankuver", CityEn = "Vancouver", CityRu = "Ванкувер",
+                CountryAz = "Kanada", CountryEn = "Canada", CountryRu = "Канада" },
+            
+            // 94. YUL - Montreal, Canada
+            new Airport { Id = 94, Code = "YUL",
+                NameAz = "Montreal-Pyer Eliot Trüdo Beynəlxalq Hava Limanı", NameEn = "Montreal-Pierre Elliott Trudeau International Airport", NameRu = "Международный аэропорт Монреаль-Трюдо",
+                CityAz = "Montreal", CityEn = "Montreal", CityRu = "Монреаль",
+                CountryAz = "Kanada", CountryEn = "Canada", CountryRu = "Канада" },
+            
+            // 95. GRU - Sao Paulo, Brazil
+            new Airport { Id = 95, Code = "GRU",
+                NameAz = "San-Paulu-Quarulos Beynəlxalq Hava Limanı", NameEn = "Sao Paulo-Guarulhos International Airport", NameRu = "Международный аэропорт Сан-Паулу-Гуарульос",
+                CityAz = "San-Paulu", CityEn = "Sao Paulo", CityRu = "Сан-Паулу",
+                CountryAz = "Braziliya", CountryEn = "Brazil", CountryRu = "Бразилия" },
+            
+            // 96. GIG - Rio de Janeiro, Brazil
+            new Airport { Id = 96, Code = "GIG",
+                NameAz = "Rio-de-Janeyro-Qaleao Beynəlxalq Hava Limanı", NameEn = "Rio de Janeiro-Galeao International Airport", NameRu = "Международный аэропорт Рио-де-Жанейро-Галеан",
+                CityAz = "Rio-de-Janeyro", CityEn = "Rio de Janeiro", CityRu = "Рио-де-Жанейро",
+                CountryAz = "Braziliya", CountryEn = "Brazil", CountryRu = "Бразилия" },
+            
+            // 97. MEX - Mexico City, Mexico
+            new Airport { Id = 97, Code = "MEX",
+                NameAz = "Meksiko Siti Beynəlxalq Hava Limanı", NameEn = "Mexico City International Airport", NameRu = "Международный аэропорт Мехико",
+                CityAz = "Meksiko Siti", CityEn = "Mexico City", CityRu = "Мехико",
+                CountryAz = "Meksika", CountryEn = "Mexico", CountryRu = "Мексика" },
+            
+            // 98. SCL - Santiago, Chile
+            new Airport { Id = 98, Code = "SCL",
+                NameAz = "Arturo Merino Benitez Beynəlxalq Hava Limanı", NameEn = "Arturo Merino Benitez International Airport", NameRu = "Международный аэропорт Артуро Мерино Бенитес",
+                CityAz = "Santyaqo", CityEn = "Santiago", CityRu = "Сантьяго",
+                CountryAz = "Çili", CountryEn = "Chile", CountryRu = "Чили" },
+            
+            // 99. EZE - Buenos Aires, Argentina
+            new Airport { Id = 99, Code = "EZE",
+                NameAz = "Ministro Pistarini Beynəlxalq Hava Limanı", NameEn = "Ministro Pistarini International Airport", NameRu = "Международный аэропорт Министро Пистарини",
+                CityAz = "Buenos-Ayres", CityEn = "Buenos Aires", CityRu = "Буэнос-Айрес",
+                CountryAz = "Argentina", CountryEn = "Argentina", CountryRu = "Аргентина" },
+            
+            // 100. BOG - Bogota, Colombia
+            new Airport { Id = 100, Code = "BOG",
+                NameAz = "El Dorado Beynəlxalq Hava Limanı", NameEn = "El Dorado International Airport", NameRu = "Международный аэропорт Эльдорадо",
+                CityAz = "Baqota", CityEn = "Bogota", CityRu = "Богота",
+                CountryAz = "Kolumbiya", CountryEn = "Colombia", CountryRu = "Колумбия" }
+        );
+    }

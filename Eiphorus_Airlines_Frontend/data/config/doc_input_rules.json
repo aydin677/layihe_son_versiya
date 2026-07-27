@@ -1,0 +1,428 @@
+{
+  "_comment": "Document number input sanitization rules. keepPattern: regex character class of chars to KEEP — non-matching chars are stripped. autoUppercase: convert to uppercase before filtering. minLength/maxLength: character count. placeholder: example shown in input. AZ excluded — handled by existing FIN/serial logic.",
+
+  "passport": {
+    "_comment": "Universal passport rule — applied for ALL citizenships",
+    "keepPattern": "[A-Z0-9]",
+    "autoUppercase": true,
+    "minLength": 5,
+    "maxLength": 15,
+    "placeholder": "AB1234567"
+  },
+
+  "identityCard": {
+    "_comment": "Fallback identity card rule when no country-specific rule exists",
+    "keepPattern": "[A-Z0-9]",
+    "autoUppercase": true,
+    "minLength": 5,
+    "maxLength": 20,
+    "placeholder": "AB123456"
+  },
+
+  "countries": {
+    "AZ": {
+      "passport": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 9,
+        "maxLength": 9,
+        "prefixPattern": "^P[0-9]{0,8}$",
+        "exactPattern": "^P[0-9]{8}$",
+        "placeholder": "P12345678",
+        "errorExactKey": "error_docnum_format"
+      }
+    },
+    "TR": {
+      "passport": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 9,
+        "maxLength": 9,
+        "prefixPattern": "^U[0-9]{0,8}$",
+        "exactPattern": "^U[0-9]{8}$",
+        "placeholder": "U12345678",
+        "errorExactKey": "error_docnum_format"
+      },
+      "national_id": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 11,
+        "maxLength": 11,
+        "placeholder": "12345678901"
+      }
+    },
+    "GB": {
+      "passport": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 9,
+        "maxLength": 9,
+        "prefixPattern": "^[0-9]{1,9}$",
+        "exactPattern": "^[0-9]{9}$",
+        "placeholder": "123456789",
+        "errorExactKey": "error_docnum_format"
+      }
+    },
+    "DE": {
+      "personalausweis": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 9,
+        "maxLength": 9,
+        "placeholder": "L01X00T47"
+      }
+    },
+    "US": {
+      "state_id": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 5,
+        "maxLength": 15,
+        "placeholder": "D12345678"
+      }
+    },
+    "FR": {
+      "id_card": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 12,
+        "maxLength": 12,
+        "placeholder": "1234567890AB"
+      }
+    },
+    "IT": {
+      "id_card": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 7,
+        "maxLength": 9,
+        "placeholder": "AX00000AA"
+      }
+    },
+    "ES": {
+      "dni": {
+        "keepPattern": "[0-9A-Z]",
+        "autoUppercase": true,
+        "minLength": 9,
+        "maxLength": 9,
+        "placeholder": "12345678Z"
+      }
+    },
+    "RU": {
+      "passport": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 9,
+        "maxLength": 9,
+        "prefixPattern": "^[0-9]{1,9}$",
+        "exactPattern": "^[0-9]{9}$",
+        "placeholder": "751234567",
+        "errorExactKey": "error_docnum_format"
+      },
+      "internal_passport": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 10,
+        "maxLength": 10,
+        "placeholder": "1234567890"
+      }
+    },
+    "CN": {
+      "national_id": {
+        "keepPattern": "[0-9X]",
+        "autoUppercase": true,
+        "minLength": 18,
+        "maxLength": 18,
+        "placeholder": "110101199001011234"
+      }
+    },
+    "IN": {
+      "aadhaar": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 12,
+        "maxLength": 12,
+        "placeholder": "123456789012"
+      }
+    },
+    "JP": {
+      "my_number": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 12,
+        "maxLength": 12,
+        "placeholder": "123456789012"
+      }
+    },
+    "BR": {
+      "cpf": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 11,
+        "maxLength": 11,
+        "placeholder": "12345678909"
+      }
+    },
+    "MX": {
+      "curp": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 18,
+        "maxLength": 18,
+        "placeholder": "AAAA000000HAAAAAA0"
+      }
+    },
+    "KR": {
+      "resident_card": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 13,
+        "maxLength": 13,
+        "placeholder": "9001011234567"
+      }
+    },
+    "SA": {
+      "national_id": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 10,
+        "maxLength": 10,
+        "placeholder": "1234567890"
+      }
+    },
+    "AE": {
+      "emirates_id": {
+        "keepPattern": "[0-9\\-]",
+        "autoUppercase": false,
+        "minLength": 15,
+        "maxLength": 18,
+        "placeholder": "784-1234-1234567-1"
+      }
+    },
+    "ZA": {
+      "id_card": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 13,
+        "maxLength": 13,
+        "placeholder": "9001011234567"
+      }
+    },
+    "PL": {
+      "id_card": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 9,
+        "maxLength": 9,
+        "placeholder": "AAA000000"
+      }
+    },
+    "NL": {
+      "id_card": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 9,
+        "maxLength": 9,
+        "placeholder": "AB1234567"
+      }
+    },
+    "SE": {
+      "id_card": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 12,
+        "maxLength": 12,
+        "placeholder": "199001011234"
+      }
+    },
+    "NO": {
+      "id_card": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 11,
+        "maxLength": 11,
+        "placeholder": "12345678901"
+      }
+    },
+    "DK": {
+      "id_card": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 10,
+        "maxLength": 10,
+        "placeholder": "0101901234"
+      }
+    },
+    "FI": {
+      "id_card": {
+        "keepPattern": "[A-Z0-9\\-]",
+        "autoUppercase": true,
+        "minLength": 11,
+        "maxLength": 11,
+        "placeholder": "010190-123A"
+      }
+    },
+    "BE": {
+      "id_card": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 12,
+        "maxLength": 12,
+        "placeholder": "123456789012"
+      }
+    },
+    "AT": {
+      "id_card": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 9,
+        "maxLength": 9,
+        "placeholder": "A12345678"
+      }
+    },
+    "CH": {
+      "id_card": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 9,
+        "maxLength": 9,
+        "placeholder": "A12345678"
+      }
+    },
+    "PT": {
+      "id_card": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 8,
+        "maxLength": 8,
+        "placeholder": "12345678"
+      }
+    },
+    "GR": {
+      "id_card": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 7,
+        "maxLength": 8,
+        "placeholder": "AB123456"
+      }
+    },
+    "IE": {
+      "passport_card": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 9,
+        "maxLength": 9,
+        "placeholder": "PA1234567"
+      }
+    },
+    "SG": {
+      "nric": {
+        "keepPattern": "[A-Z0-9]",
+        "autoUppercase": true,
+        "minLength": 9,
+        "maxLength": 9,
+        "placeholder": "S1234567D"
+      }
+    },
+    "MY": {
+      "mykad": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 12,
+        "maxLength": 12,
+        "placeholder": "901231071234"
+      }
+    },
+    "TH": {
+      "national_id": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 13,
+        "maxLength": 13,
+        "placeholder": "1234567890123"
+      }
+    },
+    "PH": {
+      "umid": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 12,
+        "maxLength": 12,
+        "placeholder": "123456789012"
+      }
+    },
+    "ID": {
+      "ktp": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 16,
+        "maxLength": 16,
+        "placeholder": "1234567890123456"
+      }
+    },
+    "VN": {
+      "cmnd": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 9,
+        "maxLength": 12,
+        "placeholder": "123456789"
+      }
+    },
+    "EG": {
+      "national_id": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 14,
+        "maxLength": 14,
+        "placeholder": "12345678901234"
+      }
+    },
+    "IL": {
+      "teudat_zehut": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 9,
+        "maxLength": 9,
+        "placeholder": "123456789"
+      }
+    },
+    "AR": {
+      "dni": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 7,
+        "maxLength": 8,
+        "placeholder": "12345678"
+      }
+    },
+    "CL": {
+      "rut": {
+        "keepPattern": "[0-9K\\-]",
+        "autoUppercase": true,
+        "minLength": 8,
+        "maxLength": 10,
+        "placeholder": "12345678-9"
+      }
+    },
+    "CO": {
+      "cedula": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 6,
+        "maxLength": 10,
+        "placeholder": "1234567890"
+      }
+    },
+    "PE": {
+      "dni": {
+        "keepPattern": "[0-9]",
+        "autoUppercase": false,
+        "minLength": 8,
+        "maxLength": 8,
+        "placeholder": "12345678"
+      }
+    }
+  }
+}

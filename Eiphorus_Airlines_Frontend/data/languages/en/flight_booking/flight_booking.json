@@ -45,6 +45,7 @@
 
   "flight_results_departure_date": "Departure date",
   "flight_results_departure_time": "Departure time",
+  "flight_results_arrival_time": "Arrival Time",
 
   "flight_results_return_date": "Return date",
   "flight_results_return_time": "Return time",
@@ -58,6 +59,8 @@
 
   "flight_results_hour": "hour",
   "flight_results_minute": "minute",
+  "flight_results_hour_short": "h",
+  "flight_results_minute_short": "m",
 
   "flight_results_passenger": "Passenger",
   "flight_results_passenger_multiplier": "×",
@@ -68,5 +71,9 @@
   "auth_modal_message": "You must sign in to your account before selecting a flight and continuing the booking process. If you don't have an account, please register first.",
   "auth_modal_sign_in": "Sign In",
   "auth_modal_register": "Register",
-  "auth_modal_close": "Close"
+  "auth_modal_close": "Close",
+
+  "currency_azn": "AZN",
+  "currency_usd": "USD",
+  "currency_eur": "EUR"
 }

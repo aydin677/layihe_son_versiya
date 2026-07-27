@@ -284,7 +284,19 @@
 
 
     <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/api.js"></script>
+    <script src="../../scripts/services/airportService.js"></script>
+    <script src="../../scripts/services/currencyService.js"></script>
+    <script src="../../scripts/services/flightService.js"></script>
+    <script src="../../scripts/components/currencySelector.js"></script>
     <script src="../../scripts/pages/flight_booking/flight_booking.js"></script>
+    <script>
+        // Initialise currency service and inject selector after page loads
+        document.addEventListener("DOMContentLoaded", async () => {
+            await CurrencyService.init();
+            CurrencySelector.init();
+        });
+    </script>
 
 
 

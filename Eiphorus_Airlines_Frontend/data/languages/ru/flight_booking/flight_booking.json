@@ -45,6 +45,7 @@
 
   "flight_results_departure_date": "Дата вылета",
   "flight_results_departure_time": "Время вылета",
+  "flight_results_arrival_time": "Время прибытия",
 
   "flight_results_return_date": "Дата возвращения",
   "flight_results_return_time": "Время возвращения",
@@ -58,6 +59,8 @@
 
   "flight_results_hour": "час",
   "flight_results_minute": "минута",
+  "flight_results_hour_short": "ч",
+  "flight_results_minute_short": "м",
 
   "flight_results_passenger": "Пассажир",
   "flight_results_passenger_multiplier": "×",
@@ -68,5 +71,9 @@
   "auth_modal_message": "Вы должны войти в свою учетную запись, прежде чем выбирать рейс и продолжать процесс бронирования. Если у вас нет учетной записи, сначала зарегистрируйтесь.",
   "auth_modal_sign_in": "Войти",
   "auth_modal_register": "Регистрация",
-  "auth_modal_close": "Закрыть"
+  "auth_modal_close": "Закрыть",
+
+  "currency_azn": "AZN",
+  "currency_usd": "USD",
+  "currency_eur": "EUR"
 }

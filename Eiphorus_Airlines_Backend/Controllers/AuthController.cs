@@ -1,6 +1,8 @@
 using Eiphorus.Application.DTOs.Auth;
 using Eiphorus.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace Eiphorus_Airlines.Controllers;
 
@@ -17,6 +19,29 @@ public class AuthController : ControllerBase
     public AuthController(IAuthService authService)
     {
         _authService = authService;
+    }
+
+    /// <summary>
+    /// Returns the authenticated user's profile (name as on document).
+    /// Requires a valid Bearer JWT token.
+    /// GET /api/auth/me
+    /// </summary>
+    [HttpGet("me")]
+    [Authorize]
+    [ProducesResponseType(typeof(UserProfileResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetMe(CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var profile = await _authService.GetCurrentUserAsync(userId, cancellationToken);
+        if (profile is null)
+            return NotFound();
+
+        return Ok(profile);
     }
 
     /// <summary>
@@ -143,5 +168,36 @@ public class AuthController : ControllerBase
     {
         var result = await _authService.RefreshTokenAsync(request.RefreshToken, cancellationToken);
         return Ok(result);
+    }
+
+    /// <summary>
+    /// E-posta doğrulama.
+    /// Kullanıcı e-postadaki linke tıkladığında bu endpoint çağrılır.
+    /// POST /api/auth/confirm-email
+    /// </summary>
+    [HttpPost("confirm-email")]
+    [ProducesResponseType(typeof(ConfirmEmailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ConfirmEmail(
+        [FromBody] ConfirmEmailRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.ConfirmEmailAsync(request, cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Doğrulama e-postasını yeniden gönder.
+    /// POST /api/auth/resend-verification
+    /// </summary>
+    [HttpPost("resend-verification")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ResendVerification(
+        [FromBody] ResendVerificationRequest request,
+        CancellationToken cancellationToken)
+    {
+        await _authService.ResendVerificationEmailAsync(request, cancellationToken);
+        return Ok(new { message = "If this email is registered and not verified, a verification link has been sent." });
     }
 }

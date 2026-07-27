@@ -1,6 +1,8 @@
 using System.Text;
+using Eiphorus.Application.Interfaces;
 using Eiphorus.Application.Services;
 using Eiphorus.Infrastructure.Services;
+using Eiphorus_Airlines.Hubs;
 using Eiphorus_Airlines.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -35,21 +37,45 @@ builder.Services.AddAuthentication(options =>
             Encoding.UTF8.GetBytes(jwtSecret)),
         ClockSkew                = TimeSpan.Zero
     };
+
+    // ── Allow JWT via query-string for SignalR WebSocket ──────
+    // SignalR cannot send Authorization headers during WS upgrade,
+    // so the client passes the token as ?access_token=<jwt>.
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = ctx =>
+        {
+            var token = ctx.Request.Query["access_token"];
+            var path  = ctx.HttpContext.Request.Path;
+            if (!string.IsNullOrEmpty(token) && path.StartsWithSegments("/hubs/seat"))
+                ctx.Token = token;
+            return Task.CompletedTask;
+        }
+    };
 });
 
 builder.Services.AddAuthorization();
 
 // ── CORS ─────────────────────────────────────────────────────
-// Development: tüm originlere izin ver (Live Server, file://, farklı portlar).
-// Production'da WithOrigins(...) kullanılacak.
+// SignalR WebSocket requires AllowCredentials() + explicit origin.
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
         policy
             .SetIsOriginAllowed(_ => true)
             .AllowAnyHeader()
-            .AllowAnyMethod());
+            .AllowAnyMethod()
+            .AllowCredentials());   // required for SignalR
 });
+
+// ── SignalR ───────────────────────────────────────────────────
+builder.Services.AddSignalR(opts =>
+{
+    opts.EnableDetailedErrors = builder.Environment.IsDevelopment();
+});
+
+// Bridges ISeatBroadcaster → IHubContext<SeatHub> without circular deps
+builder.Services.AddScoped<ISeatBroadcaster, SignalRSeatBroadcaster>();
 
 // ── Controllers + Swagger ─────────────────────────────────────
 builder.Services.AddControllers();
@@ -63,7 +89,6 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Eiphorus Airlines rezervasyon sistemi REST API"
     });
 
-    // JWT Bearer support in Swagger UI
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name         = "Authorization",
@@ -104,10 +129,14 @@ using (var scope = app.Services.CreateScope())
         if (!await roleManager.RoleExistsAsync(role))
             await roleManager.CreateAsync(new Microsoft.AspNetCore.Identity.IdentityRole(role));
     }
+
+    // ── Generate Seat rows for every flight from AircraftCabin data ──
+    // Runs once; skips flights that already have seats.
+    var seeder = scope.ServiceProvider.GetRequiredService<SeatSeedingService>();
+    await seeder.SeedAsync();
 }
 
 // ── Middleware pipeline ───────────────────────────────────────
-// CORS en başta — OPTIONS preflight'ın authentication'a takılmaması için
 app.UseCors("FrontendPolicy");
 
 app.UseMiddleware<GlobalExceptionMiddleware>();
@@ -121,6 +150,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
+
+// ── SignalR hub ───────────────────────────────────────────────
+app.MapHub<SeatHub>("/hubs/seat");
 
 app.Run();

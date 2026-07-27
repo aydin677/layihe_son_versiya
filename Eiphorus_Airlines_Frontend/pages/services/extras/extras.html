@@ -145,16 +145,33 @@
 
                 <div class="price-summary">
 
+                    <!-- Flight info row -->
                     <div class="summary-card">
                         <span data-lang="extras_flight_label"></span>
                         <strong id="summaryFlight">—</strong>
                     </div>
 
+                    <!-- Seat codes row -->
                     <div class="summary-card">
                         <span data-lang="extras_seat_label"></span>
                         <strong id="summarySeat">—</strong>
                     </div>
 
+                    <div class="summary-divider"></div>
+
+                    <!-- Flight price (base ticket × passengers) -->
+                    <div class="summary-card">
+                        <span data-lang="extras_flight_price_label"></span>
+                        <strong id="flightPrice">—</strong>
+                    </div>
+
+                    <!-- Seat upgrade surcharge -->
+                    <div class="summary-card">
+                        <span data-lang="extras_seat_price_label"></span>
+                        <strong id="seatPrice">—</strong>
+                    </div>
+
+                    <!-- Selected extras breakdown -->
                     <div class="summary-card">
                         <span data-lang="extras_baggage_label"></span>
                         <strong id="summaryBaggage">—</strong>
@@ -170,16 +187,15 @@
                         <strong id="summaryAssistance">—</strong>
                     </div>
 
-                    <div class="summary-card">
-                        <span data-lang="extras_ticket_price_label"></span>
-                        <strong id="ticketPrice">—</strong>
-                    </div>
+                    <div class="summary-divider"></div>
 
+                    <!-- Extras subtotal -->
                     <div class="summary-card">
                         <span data-lang="extras_extras_total_label"></span>
-                        <strong id="extrasPrice">$0</strong>
+                        <strong id="extrasPrice">—</strong>
                     </div>
 
+                    <!-- Grand total -->
                     <div class="summary-total">
                         <span data-lang="extras_grand_total_label"></span>
                         <strong id="grandTotal">—</strong>
@@ -196,7 +212,16 @@
     </main>
 
     <script src="../../../scripts/languages/language.js"></script>
+    <script src="../../../scripts/api.js"></script>
+    <script src="../../../scripts/services/currencyService.js"></script>
+    <script src="../../../scripts/components/currencySelector.js"></script>
     <script src="../../../scripts/pages/services/extras/extras.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            await CurrencyService.init();
+            CurrencySelector.init();
+        });
+    </script>
 
 </body>
 </html>

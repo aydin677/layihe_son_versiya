@@ -821,11 +821,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Eiphorus.Domain\\Eiphorus.Domain.csproj",
+      "projectUniqueName": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines\\Eiphorus_Airlines_Backend\\Eiphorus.Domain\\Eiphorus.Domain.csproj",
       "projectName": "Eiphorus.Domain",
-      "projectPath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Eiphorus.Domain\\Eiphorus.Domain.csproj",
+      "projectPath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines\\Eiphorus_Airlines_Backend\\Eiphorus.Domain\\Eiphorus.Domain.csproj",
       "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Eiphorus.Domain\\obj\\",
+      "outputPath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines\\Eiphorus_Airlines_Backend\\Eiphorus.Domain\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

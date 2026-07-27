@@ -67,6 +67,46 @@ namespace Eiphorus.Infrastructure.Migrations
                         {
                             Id = 5,
                             Model = "Boeing 777-300ER"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Model = "Airbus A340-300"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Model = "Airbus A350-900"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Model = "Airbus A380-800"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Model = "Boeing 737 MAX 8"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Model = "Boeing 747-8"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Model = "Boeing 787-9 Dreamliner"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Model = "Boeing 767-300ER"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Model = "Embraer E190-E2"
                         });
                 });
 
@@ -275,6 +315,282 @@ namespace Eiphorus.Infrastructure.Migrations
                             Rows = 2,
                             SeatLettersJson = "[\"A\",\"D\",\"G\",\"K\"]",
                             WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            AircraftId = 6,
+                            AisleSeatsJson = "[\"D\",\"G\"]",
+                            CabinClass = 0,
+                            Layout = "2-4-2",
+                            MiddleSeatsJson = "[\"B\",\"E\",\"F\",\"J\"]",
+                            Rows = 38,
+                            SeatLettersJson = "[\"A\",\"B\",\"D\",\"E\",\"F\",\"G\",\"J\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            AircraftId = 6,
+                            AisleSeatsJson = "[\"C\",\"H\"]",
+                            CabinClass = 1,
+                            Layout = "2-3-2",
+                            MiddleSeatsJson = "[\"D\",\"E\",\"F\"]",
+                            Rows = 5,
+                            SeatLettersJson = "[\"A\",\"C\",\"D\",\"E\",\"F\",\"H\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            AircraftId = 6,
+                            AisleSeatsJson = "[\"D\",\"G\"]",
+                            CabinClass = 2,
+                            Layout = "1-2-1",
+                            MiddleSeatsJson = "[]",
+                            Rows = 9,
+                            SeatLettersJson = "[\"A\",\"D\",\"G\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            AircraftId = 7,
+                            AisleSeatsJson = "[\"C\",\"D\",\"F\",\"G\"]",
+                            CabinClass = 0,
+                            Layout = "3-3-3",
+                            MiddleSeatsJson = "[\"B\",\"E\",\"H\"]",
+                            Rows = 42,
+                            SeatLettersJson = "[\"A\",\"B\",\"C\",\"D\",\"E\",\"F\",\"G\",\"H\",\"J\"]",
+                            WindowSeatsJson = "[\"A\",\"J\"]"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            AircraftId = 7,
+                            AisleSeatsJson = "[\"D\",\"G\"]",
+                            CabinClass = 1,
+                            Layout = "2-4-2",
+                            MiddleSeatsJson = "[\"B\",\"E\",\"F\",\"J\"]",
+                            Rows = 7,
+                            SeatLettersJson = "[\"A\",\"B\",\"D\",\"E\",\"F\",\"G\",\"J\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            AircraftId = 7,
+                            AisleSeatsJson = "[\"D\",\"G\"]",
+                            CabinClass = 2,
+                            Layout = "1-2-1",
+                            MiddleSeatsJson = "[]",
+                            Rows = 10,
+                            SeatLettersJson = "[\"A\",\"D\",\"G\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            AircraftId = 8,
+                            AisleSeatsJson = "[\"C\",\"D\",\"G\",\"H\"]",
+                            CabinClass = 0,
+                            Layout = "3-4-3",
+                            MiddleSeatsJson = "[\"B\",\"E\",\"F\",\"J\"]",
+                            Rows = 55,
+                            SeatLettersJson = "[\"A\",\"B\",\"C\",\"D\",\"E\",\"F\",\"G\",\"H\",\"J\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            AircraftId = 8,
+                            AisleSeatsJson = "[\"D\",\"G\"]",
+                            CabinClass = 1,
+                            Layout = "2-4-2",
+                            MiddleSeatsJson = "[\"B\",\"E\",\"F\",\"J\"]",
+                            Rows = 10,
+                            SeatLettersJson = "[\"A\",\"B\",\"D\",\"E\",\"F\",\"G\",\"J\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            AircraftId = 8,
+                            AisleSeatsJson = "[\"D\",\"G\"]",
+                            CabinClass = 2,
+                            Layout = "1-2-1",
+                            MiddleSeatsJson = "[]",
+                            Rows = 12,
+                            SeatLettersJson = "[\"A\",\"D\",\"G\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            AircraftId = 8,
+                            AisleSeatsJson = "[\"D\",\"G\"]",
+                            CabinClass = 3,
+                            Layout = "1-2-1",
+                            MiddleSeatsJson = "[]",
+                            Rows = 3,
+                            SeatLettersJson = "[\"A\",\"D\",\"G\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            AircraftId = 9,
+                            AisleSeatsJson = "[\"C\",\"D\"]",
+                            CabinClass = 0,
+                            Layout = "3-3",
+                            MiddleSeatsJson = "[\"B\",\"E\"]",
+                            Rows = 32,
+                            SeatLettersJson = "[\"A\",\"B\",\"C\",\"D\",\"E\",\"F\"]",
+                            WindowSeatsJson = "[\"A\",\"F\"]"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            AircraftId = 9,
+                            AisleSeatsJson = "[\"C\",\"D\"]",
+                            CabinClass = 2,
+                            Layout = "2-2",
+                            MiddleSeatsJson = "[]",
+                            Rows = 5,
+                            SeatLettersJson = "[\"A\",\"C\",\"D\",\"F\"]",
+                            WindowSeatsJson = "[\"A\",\"F\"]"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            AircraftId = 10,
+                            AisleSeatsJson = "[\"C\",\"D\",\"G\",\"H\"]",
+                            CabinClass = 0,
+                            Layout = "3-4-3",
+                            MiddleSeatsJson = "[\"B\",\"E\",\"F\",\"J\"]",
+                            Rows = 50,
+                            SeatLettersJson = "[\"A\",\"B\",\"C\",\"D\",\"E\",\"F\",\"G\",\"H\",\"J\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            AircraftId = 10,
+                            AisleSeatsJson = "[\"D\",\"G\"]",
+                            CabinClass = 1,
+                            Layout = "2-4-2",
+                            MiddleSeatsJson = "[\"B\",\"E\",\"F\",\"J\"]",
+                            Rows = 8,
+                            SeatLettersJson = "[\"A\",\"B\",\"D\",\"E\",\"F\",\"G\",\"J\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            AircraftId = 10,
+                            AisleSeatsJson = "[\"C\",\"D\",\"F\",\"G\"]",
+                            CabinClass = 2,
+                            Layout = "2-2-2",
+                            MiddleSeatsJson = "[]",
+                            Rows = 11,
+                            SeatLettersJson = "[\"A\",\"C\",\"D\",\"F\",\"G\",\"J\"]",
+                            WindowSeatsJson = "[\"A\",\"J\"]"
+                        },
+                        new
+                        {
+                            Id = 29,
+                            AircraftId = 10,
+                            AisleSeatsJson = "[\"D\"]",
+                            CabinClass = 3,
+                            Layout = "1-1-1",
+                            MiddleSeatsJson = "[]",
+                            Rows = 2,
+                            SeatLettersJson = "[\"A\",\"D\",\"G\"]",
+                            WindowSeatsJson = "[\"A\",\"G\"]"
+                        },
+                        new
+                        {
+                            Id = 30,
+                            AircraftId = 11,
+                            AisleSeatsJson = "[\"C\",\"D\",\"F\",\"G\"]",
+                            CabinClass = 0,
+                            Layout = "3-3-3",
+                            MiddleSeatsJson = "[\"B\",\"E\",\"H\"]",
+                            Rows = 44,
+                            SeatLettersJson = "[\"A\",\"B\",\"C\",\"D\",\"E\",\"F\",\"G\",\"H\",\"J\"]",
+                            WindowSeatsJson = "[\"A\",\"J\"]"
+                        },
+                        new
+                        {
+                            Id = 31,
+                            AircraftId = 11,
+                            AisleSeatsJson = "[\"C\",\"H\"]",
+                            CabinClass = 1,
+                            Layout = "2-3-2",
+                            MiddleSeatsJson = "[\"D\",\"E\",\"F\"]",
+                            Rows = 8,
+                            SeatLettersJson = "[\"A\",\"C\",\"D\",\"E\",\"F\",\"H\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 32,
+                            AircraftId = 11,
+                            AisleSeatsJson = "[\"D\",\"G\"]",
+                            CabinClass = 2,
+                            Layout = "1-2-1",
+                            MiddleSeatsJson = "[]",
+                            Rows = 9,
+                            SeatLettersJson = "[\"A\",\"D\",\"G\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 33,
+                            AircraftId = 12,
+                            AisleSeatsJson = "[\"C\",\"H\"]",
+                            CabinClass = 0,
+                            Layout = "2-3-2",
+                            MiddleSeatsJson = "[\"D\",\"E\",\"F\"]",
+                            Rows = 36,
+                            SeatLettersJson = "[\"A\",\"C\",\"D\",\"E\",\"F\",\"H\",\"K\"]",
+                            WindowSeatsJson = "[\"A\",\"K\"]"
+                        },
+                        new
+                        {
+                            Id = 34,
+                            AircraftId = 12,
+                            AisleSeatsJson = "[\"C\",\"D\",\"F\",\"G\"]",
+                            CabinClass = 2,
+                            Layout = "2-2-2",
+                            MiddleSeatsJson = "[]",
+                            Rows = 6,
+                            SeatLettersJson = "[\"A\",\"C\",\"D\",\"F\",\"G\",\"J\"]",
+                            WindowSeatsJson = "[\"A\",\"J\"]"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            AircraftId = 13,
+                            AisleSeatsJson = "[\"C\",\"D\"]",
+                            CabinClass = 0,
+                            Layout = "2-2",
+                            MiddleSeatsJson = "[]",
+                            Rows = 25,
+                            SeatLettersJson = "[\"A\",\"C\",\"D\",\"F\"]",
+                            WindowSeatsJson = "[\"A\",\"F\"]"
+                        },
+                        new
+                        {
+                            Id = 36,
+                            AircraftId = 13,
+                            AisleSeatsJson = "[\"C\",\"D\"]",
+                            CabinClass = 2,
+                            Layout = "1-2",
+                            MiddleSeatsJson = "[]",
+                            Rows = 4,
+                            SeatLettersJson = "[\"A\",\"C\",\"D\"]",
+                            WindowSeatsJson = "[\"A\"]"
                         });
                 });
 
@@ -286,7 +602,17 @@ namespace Eiphorus.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("City")
+                    b.Property<string>("CityAz")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CityEn")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CityRu")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -296,12 +622,32 @@ namespace Eiphorus.Infrastructure.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("nvarchar(3)");
 
-                    b.Property<string>("Country")
+                    b.Property<string>("CountryAz")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("CountryEn")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CountryRu")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameAz")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameRu")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
@@ -317,82 +663,1402 @@ namespace Eiphorus.Infrastructure.Migrations
                         new
                         {
                             Id = 1,
-                            City = "Baku",
+                            CityAz = "Bakı",
+                            CityEn = "Baku",
+                            CityRu = "Баку",
                             Code = "GYD",
-                            Country = "Azerbaijan",
-                            Name = "Heydar Aliyev International Airport"
+                            CountryAz = "Azərbaycan",
+                            CountryEn = "Azerbaijan",
+                            CountryRu = "Азербайджан",
+                            NameAz = "Heydər Əliyev Beynəlxalq Hava Limanı",
+                            NameEn = "Heydar Aliyev International Airport",
+                            NameRu = "Международный аэропорт Гейдар Алиев"
                         },
                         new
                         {
                             Id = 2,
-                            City = "Istanbul",
+                            CityAz = "İstanbul",
+                            CityEn = "Istanbul",
+                            CityRu = "Стамбул",
                             Code = "IST",
-                            Country = "Turkey",
-                            Name = "Istanbul Airport"
+                            CountryAz = "Türkiyə",
+                            CountryEn = "Turkey",
+                            CountryRu = "Турция",
+                            NameAz = "İstanbul Hava Limanı",
+                            NameEn = "Istanbul Airport",
+                            NameRu = "Стамбульский аэропорт"
                         },
                         new
                         {
                             Id = 3,
-                            City = "Istanbul",
+                            CityAz = "İstanbul",
+                            CityEn = "Istanbul",
+                            CityRu = "Стамбул",
                             Code = "SAW",
-                            Country = "Turkey",
-                            Name = "Sabiha Gokcen International Airport"
+                            CountryAz = "Türkiyə",
+                            CountryEn = "Turkey",
+                            CountryRu = "Турция",
+                            NameAz = "Sabiha Gökçen Beynəlxalq Hava Limanı",
+                            NameEn = "Sabiha Gokcen International Airport",
+                            NameRu = "Международный аэропорт имени Сабихи Гёкчен"
                         },
                         new
                         {
                             Id = 4,
-                            City = "Dubai",
+                            CityAz = "Dubay",
+                            CityEn = "Dubai",
+                            CityRu = "Дубай",
                             Code = "DXB",
-                            Country = "United Arab Emirates",
-                            Name = "Dubai International Airport"
+                            CountryAz = "BƏƏ",
+                            CountryEn = "United Arab Emirates",
+                            CountryRu = "Объединённые Арабские Эмираты",
+                            NameAz = "Dubay Beynəlxalq Hava Limanı",
+                            NameEn = "Dubai International Airport",
+                            NameRu = "Международный аэропорт Дубай"
                         },
                         new
                         {
                             Id = 5,
-                            City = "Abu Dhabi",
+                            CityAz = "Əbu-Dabi",
+                            CityEn = "Abu Dhabi",
+                            CityRu = "Абу-Даби",
                             Code = "AUH",
-                            Country = "United Arab Emirates",
-                            Name = "Zayed International Airport"
+                            CountryAz = "BƏƏ",
+                            CountryEn = "United Arab Emirates",
+                            CountryRu = "Объединённые Арабские Эмираты",
+                            NameAz = "Zayed Beynəlxalq Hava Limanı",
+                            NameEn = "Zayed International Airport",
+                            NameRu = "Международный аэропорт имени Заида"
                         },
                         new
                         {
                             Id = 6,
-                            City = "London",
-                            Code = "LHR",
-                            Country = "United Kingdom",
-                            Name = "Heathrow Airport"
+                            CityAz = "Doha",
+                            CityEn = "Doha",
+                            CityRu = "Доха",
+                            Code = "DOH",
+                            CountryAz = "Qətər",
+                            CountryEn = "Qatar",
+                            CountryRu = "Катар",
+                            NameAz = "Həməd Beynəlxalq Hava Limanı",
+                            NameEn = "Hamad International Airport",
+                            NameRu = "Международный аэропорт Хамад"
                         },
                         new
                         {
                             Id = 7,
-                            City = "Paris",
-                            Code = "CDG",
-                            Country = "France",
-                            Name = "Charles de Gaulle Airport"
+                            CityAz = "Frankfurt",
+                            CityEn = "Frankfurt",
+                            CityRu = "Франкфурт",
+                            Code = "FRA",
+                            CountryAz = "Almaniya",
+                            CountryEn = "Germany",
+                            CountryRu = "Германия",
+                            NameAz = "Frankfurt Hava Limanı",
+                            NameEn = "Frankfurt Airport",
+                            NameRu = "Аэропорт Франкфурт"
                         },
                         new
                         {
                             Id = 8,
-                            City = "Frankfurt",
-                            Code = "FRA",
-                            Country = "Germany",
-                            Name = "Frankfurt Airport"
+                            CityAz = "Münhen",
+                            CityEn = "Munich",
+                            CityRu = "Мюнхен",
+                            Code = "MUC",
+                            CountryAz = "Almaniya",
+                            CountryEn = "Germany",
+                            CountryRu = "Германия",
+                            NameAz = "Münhen Beynəlxalq Hava Limanı",
+                            NameEn = "Munich International Airport",
+                            NameRu = "Международный аэропорт Мюнхен"
                         },
                         new
                         {
                             Id = 9,
-                            City = "New York",
-                            Code = "JFK",
-                            Country = "United States",
-                            Name = "John F. Kennedy International Airport"
+                            CityAz = "Paris",
+                            CityEn = "Paris",
+                            CityRu = "Париж",
+                            Code = "CDG",
+                            CountryAz = "Fransa",
+                            CountryEn = "France",
+                            CountryRu = "Франция",
+                            NameAz = "Şarl de Qoll Beynəlxalq Hava Limanı",
+                            NameEn = "Charles de Gaulle Airport",
+                            NameRu = "Международный аэропорт имени Шарля де Голля"
                         },
                         new
                         {
                             Id = 10,
-                            City = "Tokyo",
+                            CityAz = "London",
+                            CityEn = "London",
+                            CityRu = "Лондон",
+                            Code = "LHR",
+                            CountryAz = "Böyük Britaniya",
+                            CountryEn = "United Kingdom",
+                            CountryRu = "Великобритания",
+                            NameAz = "Hitrou Hava Limanı",
+                            NameEn = "Heathrow Airport",
+                            NameRu = "Аэропорт Хитроу"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CityAz = "Amsterdam",
+                            CityEn = "Amsterdam",
+                            CityRu = "Амстердам",
+                            Code = "AMS",
+                            CountryAz = "Niderland",
+                            CountryEn = "Netherlands",
+                            CountryRu = "Нидерланды",
+                            NameAz = "Amsterdam Schiphol Hava Limanı",
+                            NameEn = "Amsterdam Schiphol Airport",
+                            NameRu = "Аэропорт Амстердам Схипхол"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CityAz = "Roma",
+                            CityEn = "Rome",
+                            CityRu = "Рим",
+                            Code = "FCO",
+                            CountryAz = "İtaliya",
+                            CountryEn = "Italy",
+                            CountryRu = "Италия",
+                            NameAz = "Leonardo da Vinçi-Fiumicino Hava Limanı",
+                            NameEn = "Leonardo da Vinci–Fiumicino Airport",
+                            NameRu = "Аэропорт имени Леонардо да Винчи — Фьюмичино"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CityAz = "Berlin",
+                            CityEn = "Berlin",
+                            CityRu = "Берлин",
+                            Code = "BER",
+                            CountryAz = "Almaniya",
+                            CountryEn = "Germany",
+                            CountryRu = "Германия",
+                            NameAz = "Berlin Brandenburg Hava Limanı",
+                            NameEn = "Berlin Brandenburg Airport",
+                            NameRu = "Аэропорт Берлин-Бранденбург"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CityAz = "Vyana",
+                            CityEn = "Vienna",
+                            CityRu = "Вена",
+                            Code = "VIE",
+                            CountryAz = "Avstriya",
+                            CountryEn = "Austria",
+                            CountryRu = "Австрия",
+                            NameAz = "Vyana Beynəlxalq Hava Limanı",
+                            NameEn = "Vienna International Airport",
+                            NameRu = "Венский международный аэропорт"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CityAz = "Nyu-York",
+                            CityEn = "New York",
+                            CityRu = "Нью-Йорк",
+                            Code = "JFK",
+                            CountryAz = "ABŞ",
+                            CountryEn = "United States",
+                            CountryRu = "США",
+                            NameAz = "Con Kennedi Beynəlxalq Hava Limanı",
+                            NameEn = "John F. Kennedy International Airport",
+                            NameRu = "Международный аэропорт имени Джона Кеннеди"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CityAz = "Los Anceles",
+                            CityEn = "Los Angeles",
+                            CityRu = "Лос-Анджелес",
+                            Code = "LAX",
+                            CountryAz = "ABŞ",
+                            CountryEn = "United States",
+                            CountryRu = "США",
+                            NameAz = "Los Anceles Beynəlxalq Hava Limanı",
+                            NameEn = "Los Angeles International Airport",
+                            NameRu = "Международный аэропорт Лос-Анджелес"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            CityAz = "Çikaqo",
+                            CityEn = "Chicago",
+                            CityRu = "Чикаго",
+                            Code = "ORD",
+                            CountryAz = "ABŞ",
+                            CountryEn = "United States",
+                            CountryRu = "США",
+                            NameAz = "O'Hare Beynəlxalq Hava Limanı",
+                            NameEn = "O'Hare International Airport",
+                            NameRu = "Международный аэропорт О'Хара"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CityAz = "Toronto",
+                            CityEn = "Toronto",
+                            CityRu = "Торонто",
+                            Code = "YYZ",
+                            CountryAz = "Kanada",
+                            CountryEn = "Canada",
+                            CountryRu = "Канада",
+                            NameAz = "Toronto Pearson Beynəlxalq Hava Limanı",
+                            NameEn = "Toronto Pearson International Airport",
+                            NameRu = "Международный аэропорт Торонто Пирсон"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CityAz = "Tokio",
+                            CityEn = "Tokyo",
+                            CityRu = "Токио",
                             Code = "NRT",
-                            Country = "Japan",
-                            Name = "Narita International Airport"
+                            CountryAz = "Yaponiya",
+                            CountryEn = "Japan",
+                            CountryRu = "Япония",
+                            NameAz = "Narita Beynəlxalq Hava Limanı",
+                            NameEn = "Narita International Airport",
+                            NameRu = "Международный аэропорт Нарита"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CityAz = "Tokio",
+                            CityEn = "Tokyo",
+                            CityRu = "Токио",
+                            Code = "HND",
+                            CountryAz = "Yaponiya",
+                            CountryEn = "Japan",
+                            CountryRu = "Япония",
+                            NameAz = "Haneda Beynəlxalq Hava Limanı",
+                            NameEn = "Haneda International Airport",
+                            NameRu = "Международный аэропорт Ханэда"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CityAz = "Sinqapur",
+                            CityEn = "Singapore",
+                            CityRu = "Сингапур",
+                            Code = "SIN",
+                            CountryAz = "Sinqapur",
+                            CountryEn = "Singapore",
+                            CountryRu = "Сингапур",
+                            NameAz = "Sinqapur Çanqi Hava Limanı",
+                            NameEn = "Singapore Changi Airport",
+                            NameRu = "Сингапурский аэропорт Чанги"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CityAz = "Banqkok",
+                            CityEn = "Bangkok",
+                            CityRu = "Бангкок",
+                            Code = "BKK",
+                            CountryAz = "Tayland",
+                            CountryEn = "Thailand",
+                            CountryRu = "Таиланд",
+                            NameAz = "Suvarnabhumi Beynəlxalq Hava Limanı",
+                            NameEn = "Suvarnabhumi Airport",
+                            NameRu = "Аэропорт Суварнабхуми"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CityAz = "Honq Konq",
+                            CityEn = "Hong Kong",
+                            CityRu = "Гонконг",
+                            Code = "HKG",
+                            CountryAz = "Çin",
+                            CountryEn = "China",
+                            CountryRu = "Китай",
+                            NameAz = "Honq Konq Beynəlxalq Hava Limanı",
+                            NameEn = "Hong Kong International Airport",
+                            NameRu = "Международный аэропорт Гонконг"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            CityAz = "Şanxay",
+                            CityEn = "Shanghai",
+                            CityRu = "Шанхай",
+                            Code = "PVG",
+                            CountryAz = "Çin",
+                            CountryEn = "China",
+                            CountryRu = "Китай",
+                            NameAz = "Şanxay Pudong Beynəlxalq Hava Limanı",
+                            NameEn = "Shanghai Pudong International Airport",
+                            NameRu = "Международный аэропорт Шанхай Пудун"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            CityAz = "Sidney",
+                            CityEn = "Sydney",
+                            CityRu = "Сидней",
+                            Code = "SYD",
+                            CountryAz = "Avstraliya",
+                            CountryEn = "Australia",
+                            CountryRu = "Австралия",
+                            NameAz = "Sidney Kingsford Smith Hava Limanı",
+                            NameEn = "Sydney Kingsford Smith Airport",
+                            NameRu = "Аэропорт Сидней Кингсфорд Смит"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            CityAz = "Melburn",
+                            CityEn = "Melbourne",
+                            CityRu = "Мельбурн",
+                            Code = "MEL",
+                            CountryAz = "Avstraliya",
+                            CountryEn = "Australia",
+                            CountryRu = "Австралия",
+                            NameAz = "Melburn Hava Limanı",
+                            NameEn = "Melbourne Airport",
+                            NameRu = "Аэропорт Мельбурн"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            CityAz = "Dehli",
+                            CityEn = "Delhi",
+                            CityRu = "Дели",
+                            Code = "DEL",
+                            CountryAz = "Hindistan",
+                            CountryEn = "India",
+                            CountryRu = "Индия",
+                            NameAz = "İndira Qandi Beynəlxalq Hava Limanı",
+                            NameEn = "Indira Gandhi International Airport",
+                            NameRu = "Международный аэропорт имени Индиры Ганди"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            CityAz = "Mumbay",
+                            CityEn = "Mumbai",
+                            CityRu = "Мумбаи",
+                            Code = "BOM",
+                            CountryAz = "Hindistan",
+                            CountryEn = "India",
+                            CountryRu = "Индия",
+                            NameAz = "Çhatrapati Şivaci Maharaj Beynəlxalq Hava Limanı",
+                            NameEn = "Chhatrapati Shivaji Maharaj International Airport",
+                            NameRu = "Международный аэропорт имени Чхатрапати Шиваджи Махараджа"
+                        },
+                        new
+                        {
+                            Id = 29,
+                            CityAz = "Ər-Riyad",
+                            CityEn = "Riyadh",
+                            CityRu = "Эр-Рияд",
+                            Code = "RUH",
+                            CountryAz = "Səudiyyə Ərəbistanı",
+                            CountryEn = "Saudi Arabia",
+                            CountryRu = "Саудовская Аравия",
+                            NameAz = "Kral Xalid Beynəlxalq Hava Limanı",
+                            NameEn = "King Khalid International Airport",
+                            NameRu = "Международный аэропорт имени короля Халида"
+                        },
+                        new
+                        {
+                            Id = 30,
+                            CityAz = "Ciddə",
+                            CityEn = "Jeddah",
+                            CityRu = "Джидда",
+                            Code = "JED",
+                            CountryAz = "Səudiyyə Ərəbistanı",
+                            CountryEn = "Saudi Arabia",
+                            CountryRu = "Саудовская Аравия",
+                            NameAz = "Kral Əbdüləziz Beynəlxalq Hava Limanı",
+                            NameEn = "King Abdulaziz International Airport",
+                            NameRu = "Международный аэропорт имени короля Абдул-Азиза"
+                        },
+                        new
+                        {
+                            Id = 31,
+                            CityAz = "Qahirə",
+                            CityEn = "Cairo",
+                            CityRu = "Каир",
+                            Code = "CAI",
+                            CountryAz = "Misir",
+                            CountryEn = "Egypt",
+                            CountryRu = "Египет",
+                            NameAz = "Qahirə Beynəlxalq Hava Limanı",
+                            NameEn = "Cairo International Airport",
+                            NameRu = "Международный аэропорт Каир"
+                        },
+                        new
+                        {
+                            Id = 32,
+                            CityAz = "Afina",
+                            CityEn = "Athens",
+                            CityRu = "Афины",
+                            Code = "ATH",
+                            CountryAz = "Yunanıstan",
+                            CountryEn = "Greece",
+                            CountryRu = "Греция",
+                            NameAz = "Afina Beynəlxalq Hava Limanı",
+                            NameEn = "Athens International Airport",
+                            NameRu = "Международный аэропорт Афины"
+                        },
+                        new
+                        {
+                            Id = 33,
+                            CityAz = "Madrid",
+                            CityEn = "Madrid",
+                            CityRu = "Мадрид",
+                            Code = "MAD",
+                            CountryAz = "İspaniya",
+                            CountryEn = "Spain",
+                            CountryRu = "Испания",
+                            NameAz = "Adolfo Suares Madrid-Baraxas Hava Limanı",
+                            NameEn = "Adolfo Suarez Madrid–Barajas Airport",
+                            NameRu = "Аэропорт имени Адольфо Суареса Мадрид-Барахас"
+                        },
+                        new
+                        {
+                            Id = 34,
+                            CityAz = "Barselona",
+                            CityEn = "Barcelona",
+                            CityRu = "Барселона",
+                            Code = "BCN",
+                            CountryAz = "İspaniya",
+                            CountryEn = "Spain",
+                            CountryRu = "Испания",
+                            NameAz = "Barselona El Prat Hava Limanı",
+                            NameEn = "Barcelona El Prat Airport",
+                            NameRu = "Аэропорт Барселона Эль-Прат"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            CityAz = "Brüssel",
+                            CityEn = "Brussels",
+                            CityRu = "Брюссель",
+                            Code = "BRU",
+                            CountryAz = "Belçika",
+                            CountryEn = "Belgium",
+                            CountryRu = "Бельгия",
+                            NameAz = "Brüssel Hava Limanı",
+                            NameEn = "Brussels Airport",
+                            NameRu = "Брюссельский аэропорт"
+                        },
+                        new
+                        {
+                            Id = 36,
+                            CityAz = "Kopenhagen",
+                            CityEn = "Copenhagen",
+                            CityRu = "Копенгаген",
+                            Code = "CPH",
+                            CountryAz = "Danimarka",
+                            CountryEn = "Denmark",
+                            CountryRu = "Дания",
+                            NameAz = "Kopenhagen Hava Limanı",
+                            NameEn = "Copenhagen Airport",
+                            NameRu = "Копенгагенский аэропорт"
+                        },
+                        new
+                        {
+                            Id = 37,
+                            CityAz = "Lissabon",
+                            CityEn = "Lisbon",
+                            CityRu = "Лиссабон",
+                            Code = "LIS",
+                            CountryAz = "Portuqaliya",
+                            CountryEn = "Portugal",
+                            CountryRu = "Португалия",
+                            NameAz = "Lissabon Humberto Delgado Hava Limanı",
+                            NameEn = "Lisbon Humberto Delgado Airport",
+                            NameRu = "Аэропорт имени Умберту Делгаду"
+                        },
+                        new
+                        {
+                            Id = 38,
+                            CityAz = "Porto",
+                            CityEn = "Porto",
+                            CityRu = "Порту",
+                            Code = "OPO",
+                            CountryAz = "Portuqaliya",
+                            CountryEn = "Portugal",
+                            CountryRu = "Португалия",
+                            NameAz = "Porto Fransisko Sá Karneiro Hava Limanı",
+                            NameEn = "Porto Francisco Sa Carneiro Airport",
+                            NameRu = "Аэропорт имени Франсишку Са Карнейру"
+                        },
+                        new
+                        {
+                            Id = 39,
+                            CityAz = "Dublin",
+                            CityEn = "Dublin",
+                            CityRu = "Дублин",
+                            Code = "DUB",
+                            CountryAz = "İrlandiya",
+                            CountryEn = "Ireland",
+                            CountryRu = "Ирландия",
+                            NameAz = "Dublin Hava Limanı",
+                            NameEn = "Dublin Airport",
+                            NameRu = "Дублинский аэропорт"
+                        },
+                        new
+                        {
+                            Id = 40,
+                            CityAz = "Praqa",
+                            CityEn = "Prague",
+                            CityRu = "Прага",
+                            Code = "PRG",
+                            CountryAz = "Çexiya",
+                            CountryEn = "Czech Republic",
+                            CountryRu = "Чехия",
+                            NameAz = "Praqa Vatslav Havel Hava Limanı",
+                            NameEn = "Prague Vaclav Havel Airport",
+                            NameRu = "Аэропорт имени Вацлава Гавела"
+                        },
+                        new
+                        {
+                            Id = 41,
+                            CityAz = "Budapeşt",
+                            CityEn = "Budapest",
+                            CityRu = "Будапешт",
+                            Code = "BUD",
+                            CountryAz = "Macarıstan",
+                            CountryEn = "Hungary",
+                            CountryRu = "Венгрия",
+                            NameAz = "Budapeşt Ferents List Hava Limanı",
+                            NameEn = "Budapest Ferenc Liszt International Airport",
+                            NameRu = "Международный аэропорт имени Ференца Листа"
+                        },
+                        new
+                        {
+                            Id = 42,
+                            CityAz = "Varşava",
+                            CityEn = "Warsaw",
+                            CityRu = "Варшава",
+                            Code = "WAW",
+                            CountryAz = "Polşa",
+                            CountryEn = "Poland",
+                            CountryRu = "Польша",
+                            NameAz = "Varşava Şopen Hava Limanı",
+                            NameEn = "Warsaw Chopin Airport",
+                            NameRu = "Аэропорт имени Фредерика Шопена"
+                        },
+                        new
+                        {
+                            Id = 43,
+                            CityAz = "Sofiya",
+                            CityEn = "Sofia",
+                            CityRu = "София",
+                            Code = "SOF",
+                            CountryAz = "Bolqarıstan",
+                            CountryEn = "Bulgaria",
+                            CountryRu = "Болгария",
+                            NameAz = "Sofiya Hava Limanı",
+                            NameEn = "Sofia Airport",
+                            NameRu = "Аэропорт София"
+                        },
+                        new
+                        {
+                            Id = 44,
+                            CityAz = "Buxarest",
+                            CityEn = "Bucharest",
+                            CityRu = "Бухарест",
+                            Code = "OTP",
+                            CountryAz = "Rumıniya",
+                            CountryEn = "Romania",
+                            CountryRu = "Румыния",
+                            NameAz = "Henri Koandă Beynəlxalq Hava Limanı",
+                            NameEn = "Henri Coanda International Airport",
+                            NameRu = "Международный аэропорт имени Анри Коанды"
+                        },
+                        new
+                        {
+                            Id = 45,
+                            CityAz = "Belqrad",
+                            CityEn = "Belgrade",
+                            CityRu = "Белград",
+                            Code = "BEG",
+                            CountryAz = "Serbiya",
+                            CountryEn = "Serbia",
+                            CountryRu = "Сербия",
+                            NameAz = "Nikola Tesla Belqrad Hava Limanı",
+                            NameEn = "Belgrade Nikola Tesla Airport",
+                            NameRu = "Аэропорт Белград имени Николы Теслы"
+                        },
+                        new
+                        {
+                            Id = 46,
+                            CityAz = "Zaqreb",
+                            CityEn = "Zagreb",
+                            CityRu = "Загреб",
+                            Code = "ZAG",
+                            CountryAz = "Xorvatiya",
+                            CountryEn = "Croatia",
+                            CountryRu = "Хорватия",
+                            NameAz = "Franjo Tuđman Zagreb Hava Limanı",
+                            NameEn = "Franjo Tudman Zagreb Airport",
+                            NameRu = "Аэропорт Загреб имени Франьо Туджмана"
+                        },
+                        new
+                        {
+                            Id = 47,
+                            CityAz = "Tirana",
+                            CityEn = "Tirana",
+                            CityRu = "Тирана",
+                            Code = "TIA",
+                            CountryAz = "Albaniya",
+                            CountryEn = "Albania",
+                            CountryRu = "Албания",
+                            NameAz = "Tirana Beynəlxalq Hava Limanı",
+                            NameEn = "Tirana International Airport",
+                            NameRu = "Международный аэропорт Тирана"
+                        },
+                        new
+                        {
+                            Id = 48,
+                            CityAz = "Skopye",
+                            CityEn = "Skopje",
+                            CityRu = "Скопье",
+                            Code = "SKP",
+                            CountryAz = "Şimali Makedoniya",
+                            CountryEn = "North Macedonia",
+                            CountryRu = "Северная Македония",
+                            NameAz = "Skopye Beynəlxalq Hava Limanı",
+                            NameEn = "Skopje International Airport",
+                            NameRu = "Международный аэропорт Скопье"
+                        },
+                        new
+                        {
+                            Id = 49,
+                            CityAz = "Almatı",
+                            CityEn = "Almaty",
+                            CityRu = "Алматы",
+                            Code = "ALA",
+                            CountryAz = "Qazaxıstan",
+                            CountryEn = "Kazakhstan",
+                            CountryRu = "Казахстан",
+                            NameAz = "Almatı Beynəlxalq Hava Limanı",
+                            NameEn = "Almaty International Airport",
+                            NameRu = "Международный аэропорт Алматы"
+                        },
+                        new
+                        {
+                            Id = 50,
+                            CityAz = "Astana",
+                            CityEn = "Astana",
+                            CityRu = "Астана",
+                            Code = "NQZ",
+                            CountryAz = "Qazaxıstan",
+                            CountryEn = "Kazakhstan",
+                            CountryRu = "Казахстан",
+                            NameAz = "Astana Beynəlxalq Hava Limanı",
+                            NameEn = "Astana International Airport",
+                            NameRu = "Международный аэропорт Астана"
+                        },
+                        new
+                        {
+                            Id = 51,
+                            CityAz = "Daşkənd",
+                            CityEn = "Tashkent",
+                            CityRu = "Ташкент",
+                            Code = "TAS",
+                            CountryAz = "Özbəkistan",
+                            CountryEn = "Uzbekistan",
+                            CountryRu = "Узбекистан",
+                            NameAz = "Daşkənd Beynəlxalq Hava Limanı",
+                            NameEn = "Tashkent International Airport",
+                            NameRu = "Международный аэропорт Ташкент"
+                        },
+                        new
+                        {
+                            Id = 52,
+                            CityAz = "Aşgabat",
+                            CityEn = "Ashgabat",
+                            CityRu = "Ашхабад",
+                            Code = "ASB",
+                            CountryAz = "Türkmənistan",
+                            CountryEn = "Turkmenistan",
+                            CountryRu = "Туркменистан",
+                            NameAz = "Aşgabat Beynəlxalq Hava Limanı",
+                            NameEn = "Ashgabat International Airport",
+                            NameRu = "Международный аэропорт Ашхабад"
+                        },
+                        new
+                        {
+                            Id = 53,
+                            CityAz = "Düşənbə",
+                            CityEn = "Dushanbe",
+                            CityRu = "Душанбе",
+                            Code = "DYU",
+                            CountryAz = "Tacikistan",
+                            CountryEn = "Tajikistan",
+                            CountryRu = "Таджикистан",
+                            NameAz = "Düşənbə Beynəlxalq Hava Limanı",
+                            NameEn = "Dushanbe International Airport",
+                            NameRu = "Международный аэропорт Душанбе"
+                        },
+                        new
+                        {
+                            Id = 54,
+                            CityAz = "Bişkek",
+                            CityEn = "Bishkek",
+                            CityRu = "Бишкек",
+                            Code = "FRU",
+                            CountryAz = "Qırğızıstan",
+                            CountryEn = "Kyrgyzstan",
+                            CountryRu = "Кыргызстан",
+                            NameAz = "Manas Beynəlxalq Hava Limanı",
+                            NameEn = "Manas International Airport",
+                            NameRu = "Международный аэропорт Манас"
+                        },
+                        new
+                        {
+                            Id = 55,
+                            CityAz = "Tehran",
+                            CityEn = "Tehran",
+                            CityRu = "Тегеран",
+                            Code = "IKA",
+                            CountryAz = "İran",
+                            CountryEn = "Iran",
+                            CountryRu = "Иран",
+                            NameAz = "İmam Xomeyni Beynəlxalq Hava Limanı",
+                            NameEn = "Imam Khomeini International Airport",
+                            NameRu = "Международный аэропорт имени Имама Хомейни"
+                        },
+                        new
+                        {
+                            Id = 56,
+                            CityAz = "Tehran",
+                            CityEn = "Tehran",
+                            CityRu = "Тегеран",
+                            Code = "THR",
+                            CountryAz = "İran",
+                            CountryEn = "Iran",
+                            CountryRu = "Иран",
+                            NameAz = "Mehrabad Beynəlxalq Hava Limanı",
+                            NameEn = "Mehrabad International Airport",
+                            NameRu = "Международный аэропорт Мехрабад"
+                        },
+                        new
+                        {
+                            Id = 57,
+                            CityAz = "Təbriz",
+                            CityEn = "Tabriz",
+                            CityRu = "Тебриз",
+                            Code = "TBZ",
+                            CountryAz = "İran",
+                            CountryEn = "Iran",
+                            CountryRu = "Иран",
+                            NameAz = "Təbriz Beynəlxalq Hava Limanı",
+                            NameEn = "Tabriz International Airport",
+                            NameRu = "Международный аэропорт Тебриз"
+                        },
+                        new
+                        {
+                            Id = 58,
+                            CityAz = "Bağdad",
+                            CityEn = "Baghdad",
+                            CityRu = "Багдад",
+                            Code = "BGW",
+                            CountryAz = "İraq",
+                            CountryEn = "Iraq",
+                            CountryRu = "Ирак",
+                            NameAz = "Bağdad Beynəlxalq Hava Limanı",
+                            NameEn = "Baghdad International Airport",
+                            NameRu = "Международный аэропорт Багдад"
+                        },
+                        new
+                        {
+                            Id = 59,
+                            CityAz = "Ərbil",
+                            CityEn = "Erbil",
+                            CityRu = "Эрбиль",
+                            Code = "EBL",
+                            CountryAz = "İraq",
+                            CountryEn = "Iraq",
+                            CountryRu = "Ирак",
+                            NameAz = "Ərbil Beynəlxalq Hava Limanı",
+                            NameEn = "Erbil International Airport",
+                            NameRu = "Международный аэропорт Эрбиль"
+                        },
+                        new
+                        {
+                            Id = 60,
+                            CityAz = "Şarja",
+                            CityEn = "Sharjah",
+                            CityRu = "Шарджа",
+                            Code = "SHJ",
+                            CountryAz = "BƏƏ",
+                            CountryEn = "United Arab Emirates",
+                            CountryRu = "Объединённые Арабские Эмираты",
+                            NameAz = "Şarja Beynəlxalq Hava Limanı",
+                            NameEn = "Sharjah International Airport",
+                            NameRu = "Международный аэропорт Шарджа"
+                        },
+                        new
+                        {
+                            Id = 61,
+                            CityAz = "Küveyt",
+                            CityEn = "Kuwait City",
+                            CityRu = "Кувейт",
+                            Code = "KWI",
+                            CountryAz = "Küveyt",
+                            CountryEn = "Kuwait",
+                            CountryRu = "Кувейт",
+                            NameAz = "Küveyt Beynəlxalq Hava Limanı",
+                            NameEn = "Kuwait International Airport",
+                            NameRu = "Международный аэропорт Кувейт"
+                        },
+                        new
+                        {
+                            Id = 62,
+                            CityAz = "Maskat",
+                            CityEn = "Muscat",
+                            CityRu = "Маскат",
+                            Code = "MCT",
+                            CountryAz = "Oman",
+                            CountryEn = "Oman",
+                            CountryRu = "Оман",
+                            NameAz = "Maskat Beynəlxalq Hava Limanı",
+                            NameEn = "Muscat International Airport",
+                            NameRu = "Международный аэропорт Маскат"
+                        },
+                        new
+                        {
+                            Id = 63,
+                            CityAz = "Manama",
+                            CityEn = "Manama",
+                            CityRu = "Манама",
+                            Code = "BAH",
+                            CountryAz = "Bəhreyn",
+                            CountryEn = "Bahrain",
+                            CountryRu = "Бахрейн",
+                            NameAz = "Bəhreyn Beynəlxalq Hava Limanı",
+                            NameEn = "Bahrain International Airport",
+                            NameRu = "Международный аэропорт Бахрейн"
+                        },
+                        new
+                        {
+                            Id = 64,
+                            CityAz = "Əmman",
+                            CityEn = "Amman",
+                            CityRu = "Амман",
+                            Code = "AMM",
+                            CountryAz = "İordaniya",
+                            CountryEn = "Jordan",
+                            CountryRu = "Иордания",
+                            NameAz = "Kral Hüseyn Beynəlxalq Hava Limanı",
+                            NameEn = "Queen Alia International Airport",
+                            NameRu = "Международный аэропорт имени короля Хусейна"
+                        },
+                        new
+                        {
+                            Id = 65,
+                            CityAz = "Beyrut",
+                            CityEn = "Beirut",
+                            CityRu = "Бейрут",
+                            Code = "BEY",
+                            CountryAz = "Livan",
+                            CountryEn = "Lebanon",
+                            CountryRu = "Ливан",
+                            NameAz = "Rafik Hariri Beynəlxalq Hava Limanı",
+                            NameEn = "Rafic Hariri International Airport",
+                            NameRu = "Международный аэропорт имени Рафика Харири"
+                        },
+                        new
+                        {
+                            Id = 66,
+                            CityAz = "Tel-Əviv",
+                            CityEn = "Tel Aviv",
+                            CityRu = "Тель-Авив",
+                            Code = "TLV",
+                            CountryAz = "İsrail",
+                            CountryEn = "Israel",
+                            CountryRu = "Израиль",
+                            NameAz = "Ben Qurion Beynəlxalq Hava Limanı",
+                            NameEn = "Ben Gurion International Airport",
+                            NameRu = "Международный аэропорт Бен-Гурион"
+                        },
+                        new
+                        {
+                            Id = 67,
+                            CityAz = "Kasablanka",
+                            CityEn = "Casablanca",
+                            CityRu = "Касабланка",
+                            Code = "CMN",
+                            CountryAz = "Mərakeş",
+                            CountryEn = "Morocco",
+                            CountryRu = "Марокко",
+                            NameAz = "Məhəmməd V Beynəlxalq Hava Limanı",
+                            NameEn = "Mohammed V International Airport",
+                            NameRu = "Международный аэропорт имени Мухаммеда V"
+                        },
+                        new
+                        {
+                            Id = 68,
+                            CityAz = "Əlcəzair",
+                            CityEn = "Algiers",
+                            CityRu = "Алжир",
+                            Code = "ALG",
+                            CountryAz = "Əlcəzair",
+                            CountryEn = "Algeria",
+                            CountryRu = "Алжир",
+                            NameAz = "Hüari Bumedien Hava Limanı",
+                            NameEn = "Houari Boumediene Airport",
+                            NameRu = "Аэропорт имени Хуари Бумедьена"
+                        },
+                        new
+                        {
+                            Id = 69,
+                            CityAz = "Edinburq",
+                            CityEn = "Edinburgh",
+                            CityRu = "Эдинбург",
+                            Code = "EDI",
+                            CountryAz = "Böyük Britaniya",
+                            CountryEn = "United Kingdom",
+                            CountryRu = "Великобритания",
+                            NameAz = "Edinburq Hava Limanı",
+                            NameEn = "Edinburgh Airport",
+                            NameRu = "Аэропорт Эдинбург"
+                        },
+                        new
+                        {
+                            Id = 70,
+                            CityAz = "Mançester",
+                            CityEn = "Manchester",
+                            CityRu = "Манчестер",
+                            Code = "MAN",
+                            CountryAz = "Böyük Britaniya",
+                            CountryEn = "United Kingdom",
+                            CountryRu = "Великобритания",
+                            NameAz = "Mançester Hava Limanı",
+                            NameEn = "Manchester Airport",
+                            NameRu = "Аэропорт Манчестер"
+                        },
+                        new
+                        {
+                            Id = 71,
+                            CityAz = "Qlazqo",
+                            CityEn = "Glasgow",
+                            CityRu = "Глазго",
+                            Code = "GLA",
+                            CountryAz = "Böyük Britaniya",
+                            CountryEn = "United Kingdom",
+                            CountryRu = "Великобритания",
+                            NameAz = "Qlazqo Hava Limanı",
+                            NameEn = "Glasgow Airport",
+                            NameRu = "Аэропорт Глазго"
+                        },
+                        new
+                        {
+                            Id = 72,
+                            CityAz = "Sürix",
+                            CityEn = "Zurich",
+                            CityRu = "Цюрих",
+                            Code = "ZRH",
+                            CountryAz = "İsveçrə",
+                            CountryEn = "Switzerland",
+                            CountryRu = "Швейцария",
+                            NameAz = "Sürix Hava Limanı",
+                            NameEn = "Zurich Airport",
+                            NameRu = "Цюрихский аэропорт"
+                        },
+                        new
+                        {
+                            Id = 73,
+                            CityAz = "Stokholm",
+                            CityEn = "Stockholm",
+                            CityRu = "Стокгольм",
+                            Code = "ARN",
+                            CountryAz = "İsveç",
+                            CountryEn = "Sweden",
+                            CountryRu = "Швеция",
+                            NameAz = "Stokholm Arlanda Hava Limanı",
+                            NameEn = "Stockholm Arlanda Airport",
+                            NameRu = "Аэропорт Стокгольм Арланда"
+                        },
+                        new
+                        {
+                            Id = 74,
+                            CityAz = "Oslo",
+                            CityEn = "Oslo",
+                            CityRu = "Осло",
+                            Code = "OSL",
+                            CountryAz = "Norveç",
+                            CountryEn = "Norway",
+                            CountryRu = "Норвегия",
+                            NameAz = "Oslo Qardermoen Hava Limanı",
+                            NameEn = "Oslo Gardermoen Airport",
+                            NameRu = "Аэропорт Осло Гардермуэн"
+                        },
+                        new
+                        {
+                            Id = 75,
+                            CityAz = "Helsinki",
+                            CityEn = "Helsinki",
+                            CityRu = "Хельсинки",
+                            Code = "HEL",
+                            CountryAz = "Finlandiya",
+                            CountryEn = "Finland",
+                            CountryRu = "Финляндия",
+                            NameAz = "Helsinki-Vantaa Hava Limanı",
+                            NameEn = "Helsinki-Vantaa Airport",
+                            NameRu = "Аэропорт Хельсинки-Вантаа"
+                        },
+                        new
+                        {
+                            Id = 76,
+                            CityAz = "Vaşinqton",
+                            CityEn = "Washington",
+                            CityRu = "Вашингтон",
+                            Code = "IAD",
+                            CountryAz = "ABŞ",
+                            CountryEn = "United States",
+                            CountryRu = "США",
+                            NameAz = "Vaşinqton Dulles Beynəlxalq Hava Limanı",
+                            NameEn = "Washington Dulles International Airport",
+                            NameRu = "Международный аэропорт Вашингтон Даллес"
+                        },
+                        new
+                        {
+                            Id = 77,
+                            CityAz = "San-Fransisko",
+                            CityEn = "San Francisco",
+                            CityRu = "Сан-Франциско",
+                            Code = "SFO",
+                            CountryAz = "ABŞ",
+                            CountryEn = "United States",
+                            CountryRu = "США",
+                            NameAz = "San-Fransisko Beynəlxalq Hava Limanı",
+                            NameEn = "San Francisco International Airport",
+                            NameRu = "Международный аэропорт Сан-Франциско"
+                        },
+                        new
+                        {
+                            Id = 78,
+                            CityAz = "Seul",
+                            CityEn = "Seoul",
+                            CityRu = "Сеул",
+                            Code = "ICN",
+                            CountryAz = "Cənubi Koreya",
+                            CountryEn = "South Korea",
+                            CountryRu = "Южная Корея",
+                            NameAz = "İnçon Beynəlxalq Hava Limanı",
+                            NameEn = "Incheon International Airport",
+                            NameRu = "Международный аэропорт Инчхон"
+                        },
+                        new
+                        {
+                            Id = 79,
+                            CityAz = "Pekin",
+                            CityEn = "Beijing",
+                            CityRu = "Пекин",
+                            Code = "PEK",
+                            CountryAz = "Çin",
+                            CountryEn = "China",
+                            CountryRu = "Китай",
+                            NameAz = "Pekin Kapital Beynəlxalq Hava Limanı",
+                            NameEn = "Beijing Capital International Airport",
+                            NameRu = "Международный аэропорт Пекин Столичный"
+                        },
+                        new
+                        {
+                            Id = 80,
+                            CityAz = "London",
+                            CityEn = "London",
+                            CityRu = "Лондон",
+                            Code = "LGW",
+                            CountryAz = "Böyük Britaniya",
+                            CountryEn = "United Kingdom",
+                            CountryRu = "Великобритания",
+                            NameAz = "Qetvikk Hava Limanı",
+                            NameEn = "Gatwick Airport",
+                            NameRu = "Аэропорт Гатвик"
+                        },
+                        new
+                        {
+                            Id = 81,
+                            CityAz = "Paris",
+                            CityEn = "Paris",
+                            CityRu = "Париж",
+                            Code = "ORY",
+                            CountryAz = "Fransa",
+                            CountryEn = "France",
+                            CountryRu = "Франция",
+                            NameAz = "Orli Hava Limanı",
+                            NameEn = "Orly Airport",
+                            NameRu = "Аэропорт Орли"
+                        },
+                        new
+                        {
+                            Id = 82,
+                            CityAz = "Milan",
+                            CityEn = "Milan",
+                            CityRu = "Милан",
+                            Code = "MXP",
+                            CountryAz = "İtaliya",
+                            CountryEn = "Italy",
+                            CountryRu = "Италия",
+                            NameAz = "Milan Malpensa Hava Limanı",
+                            NameEn = "Milan Malpensa Airport",
+                            NameRu = "Аэропорт Милан Мальпенса"
+                        },
+                        new
+                        {
+                            Id = 83,
+                            CityAz = "Milan",
+                            CityEn = "Milan",
+                            CityRu = "Милан",
+                            Code = "LIN",
+                            CountryAz = "İtaliya",
+                            CountryEn = "Italy",
+                            CountryRu = "Италия",
+                            NameAz = "Milan Linate Hava Limanı",
+                            NameEn = "Milan Linate Airport",
+                            NameRu = "Аэропорт Милан Линате"
+                        },
+                        new
+                        {
+                            Id = 84,
+                            CityAz = "Venesiya",
+                            CityEn = "Venice",
+                            CityRu = "Венеция",
+                            Code = "VCE",
+                            CountryAz = "İtaliya",
+                            CountryEn = "Italy",
+                            CountryRu = "Италия",
+                            NameAz = "Venesiya Marko Polo Hava Limanı",
+                            NameEn = "Venice Marco Polo Airport",
+                            NameRu = "Аэропорт Венеция Марко Поло"
+                        },
+                        new
+                        {
+                            Id = 85,
+                            CityAz = "Neapol",
+                            CityEn = "Naples",
+                            CityRu = "Неаполь",
+                            Code = "NAP",
+                            CountryAz = "İtaliya",
+                            CountryEn = "Italy",
+                            CountryRu = "Италия",
+                            NameAz = "Neapol Beynəlxalq Hava Limanı",
+                            NameEn = "Naples International Airport",
+                            NameRu = "Международный аэропорт Неаполь"
+                        },
+                        new
+                        {
+                            Id = 86,
+                            CityAz = "Cenevrə",
+                            CityEn = "Geneva",
+                            CityRu = "Женева",
+                            Code = "GVA",
+                            CountryAz = "İsveçrə",
+                            CountryEn = "Switzerland",
+                            CountryRu = "Швейцария",
+                            NameAz = "Cenevrə Hava Limanı",
+                            NameEn = "Geneva Airport",
+                            NameRu = "Аэропорт Женева"
+                        },
+                        new
+                        {
+                            Id = 87,
+                            CityAz = "Bazel",
+                            CityEn = "Basel",
+                            CityRu = "Базель",
+                            Code = "BSL",
+                            CountryAz = "İsveçrə",
+                            CountryEn = "Switzerland",
+                            CountryRu = "Швейцария",
+                            NameAz = "Bazel-Miluz-Frayburq Hava Limanı",
+                            NameEn = "EuroAirport Basel-Mulhouse-Freiburg",
+                            NameRu = "Аэропорт Базель-Мюлуз-Фрайбург"
+                        },
+                        new
+                        {
+                            Id = 88,
+                            CityAz = "Mayami",
+                            CityEn = "Miami",
+                            CityRu = "Майами",
+                            Code = "MIA",
+                            CountryAz = "ABŞ",
+                            CountryEn = "United States",
+                            CountryRu = "США",
+                            NameAz = "Mayami Beynəlxalq Hava Limanı",
+                            NameEn = "Miami International Airport",
+                            NameRu = "Международный аэропорт Майами"
+                        },
+                        new
+                        {
+                            Id = 89,
+                            CityAz = "Atlanta",
+                            CityEn = "Atlanta",
+                            CityRu = "Атланта",
+                            Code = "ATL",
+                            CountryAz = "ABŞ",
+                            CountryEn = "United States",
+                            CountryRu = "США",
+                            NameAz = "Hartsfild-Cekson Atlanta Beynəlxalq Hava Limanı",
+                            NameEn = "Hartsfield-Jackson Atlanta International Airport",
+                            NameRu = "Международный аэропорт Хартсфилд-Джексон Атланта"
+                        },
+                        new
+                        {
+                            Id = 90,
+                            CityAz = "Dallas",
+                            CityEn = "Dallas",
+                            CityRu = "Даллас",
+                            Code = "DFW",
+                            CountryAz = "ABŞ",
+                            CountryEn = "United States",
+                            CountryRu = "США",
+                            NameAz = "Dallas/Fort Uort Beynəlxalq Hava Limanı",
+                            NameEn = "Dallas/Fort Worth International Airport",
+                            NameRu = "Международный аэропорт Даллас/Форт-Уэрт"
+                        },
+                        new
+                        {
+                            Id = 91,
+                            CityAz = "Sietl",
+                            CityEn = "Seattle",
+                            CityRu = "Сиэтл",
+                            Code = "SEA",
+                            CountryAz = "ABŞ",
+                            CountryEn = "United States",
+                            CountryRu = "США",
+                            NameAz = "Sietl-Takoma Beynəlxalq Hava Limanı",
+                            NameEn = "Seattle-Tacoma International Airport",
+                            NameRu = "Международный аэропорт Сиэтл-Такома"
+                        },
+                        new
+                        {
+                            Id = 92,
+                            CityAz = "Las Veqas",
+                            CityEn = "Las Vegas",
+                            CityRu = "Лас-Вегас",
+                            Code = "LAS",
+                            CountryAz = "ABŞ",
+                            CountryEn = "United States",
+                            CountryRu = "США",
+                            NameAz = "Harri Rid Beynəlxalq Hava Limanı",
+                            NameEn = "Harry Reid International Airport",
+                            NameRu = "Международный аэропорт Гарри Рида"
+                        },
+                        new
+                        {
+                            Id = 93,
+                            CityAz = "Vankuver",
+                            CityEn = "Vancouver",
+                            CityRu = "Ванкувер",
+                            Code = "YVR",
+                            CountryAz = "Kanada",
+                            CountryEn = "Canada",
+                            CountryRu = "Канада",
+                            NameAz = "Vankuver Beynəlxalq Hava Limanı",
+                            NameEn = "Vancouver International Airport",
+                            NameRu = "Международный аэропорт Ванкувер"
+                        },
+                        new
+                        {
+                            Id = 94,
+                            CityAz = "Montreal",
+                            CityEn = "Montreal",
+                            CityRu = "Монреаль",
+                            Code = "YUL",
+                            CountryAz = "Kanada",
+                            CountryEn = "Canada",
+                            CountryRu = "Канада",
+                            NameAz = "Montreal-Pyer Eliot Trüdo Beynəlxalq Hava Limanı",
+                            NameEn = "Montreal-Pierre Elliott Trudeau International Airport",
+                            NameRu = "Международный аэропорт Монреаль-Трюдо"
+                        },
+                        new
+                        {
+                            Id = 95,
+                            CityAz = "San-Paulu",
+                            CityEn = "Sao Paulo",
+                            CityRu = "Сан-Паулу",
+                            Code = "GRU",
+                            CountryAz = "Braziliya",
+                            CountryEn = "Brazil",
+                            CountryRu = "Бразилия",
+                            NameAz = "San-Paulu-Quarulos Beynəlxalq Hava Limanı",
+                            NameEn = "Sao Paulo-Guarulhos International Airport",
+                            NameRu = "Международный аэропорт Сан-Паулу-Гуарульос"
+                        },
+                        new
+                        {
+                            Id = 96,
+                            CityAz = "Rio-de-Janeyro",
+                            CityEn = "Rio de Janeiro",
+                            CityRu = "Рио-де-Жанейро",
+                            Code = "GIG",
+                            CountryAz = "Braziliya",
+                            CountryEn = "Brazil",
+                            CountryRu = "Бразилия",
+                            NameAz = "Rio-de-Janeyro-Qaleao Beynəlxalq Hava Limanı",
+                            NameEn = "Rio de Janeiro-Galeao International Airport",
+                            NameRu = "Международный аэропорт Рио-де-Жанейро-Галеан"
+                        },
+                        new
+                        {
+                            Id = 97,
+                            CityAz = "Meksiko Siti",
+                            CityEn = "Mexico City",
+                            CityRu = "Мехико",
+                            Code = "MEX",
+                            CountryAz = "Meksika",
+                            CountryEn = "Mexico",
+                            CountryRu = "Мексика",
+                            NameAz = "Meksiko Siti Beynəlxalq Hava Limanı",
+                            NameEn = "Mexico City International Airport",
+                            NameRu = "Международный аэропорт Мехико"
+                        },
+                        new
+                        {
+                            Id = 98,
+                            CityAz = "Santyaqo",
+                            CityEn = "Santiago",
+                            CityRu = "Сантьяго",
+                            Code = "SCL",
+                            CountryAz = "Çili",
+                            CountryEn = "Chile",
+                            CountryRu = "Чили",
+                            NameAz = "Arturo Merino Benitez Beynəlxalq Hava Limanı",
+                            NameEn = "Arturo Merino Benitez International Airport",
+                            NameRu = "Международный аэропорт Артуро Мерино Бенитес"
+                        },
+                        new
+                        {
+                            Id = 99,
+                            CityAz = "Buenos-Ayres",
+                            CityEn = "Buenos Aires",
+                            CityRu = "Буэнос-Айрес",
+                            Code = "EZE",
+                            CountryAz = "Argentina",
+                            CountryEn = "Argentina",
+                            CountryRu = "Аргентина",
+                            NameAz = "Ministro Pistarini Beynəlxalq Hava Limanı",
+                            NameEn = "Ministro Pistarini International Airport",
+                            NameRu = "Международный аэропорт Министро Пистарини"
+                        },
+                        new
+                        {
+                            Id = 100,
+                            CityAz = "Baqota",
+                            CityEn = "Bogota",
+                            CityRu = "Богота",
+                            Code = "BOG",
+                            CountryAz = "Kolumbiya",
+                            CountryEn = "Colombia",
+                            CountryRu = "Колумбия",
+                            NameAz = "El Dorado Beynəlxalq Hava Limanı",
+                            NameEn = "El Dorado International Airport",
+                            NameRu = "Международный аэропорт Эльдорадо"
                         });
                 });
 
@@ -493,6 +2159,12 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("VerificationToken")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("VerificationTokenExpiration")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -994,6 +2666,16 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Property<TimeOnly>("ArrivalTime")
                         .HasColumnType("time");
 
+                    b.Property<int>("AvailableSeats")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
                     b.Property<string>("DaysOfWeekJson")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -1008,10 +2690,16 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Property<int>("DurationMinutes")
                         .HasColumnType("int");
 
+                    b.Property<DateOnly>("FlightDate")
+                        .HasColumnType("date");
+
                     b.Property<string>("FlightNumber")
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
+
+                    b.Property<int?>("FlightScheduleId")
+                        .HasColumnType("int");
 
                     b.Property<DateOnly>("OperationEndDate")
                         .HasColumnType("date");
@@ -1056,8 +2744,16 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Property<int>("Stops")
                         .HasColumnType("int");
 
+                    b.Property<int>("TotalSeats")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<int>("TripType")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -1067,8 +2763,14 @@ namespace Eiphorus.Infrastructure.Migrations
 
                     b.HasIndex("DepartureAirportId");
 
+                    b.HasIndex("FlightDate");
+
                     b.HasIndex("FlightNumber")
                         .IsUnique();
+
+                    b.HasIndex("FlightScheduleId");
+
+                    b.HasIndex("FlightDate", "Status");
 
                     b.ToTable("Flights");
 
@@ -1079,308 +2781,269 @@ namespace Eiphorus.Infrastructure.Migrations
                             AircraftId = 1,
                             Airline = "Eiphorus Airlines",
                             ArrivalAirportId = 2,
-                            ArrivalTime = new TimeOnly(9, 55, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
+                            ArrivalTime = new TimeOnly(11, 30, 0),
+                            AvailableSeats = 0,
+                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5012),
+                            DaysOfWeekJson = "",
                             DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(7, 30, 0),
-                            DurationMinutes = 145,
-                            FlightNumber = "EA201",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
+                            DepartureTime = new TimeOnly(9, 0, 0),
+                            DurationMinutes = 150,
+                            FlightDate = new DateOnly(2026, 8, 20),
+                            FlightNumber = "EA101",
+                            OperationEndDate = new DateOnly(1, 1, 1),
+                            OperationStartDate = new DateOnly(1, 1, 1),
+                            PriceBusiness = 350m,
                             PriceCurrency = "USD",
-                            PriceEconomy = 179m,
-                            RouteFrom = "GYD",
-                            RouteTo = "IST",
-                            Status = 0,
-                            Stops = 1,
-                            TripType = 1
-                        },
-                        new
-                        {
-                            Id = 2,
-                            AircraftId = 2,
-                            Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 2,
-                            ArrivalTime = new TimeOnly(15, 45, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(13, 20, 0),
-                            DurationMinutes = 155,
-                            FlightNumber = "EA203",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
-                            PriceCurrency = "USD",
-                            PriceEconomy = 199m,
+                            PriceEconomy = 120m,
                             RouteFrom = "GYD",
                             RouteTo = "IST",
                             Status = 0,
                             Stops = 0,
+                            TotalSeats = 0,
+                            TripType = 0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AircraftId = 5,
+                            Airline = "Eiphorus Airlines",
+                            ArrivalAirportId = 10,
+                            ArrivalTime = new TimeOnly(7, 0, 0),
+                            AvailableSeats = 0,
+                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5177),
+                            DaysOfWeekJson = "",
+                            DepartureAirportId = 4,
+                            DepartureTime = new TimeOnly(2, 30, 0),
+                            DurationMinutes = 450,
+                            FlightDate = new DateOnly(2026, 8, 25),
+                            FlightNumber = "EA201",
+                            OperationEndDate = new DateOnly(1, 1, 1),
+                            OperationStartDate = new DateOnly(1, 1, 1),
+                            PriceBusiness = 1200m,
+                            PriceCurrency = "USD",
+                            PriceEconomy = 450m,
+                            PriceFirst = 2500m,
+                            RouteFrom = "DXB",
+                            RouteTo = "LHR",
+                            Status = 0,
+                            Stops = 0,
+                            TotalSeats = 0,
                             TripType = 1
                         },
                         new
                         {
                             Id = 3,
-                            AircraftId = 4,
+                            AircraftId = 5,
                             Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 2,
-                            ArrivalTime = new TimeOnly(22, 40, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(20, 15, 0),
-                            DurationMinutes = 165,
-                            FlightNumber = "EA205",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
+                            ArrivalAirportId = 4,
+                            ArrivalTime = new TimeOnly(23, 30, 0),
+                            AvailableSeats = 0,
+                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5189),
+                            DaysOfWeekJson = "",
+                            DepartureAirportId = 10,
+                            DepartureTime = new TimeOnly(14, 0, 0),
+                            DurationMinutes = 450,
+                            FlightDate = new DateOnly(2026, 9, 1),
+                            FlightNumber = "EA201R",
+                            OperationEndDate = new DateOnly(1, 1, 1),
+                            OperationStartDate = new DateOnly(1, 1, 1),
+                            PriceBusiness = 1200m,
                             PriceCurrency = "USD",
-                            PriceEconomy = 219m,
-                            RouteFrom = "GYD",
-                            RouteTo = "IST",
+                            PriceEconomy = 450m,
+                            PriceFirst = 2500m,
+                            RouteFrom = "LHR",
+                            RouteTo = "DXB",
                             Status = 0,
-                            Stops = 2,
+                            Stops = 0,
+                            TotalSeats = 0,
                             TripType = 1
                         },
                         new
                         {
                             Id = 4,
-                            AircraftId = 2,
+                            AircraftId = 13,
                             Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 3,
-                            ArrivalTime = new TimeOnly(12, 35, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(10, 10, 0),
-                            DurationMinutes = 175,
-                            FlightNumber = "EA221",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
+                            ArrivalAirportId = 5,
+                            ArrivalTime = new TimeOnly(10, 50, 0),
+                            AvailableSeats = 0,
+                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5198),
+                            DaysOfWeekJson = "",
+                            DepartureAirportId = 4,
+                            DepartureTime = new TimeOnly(10, 0, 0),
+                            DurationMinutes = 50,
+                            FlightDate = new DateOnly(2026, 8, 28),
+                            FlightNumber = "EA301",
+                            OperationEndDate = new DateOnly(1, 1, 1),
+                            OperationStartDate = new DateOnly(1, 1, 1),
+                            PriceBusiness = 150m,
                             PriceCurrency = "USD",
-                            PricePremiumEconomy = 269m,
-                            RouteFrom = "GYD",
-                            RouteTo = "SAW",
+                            PriceEconomy = 80m,
+                            RouteFrom = "DXB",
+                            RouteTo = "AUH",
                             Status = 0,
-                            Stops = 1,
-                            TripType = 1
+                            Stops = 0,
+                            TotalSeats = 0,
+                            TripType = 0
                         },
                         new
                         {
                             Id = 5,
-                            AircraftId = 3,
+                            AircraftId = 7,
                             Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 3,
-                            ArrivalTime = new TimeOnly(18, 5, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(15, 40, 0),
-                            DurationMinutes = 180,
-                            FlightNumber = "EA223",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
+                            ArrivalAirportId = 15,
+                            ArrivalTime = new TimeOnly(15, 30, 0),
+                            AvailableSeats = 0,
+                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5205),
+                            DaysOfWeekJson = "",
+                            DepartureAirportId = 2,
+                            DepartureTime = new TimeOnly(11, 30, 0),
+                            DurationMinutes = 660,
+                            FlightDate = new DateOnly(2026, 9, 5),
+                            FlightNumber = "EA401",
+                            OperationEndDate = new DateOnly(1, 1, 1),
+                            OperationStartDate = new DateOnly(1, 1, 1),
+                            PriceBusiness = 1800m,
                             PriceCurrency = "USD",
-                            PriceFirst = 749m,
-                            RouteFrom = "GYD",
-                            RouteTo = "SAW",
+                            PriceEconomy = 600m,
+                            PriceFirst = 3500m,
+                            RouteFrom = "IST",
+                            RouteTo = "JFK",
                             Status = 0,
                             Stops = 0,
-                            TripType = 1
+                            TotalSeats = 0,
+                            TripType = 0
                         },
                         new
                         {
                             Id = 6,
-                            AircraftId = 5,
-                            Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 3,
-                            ArrivalTime = new TimeOnly(23, 45, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(21, 20, 0),
-                            DurationMinutes = 190,
-                            FlightNumber = "EA225",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
-                            PriceCurrency = "USD",
-                            PriceFirst = 899m,
-                            RouteFrom = "GYD",
-                            RouteTo = "SAW",
-                            Status = 0,
-                            Stops = 2,
-                            TripType = 1
-                        },
-                        new
-                        {
-                            Id = 7,
-                            AircraftId = 3,
-                            Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 4,
-                            ArrivalTime = new TimeOnly(11, 45, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(8, 30, 0),
-                            DurationMinutes = 200,
-                            FlightNumber = "EA301",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
-                            PriceCurrency = "USD",
-                            PricePremiumEconomy = 349m,
-                            RouteFrom = "GYD",
-                            RouteTo = "DXB",
-                            Status = 0,
-                            Stops = 1,
-                            TripType = 1
-                        },
-                        new
-                        {
-                            Id = 8,
                             AircraftId = 2,
                             Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 4,
-                            ArrivalTime = new TimeOnly(16, 25, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(13, 10, 0),
-                            DurationMinutes = 210,
-                            FlightNumber = "EA303",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
+                            ArrivalAirportId = 7,
+                            ArrivalTime = new TimeOnly(10, 45, 0),
+                            AvailableSeats = 0,
+                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5213),
+                            DaysOfWeekJson = "",
+                            DepartureAirportId = 10,
+                            DepartureTime = new TimeOnly(8, 15, 0),
+                            DurationMinutes = 90,
+                            FlightDate = new DateOnly(2026, 9, 10),
+                            FlightNumber = "EA501",
+                            OperationEndDate = new DateOnly(1, 1, 1),
+                            OperationStartDate = new DateOnly(1, 1, 1),
+                            PriceBusiness = 280m,
                             PriceCurrency = "USD",
-                            PricePremiumEconomy = 389m,
-                            RouteFrom = "GYD",
-                            RouteTo = "DXB",
+                            PriceEconomy = 110m,
+                            RouteFrom = "LHR",
+                            RouteTo = "FRA",
                             Status = 0,
                             Stops = 0,
-                            TripType = 1
-                        },
-                        new
-                        {
-                            Id = 9,
-                            AircraftId = 3,
-                            Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 4,
-                            ArrivalTime = new TimeOnly(20, 15, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(17, 0, 0),
-                            DurationMinutes = 220,
-                            FlightNumber = "EA305",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
-                            PriceBusiness = 559m,
-                            PriceCurrency = "USD",
-                            RouteFrom = "GYD",
-                            RouteTo = "DXB",
-                            Status = 0,
-                            Stops = 2,
-                            TripType = 1
-                        },
-                        new
-                        {
-                            Id = 10,
-                            AircraftId = 5,
-                            Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 4,
-                            ArrivalTime = new TimeOnly(23, 55, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(20, 40, 0),
-                            DurationMinutes = 230,
-                            FlightNumber = "EA307",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
-                            PriceCurrency = "USD",
-                            PriceFirst = 999m,
-                            RouteFrom = "GYD",
-                            RouteTo = "DXB",
-                            Status = 0,
-                            Stops = 1,
-                            TripType = 1
-                        },
-                        new
-                        {
-                            Id = 11,
-                            AircraftId = 5,
-                            Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 4,
-                            ArrivalTime = new TimeOnly(2, 35, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(23, 20, 0),
-                            DurationMinutes = 240,
-                            FlightNumber = "EA309",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
-                            PriceCurrency = "USD",
-                            PriceFirst = 1149m,
-                            RouteFrom = "GYD",
-                            RouteTo = "DXB",
-                            Status = 0,
-                            Stops = 0,
-                            TripType = 1
-                        },
-                        new
-                        {
-                            Id = 12,
-                            AircraftId = 2,
-                            Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 5,
-                            ArrivalTime = new TimeOnly(20, 40, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(18, 30, 0),
-                            DurationMinutes = 250,
-                            FlightNumber = "EA410",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
-                            PriceBusiness = 369m,
-                            PriceCurrency = "USD",
-                            RouteFrom = "GYD",
-                            RouteTo = "AUH",
-                            Status = 0,
-                            Stops = 2,
-                            TripType = 1
-                        },
-                        new
-                        {
-                            Id = 13,
-                            AircraftId = 3,
-                            Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 4,
-                            ArrivalTime = new TimeOnly(2, 35, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(23, 20, 0),
-                            DurationMinutes = 260,
-                            FlightNumber = "EA308",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
-                            PriceCurrency = "USD",
-                            PriceFirst = 1129m,
-                            RouteFrom = "GYD",
-                            RouteTo = "DXB",
-                            Status = 0,
-                            Stops = 1,
-                            TripType = 0
-                        },
-                        new
-                        {
-                            Id = 14,
-                            AircraftId = 3,
-                            Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 3,
-                            ArrivalTime = new TimeOnly(11, 45, 0),
-                            DaysOfWeekJson = "[1,2,3,4,5,6,7]",
-                            DepartureAirportId = 1,
-                            DepartureTime = new TimeOnly(9, 20, 0),
-                            DurationMinutes = 270,
-                            FlightNumber = "EA227",
-                            OperationEndDate = new DateOnly(2027, 12, 31),
-                            OperationStartDate = new DateOnly(2026, 1, 1),
-                            PriceCurrency = "USD",
-                            PriceFirst = 789m,
-                            RouteFrom = "GYD",
-                            RouteTo = "SAW",
-                            Status = 0,
-                            Stops = 0,
+                            TotalSeats = 0,
                             TripType = 0
                         });
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.FlightSchedule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AircraftId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Airline")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("ArrivalAirportId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("ArrivalTime")
+                        .HasColumnType("time");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<string>("DaysOfWeekJson")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("DepartureAirportId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("DepartureTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FlightNumberPrefix")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<decimal?>("PriceBusiness")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("PriceCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<decimal?>("PriceEconomy")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal?>("PriceFirst")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal?>("PricePremiumEconomy")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Stops")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TripType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly>("ValidFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("ValidTo")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AircraftId");
+
+                    b.HasIndex("ArrivalAirportId");
+
+                    b.HasIndex("FlightNumberPrefix");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("DepartureAirportId", "ArrivalAirportId");
+
+                    b.HasIndex("ValidFrom", "ValidTo");
+
+                    b.ToTable("FlightSchedules");
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.RefreshToken", b =>
@@ -1456,10 +3119,130 @@ namespace Eiphorus.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FlightId", "Row", "Letter")
-                        .IsUnique();
+                    b.HasIndex("FlightId", "CabinClass", "Row", "Letter")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Seats_FlightId_CabinClass_Row_Letter");
 
                     b.ToTable("Seats");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.SeatHold", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConnectionId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FlightId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SeatCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("SeatId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ConnectionId");
+
+                    b.HasIndex("SeatId");
+
+                    b.HasIndex("FlightId", "ExpiresAtUtc");
+
+                    b.ToTable("SeatHolds");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.SeatReservation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CabinClass")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
+                    b.Property<int>("FlightId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsCheckedIn")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsConfirmed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("PassengerDocument")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("PassengerName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("SeatCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("SeatId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SeatPrice")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("SeatType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("FlightId");
+
+                    b.HasIndex("SeatId", "FlightId")
+                        .IsUnique();
+
+                    b.ToTable("SeatReservations");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -1695,6 +3478,40 @@ namespace Eiphorus.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Eiphorus.Domain.Entities.FlightSchedule", "FlightSchedule")
+                        .WithMany("GeneratedFlights")
+                        .HasForeignKey("FlightScheduleId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Aircraft");
+
+                    b.Navigation("ArrivalAirport");
+
+                    b.Navigation("DepartureAirport");
+
+                    b.Navigation("FlightSchedule");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.FlightSchedule", b =>
+                {
+                    b.HasOne("Eiphorus.Domain.Entities.Aircraft", "Aircraft")
+                        .WithMany("FlightSchedules")
+                        .HasForeignKey("AircraftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Eiphorus.Domain.Entities.Airport", "ArrivalAirport")
+                        .WithMany("ArrivalSchedules")
+                        .HasForeignKey("ArrivalAirportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Eiphorus.Domain.Entities.Airport", "DepartureAirport")
+                        .WithMany("DepartureSchedules")
+                        .HasForeignKey("DepartureAirportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Aircraft");
 
                     b.Navigation("ArrivalAirport");
@@ -1722,6 +3539,52 @@ namespace Eiphorus.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Flight");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.SeatHold", b =>
+                {
+                    b.HasOne("Eiphorus.Domain.Entities.Flight", "Flight")
+                        .WithMany()
+                        .HasForeignKey("FlightId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Eiphorus.Domain.Entities.Seat", "Seat")
+                        .WithMany()
+                        .HasForeignKey("SeatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Flight");
+
+                    b.Navigation("Seat");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.SeatReservation", b =>
+                {
+                    b.HasOne("Eiphorus.Domain.Entities.Booking", "Booking")
+                        .WithMany("SeatReservations")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eiphorus.Domain.Entities.Flight", "Flight")
+                        .WithMany("SeatReservations")
+                        .HasForeignKey("FlightId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eiphorus.Domain.Entities.Seat", "Seat")
+                        .WithMany("Reservations")
+                        .HasForeignKey("SeatId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Flight");
+
+                    b.Navigation("Seat");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -1779,6 +3642,8 @@ namespace Eiphorus.Infrastructure.Migrations
                 {
                     b.Navigation("Cabins");
 
+                    b.Navigation("FlightSchedules");
+
                     b.Navigation("Flights");
                 });
 
@@ -1786,7 +3651,11 @@ namespace Eiphorus.Infrastructure.Migrations
                 {
                     b.Navigation("ArrivalFlights");
 
+                    b.Navigation("ArrivalSchedules");
+
                     b.Navigation("DepartureFlights");
+
+                    b.Navigation("DepartureSchedules");
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.AppUser", b =>
@@ -1801,6 +3670,8 @@ namespace Eiphorus.Infrastructure.Migrations
             modelBuilder.Entity("Eiphorus.Domain.Entities.Booking", b =>
                 {
                     b.Navigation("Extras");
+
+                    b.Navigation("SeatReservations");
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.ChatConversation", b =>
@@ -1822,7 +3693,19 @@ namespace Eiphorus.Infrastructure.Migrations
                 {
                     b.Navigation("Bookings");
 
+                    b.Navigation("SeatReservations");
+
                     b.Navigation("Seats");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.FlightSchedule", b =>
+                {
+                    b.Navigation("GeneratedFlights");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.Seat", b =>
+                {
+                    b.Navigation("Reservations");
                 });
 #pragma warning restore 612, 618
         }

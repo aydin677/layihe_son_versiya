@@ -11,4 +11,12 @@ public interface IEmailService
         string participantNumber,
         string resetLink,
         CancellationToken cancellationToken = default);
+
+    /// <summary>E-posta doğrulama linki gönderir.</summary>
+    Task SendEmailVerificationAsync(
+        string toEmail,
+        string participantNumber,
+        string verificationLink,
+        string language           = "en",
+        CancellationToken cancellationToken = default);
 }

@@ -1,8 +1,10 @@
 using Eiphorus.Application.DTOs.Flights;
 using Eiphorus.Application.Interfaces;
 using Eiphorus.Application.Mapping;
+using Eiphorus.Domain.Entities;
 using Eiphorus.Domain.Enums;
 using Eiphorus.Domain.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace Eiphorus.Application.Services;
 
@@ -12,10 +14,17 @@ namespace Eiphorus.Application.Services;
 public class FlightService : IFlightService
 {
     private readonly IFlightRepository _flightRepository;
+    private readonly IRepository<Airport> _airportRepository;
+    private readonly ILogger<FlightService> _logger;
 
-    public FlightService(IFlightRepository flightRepository)
+    public FlightService(
+        IFlightRepository flightRepository,
+        IRepository<Airport> airportRepository,
+        ILogger<FlightService> logger)
     {
         _flightRepository = flightRepository;
+        _airportRepository = airportRepository;
+        _logger = logger;
     }
 
     public async Task<IEnumerable<FlightResponse>> SearchFlightsAsync(
@@ -32,6 +41,11 @@ public class FlightService : IFlightService
                 out var cabinClass))
             throw new ArgumentException($"Invalid travel class: {request.TravelClass}");
 
+        _logger.LogInformation(
+            "SEARCH: fromCode={From} toCode={To} date={Date} class={Class} passengers={Pax}",
+            request.FromCode, request.ToCode, request.DepartureDate, cabinClass, request.Passengers);
+
+        // Search flights - repository filters by status (Scheduled/Delayed) and cabin price
         var flights = await _flightRepository.SearchFlightsAsync(
             request.FromCode,
             request.ToCode,
@@ -39,8 +53,14 @@ public class FlightService : IFlightService
             cabinClass,
             cancellationToken);
 
-        // Seçilen kabin sınıfına göre birim fiyatı hesapla
-        return flights.Select(f =>
+        var flightList = flights.ToList();
+
+        _logger.LogInformation(
+            "SEARCH RESULT: {Count} flight(s) found for {From} -> {To} on {Date}",
+            flightList.Count, request.FromCode, request.ToCode, request.DepartureDate);
+
+        // Map to response — price is calculated per cabin class
+        return flightList.Select(f =>
         {
             var price = cabinClass switch
             {
@@ -67,5 +87,50 @@ public class FlightService : IFlightService
     {
         var flights = await _flightRepository.GetAllAsync(cancellationToken);
         return flights.Select(f => f.ToResponse());
+    }
+
+    public async Task<IEnumerable<FlightResponse>> GetFlightsByDateAndRouteAsync(
+        string departureCode,
+        string arrivalCode,
+        DateOnly flightDate,
+        CancellationToken cancellationToken = default)
+    {
+        // Get all airports to find IDs by codes
+        var airports = await _airportRepository.GetAllAsync(cancellationToken);
+        
+        var departureAirport = airports.FirstOrDefault(a => 
+            a.Code.Equals(departureCode, StringComparison.OrdinalIgnoreCase));
+        var arrivalAirport = airports.FirstOrDefault(a => 
+            a.Code.Equals(arrivalCode, StringComparison.OrdinalIgnoreCase));
+
+        if (departureAirport == null || arrivalAirport == null)
+            return Enumerable.Empty<FlightResponse>();
+
+        // Use repository method with airport IDs
+        var flights = await _flightRepository.GetFlightsByDateAndRouteAsync(
+            departureAirport.Id,
+            arrivalAirport.Id,
+            flightDate,
+            cancellationToken);
+
+        // Filter by bookable statuses
+        var bookableFlights = flights.Where(f =>
+            f.Status == FlightStatus.Scheduled || f.Status == FlightStatus.Delayed);
+
+        return bookableFlights.Select(f => f.ToResponse());
+    }
+
+    public async Task<bool> HasAvailableSeatsAsync(
+        int flightId,
+        int requiredSeats = 1,
+        CancellationToken cancellationToken = default)
+    {
+        var flight = await _flightRepository.GetByIdAsync(flightId, cancellationToken);
+        
+        if (flight == null)
+            return false;
+
+        return flight.AvailableSeats >= requiredSeats &&
+               (flight.Status == FlightStatus.Scheduled || flight.Status == FlightStatus.Delayed);
     }
 }

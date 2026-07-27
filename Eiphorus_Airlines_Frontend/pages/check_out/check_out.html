@@ -53,7 +53,7 @@
                 <h2 data-lang="check_out_passenger_title"></h2>
                 <div class="details-grid">
                     <div class="detail-item">
-                        <span data-lang="check_out_passenger_label"></span>
+                        <span data-lang="check_out_ticket_holder_label"></span>
                         <strong id="passengerName">—</strong>
                     </div>
                     <div class="detail-item">
@@ -127,6 +127,10 @@
                         <span data-lang="check_out_ticket_price_label"></span>
                         <strong id="ticketPrice">$0</strong>
                     </div>
+                    <div id="seatPriceRow" style="display: none;">
+                        <span data-lang="check_out_success_seat_price_label"></span>
+                        <strong id="seatPrice">$0</strong>
+                    </div>
                     <div>
                         <span data-lang="check_out_extras_price_label"></span>
                         <strong id="extrasPrice">$0</strong>
@@ -157,7 +161,16 @@
     </main>
 
     <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/api.js"></script>
+    <script src="../../scripts/services/currencyService.js"></script>
+    <script src="../../scripts/components/currencySelector.js"></script>
     <script src="../../scripts/pages/check_out/check_out.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            await CurrencyService.init();
+            CurrencySelector.init();
+        });
+    </script>
 
 </body>
 </html>

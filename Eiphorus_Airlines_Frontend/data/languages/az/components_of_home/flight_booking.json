@@ -40,7 +40,11 @@
   "flight_booking_search_button": "Uçuşları tap",
 
   "flight_booking_select_departure_city": "Zəhmət olmasa, gediş şəhərini seçin.",
-"flight_booking_select_destination_city": "Zəhmət olmasa, təyinat şəhərini seçin.",
-"flight_booking_select_departure_date": "Zəhmət olmasa, gediş tarixini seçin.",
-"flight_booking_select_return_date": "Zəhmət olmasa, qayıdış tarixini seçin."
+  "flight_booking_select_destination_city": "Zəhmət olmasa, təyinat şəhərini seçin.",
+  "flight_booking_select_departure_date": "Zəhmət olmasa, gediş tarixini seçin.",
+  "flight_booking_select_return_date": "Zəhmət olmasa, qayıdış tarixini seçin.",
+  "flight_booking_same_airport_error": "Gediş və təyinat hava limanları eyni ola bilməz. Zəhmət olmasa, fərqli hava limanı seçin.",
+  "flight_booking_past_date_error": "Gediş tarixi keçmiş tarix ola bilməz. Zəhmət olmasa, bugünkü və ya gələcək tarix seçin.",
+  "flight_booking_return_before_departure_error": "Qayıdış tarixi gediş tarixindən əvvəl ola bilməz. Zəhmət olmasa, düzgün tarix seçin.",
+  "flight_booking_select_departure_first": "Əvvəlcə gediş tarixini seçin."
 }

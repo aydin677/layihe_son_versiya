@@ -45,7 +45,13 @@
 
                 <div class="mobile-actions">
 
-                    <a href="../auth/login.html" class="mobile-sign-in" data-lang="sign_in"></a>
+                    <a href="../auth/login.html" class="mobile-sign-in" id="mobileSignInBtn" data-lang="sign_in"></a>
+
+                    <button type="button" class="mobile-sign-in mobile-account-btn" id="mobileAccountBtn" style="display:none;border:none;cursor:pointer;">
+                        <span id="mobileAccountName"></span>
+                    </button>
+
+                    <button type="button" class="mobile-logout-btn" id="mobileLogoutBtn" style="display:none;" data-lang="nav_logout"></button>
 
                     <a href="#flight-booking" class="mobile-flight-booking" data-lang="flight_booking"></a>
 
@@ -101,10 +107,28 @@
 
                 </div>
 
-                <!-- SIGN IN -->
+                <!-- SIGN IN (shown when logged out) -->
+                <a href="../auth/login.html" class="sign-in-btn" id="signInBtn" data-lang="sign_in"></a>
 
-                <a href="../auth/login.html" class="sign-in-btn" data-lang="sign_in">
-                </a>
+                <!-- ACCOUNT DROPDOWN (shown when logged in, hidden by default) -->
+                <div class="account-dropdown" id="accountDropdown" style="display:none;">
+                    <button type="button" class="account-button" id="accountToggle" aria-haspopup="true" aria-expanded="false">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                        <span id="accountBtnLabel" data-lang="nav_account"></span>
+                        <span class="account-arrow">▼</span>
+                    </button>
+                    <div class="account-menu" id="accountMenu" role="menu">
+                        <div class="account-menu-user">
+                            <span class="account-menu-name" id="accountFullName"></span>
+                            <span class="account-menu-participant">
+                                <span data-lang="nav_participant_label"></span>
+                                <strong id="accountParticipantNumber"></strong>
+                            </span>
+                        </div>
+                        <div class="account-menu-divider"></div>
+                        <button type="button" class="account-menu-logout" id="logoutBtn" role="menuitem" data-lang="nav_logout"></button>
+                    </div>
+                </div>
 
                 <!-- BOOK FLIGHT -->
 
@@ -1054,6 +1078,8 @@
     </footer>
 
     <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/api.js"></script>
+    <script src="../../scripts/services/airportService.js"></script>
     <script type="module" src="../../scripts/pages/home/home.js"></script>
     <script type="module">
         import { initChatbot } from "../../scripts/components/chatbot.js";

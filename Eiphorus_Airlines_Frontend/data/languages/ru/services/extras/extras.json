@@ -22,6 +22,8 @@
   "extras_baggage_label": "Багаж",
   "extras_meal_label": "Питание",
   "extras_assistance_label": "Помощь",
+  "extras_flight_price_label": "Стоимость рейса",
+  "extras_seat_price_label": "Выбор места",
   "extras_ticket_price_label": "Стоимость билета",
   "extras_extras_total_label": "Итого за дополнения",
   "extras_grand_total_label": "Общая сумма",
@@ -52,5 +54,9 @@
   "extras_assist_medical_title": "Медицинская помощь",
   "extras_assist_medical_desc": "Дополнительная помощь в аэропорту.",
 
-  "extras_error_no_booking": "Бронирование не найдено. Пожалуйста, начните с выбора рейса."
+  "extras_error_no_booking": "Бронирование не найдено. Пожалуйста, начните с выбора рейса.",
+
+  "currency_azn": "AZN",
+  "currency_usd": "USD",
+  "currency_eur": "EUR"
 }

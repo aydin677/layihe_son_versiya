@@ -3,6 +3,18 @@
   "WorkspaceRootPath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{0A701AB9-A9BE-E441-6B05-E0AEBC011A61}|Eiphorus_Airlines.csproj|c:\\users\\user\\desktop\\eiphorus_airlines_backend\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A701AB9-A9BE-E441-6B05-E0AEBC011A61}|Eiphorus_Airlines.csproj|solutionrelative:controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A701AB9-A9BE-E441-6B05-E0AEBC011A61}|Eiphorus_Airlines.csproj|c:\\users\\user\\desktop\\eiphorus_airlines_backend\\controllers\\airportscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A701AB9-A9BE-E441-6B05-E0AEBC011A61}|Eiphorus_Airlines.csproj|solutionrelative:controllers\\airportscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A701AB9-A9BE-E441-6B05-E0AEBC011A61}|Eiphorus_Airlines.csproj|c:\\users\\user\\desktop\\eiphorus_airlines_backend\\controllers\\aircraftscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A701AB9-A9BE-E441-6B05-E0AEBC011A61}|Eiphorus_Airlines.csproj|solutionrelative:controllers\\aircraftscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{0A701AB9-A9BE-E441-6B05-E0AEBC011A61}|Eiphorus_Airlines.csproj|c:\\users\\user\\desktop\\eiphorus_airlines_backend\\eiphorus_airlines.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
       "RelativeMoniker": "D:0:0:{0A701AB9-A9BE-E441-6B05-E0AEBC011A61}|Eiphorus_Airlines.csproj|solutionrelative:eiphorus_airlines.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
     }
@@ -14,8 +26,47 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 5,
+          "SelectedChildIndex": 0,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "Controllers\\AuthController.cs",
+              "ToolTip": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "Controllers\\AuthController.cs",
+              "ViewState": "AgIAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-22T21:41:05.972Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AirportsController.cs",
+              "DocumentMoniker": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Controllers\\AirportsController.cs",
+              "RelativeDocumentMoniker": "Controllers\\AirportsController.cs",
+              "ToolTip": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Controllers\\AirportsController.cs",
+              "RelativeToolTip": "Controllers\\AirportsController.cs",
+              "ViewState": "AgIAABkAAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-22T21:40:57.086Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "AircraftsController.cs",
+              "DocumentMoniker": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Controllers\\AircraftsController.cs",
+              "RelativeDocumentMoniker": "Controllers\\AircraftsController.cs",
+              "ToolTip": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Controllers\\AircraftsController.cs",
+              "RelativeToolTip": "Controllers\\AircraftsController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-07-22T21:40:45.011Z",
+              "EditorCaption": ""
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{a80febb4-e7e0-4147-b476-21aaf2453969}"
@@ -38,13 +89,13 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 3,
               "Title": "Eiphorus_Airlines.csproj",
               "DocumentMoniker": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Eiphorus_Airlines.csproj",
               "RelativeDocumentMoniker": "Eiphorus_Airlines.csproj",
               "ToolTip": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Eiphorus_Airlines.csproj",
               "RelativeToolTip": "Eiphorus_Airlines.csproj",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAlAAAAAAAAAA==",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAAAAAAAAAlAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
               "WhenOpened": "2026-07-21T16:29:10.782Z",
               "EditorCaption": ""

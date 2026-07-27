@@ -8,6 +8,7 @@ namespace Eiphorus.Application.Services;
 
 /// <summary>
 /// Havalimanı listeleme servis implementasyonu.
+/// Supports multilingual responses (az, en, ru).
 /// </summary>
 public class AirportService : IAirportService
 {
@@ -19,20 +20,22 @@ public class AirportService : IAirportService
     }
 
     public async Task<IEnumerable<AirportResponse>> GetAllAirportsAsync(
+        string language = "en",
         CancellationToken cancellationToken = default)
     {
         var airports = await _airportRepository.GetAllAsync(cancellationToken);
-        return airports.Select(a => a.ToResponse());
+        return airports.Select(a => a.ToResponse(language));
     }
 
     public async Task<AirportResponse?> GetAirportByCodeAsync(
         string code,
+        string language = "en",
         CancellationToken cancellationToken = default)
     {
         var airports = await _airportRepository.FindAsync(
             a => a.Code == code.ToUpperInvariant(),
             cancellationToken);
 
-        return airports.FirstOrDefault()?.ToResponse();
+        return airports.FirstOrDefault()?.ToResponse(language);
     }
 }

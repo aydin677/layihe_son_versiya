@@ -22,6 +22,8 @@
   "extras_baggage_label": "Baqaj",
   "extras_meal_label": "Yemək",
   "extras_assistance_label": "Yardım",
+  "extras_flight_price_label": "Uçuş qiyməti",
+  "extras_seat_price_label": "Oturacaq seçimi",
   "extras_ticket_price_label": "Bilet qiyməti",
   "extras_extras_total_label": "Əlavələr cəmi",
   "extras_grand_total_label": "Yekun məbləğ",
@@ -52,5 +54,9 @@
   "extras_assist_medical_title": "Tibbi Yardım",
   "extras_assist_medical_desc": "Əlavə hava limanı yardımı.",
 
-  "extras_error_no_booking": "Rezervasiya tapılmadı. Zəhmət olmasa uçuş seçimindən başlayın."
+  "extras_error_no_booking": "Rezervasiya tapılmadı. Zəhmət olmasa uçuş seçimindən başlayın.",
+
+  "currency_azn": "AZN",
+  "currency_usd": "USD",
+  "currency_eur": "EUR"
 }

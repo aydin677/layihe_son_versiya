@@ -35,6 +35,8 @@
     <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
     <!-- AutoMapper -->
     <PackageReference Include="AutoMapper" Version="14.0.0" />
+    <!-- Configuration Binder for GetValue extension method -->
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="8.0.0" />
   </ItemGroup>
 
 </Project>

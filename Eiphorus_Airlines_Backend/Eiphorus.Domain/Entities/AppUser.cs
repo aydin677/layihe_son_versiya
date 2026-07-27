@@ -46,6 +46,16 @@ public class AppUser : IdentityUser
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 
+    // Email verification fields
+    /// <summary>E-posta doğrulandı mı?</summary>
+    public bool EmailConfirmed { get; set; } = false;
+
+    /// <summary>E-posta doğrulama token'ı (GUID)</summary>
+    public string? VerificationToken { get; set; }
+
+    /// <summary>Doğrulama token'ının geçerlilik süresi</summary>
+    public DateTime? VerificationTokenExpiration { get; set; }
+
     // Navigation properties
     public ICollection<Booking>          Bookings          { get; set; } = new List<Booking>();
     public ICollection<RefreshToken>     RefreshTokens     { get; set; } = new List<RefreshToken>();

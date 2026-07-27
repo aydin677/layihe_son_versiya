@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email | Eiphorus Airlines</title>
+    <link rel="stylesheet" href="../../styles/pages/auth/verify_email.css">
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
+</head>
+<body>
+    <!-- LANGUAGE -->
+    <div class="lang-switch">
+        <button type="button" data-lang-btn="az">
+            <img src="../../assets/images/flags/az.png" alt="AZ">
+            <span>AZ</span>
+        </button>
+        <button type="button" data-lang-btn="en">
+            <img src="../../assets/images/flags/en.svg" alt="EN">
+            <span>EN</span>
+        </button>
+        <button type="button" data-lang-btn="ru">
+            <img src="../../assets/images/flags/ru.png" alt="RU">
+            <span>RU</span>
+        </button>
+    </div>
+
+    <div class="verify-container">
+        <div class="verify-card">
+            <div class="verify-icon">📧</div>
+            
+            <h1 data-lang="verify_email_title">Check Your Email</h1>
+            
+            <p class="verify-message">
+                <span data-lang="verify_email_sent">A verification email has been sent to</span>
+                <strong id="emailDisplay"></strong>
+            </p>
+            
+            <div class="verify-instructions">
+                <p data-lang="verify_email_instructions">
+                    Please check your inbox and click the verification link to activate your account.
+                </p>
+                <p class="spam-reminder" data-lang="verify_email_spam">
+                    ⚠️ Don't forget to check your Spam/Junk folder if you don't see the email.
+                </p>
+            </div>
+
+            <div class="verify-actions">
+                <button id="resendBtn" class="btn-secondary" data-lang="verify_email_resend">
+                    Resend Verification Email
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/pages/auth/verify_email.js"></script>
+</body>
+</html>

@@ -436,6 +436,16 @@ body {
 
 }
 
+/* Horizontal rule separating identity rows from price rows, and prices from totals */
+.summary-divider {
+
+    width: 100%;
+    height: 1px;
+    background: rgba(10, 35, 66, 0.25);
+    margin: 4px 0;
+
+}
+
 .summary-total {
 
     display: flex;

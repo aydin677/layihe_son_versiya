@@ -12,6 +12,7 @@ public class Aircraft
     public string Model { get; set; } = string.Empty;
 
     // Navigation properties
-    public ICollection<AircraftCabin> Cabins    { get; set; } = new List<AircraftCabin>();
-    public ICollection<Flight>        Flights   { get; set; } = new List<Flight>();
+    public ICollection<AircraftCabin>   Cabins          { get; set; } = new List<AircraftCabin>();
+    public ICollection<Flight>          Flights         { get; set; } = new List<Flight>();
+    public ICollection<FlightSchedule>  FlightSchedules { get; set; } = new List<FlightSchedule>();
 }

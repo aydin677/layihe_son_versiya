@@ -11,12 +11,16 @@
   "seat_selection_cabin_class": "Kabin sinfi",
   "seat_selection_route": "Marşrut",
 
+  "seat_selection_cabin_economy": "Ekonom",
+  "seat_selection_cabin_premium_economy": "Premium Ekonom",
+  "seat_selection_cabin_business": "Biznes",
+  "seat_selection_cabin_first": "Birinci sinif",
+
   "seat_selection_select_your_seat": "Oturacağınızı Seçin:",
 
   "seat_selection_available": "Boş",
   "seat_selection_selected": "Seçilmiş",
-  "seat_selection_reserved": "Rezerv edilmiş",
-  "seat_selection_confirmed": "Təsdiqlənmiş",
+  "seat_selection_pending": "Müvəqqəti tutulmuş",
   "seat_selection_occupied": "Dolu",
 
   "seat_selection_continue": "Davam et",
@@ -24,10 +28,17 @@
   "seat_selection_cabin_not_found": "Kabin sinfi tapılmadı.",
   "seat_selection_aircraft_not_loaded": "Təyyarə sxemi yüklənə bilmədi.",
   "seat_selection_select_seat_warning": "Zəhmət olmasa, əvvəlcə bir oturacaq seçin.",
+  "seat_selection_select_seats_required": "{required} oturacaq seçin.",
+  "seat_selection_max_seats_warning": "Yalnız {required} oturacaq seçə bilərsiniz.",
+  "seat_selection_seats_selected_count": "{selected} / {required} oturacaq seçildi",
 
 
   "seat_selection_price_summary": "Qiymət Xülasəsi:",
   "seat_selection_ticket_price": "Bilet qiyməti:",
   "seat_selection_seat_fee": "Oturacaq əlavəsi:",
-  "seat_selection_total_price": "Yekun qiymət:"
+  "seat_selection_total_price": "Yekun qiymət:",
+
+  "currency_azn": "AZN",
+  "currency_usd": "USD",
+  "currency_eur": "EUR"
 }

@@ -1,0 +1,724 @@
+{
+  "rules": {
+    "AZ": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPlaceholder": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "subtypes": [
+          { "value": "new", "labelKey": "id_card_new" },
+          { "value": "old", "labelKey": "id_card_old" }
+        ],
+        "new": {
+          "fields": ["finGroup", "expiryGroup"],
+          "fin": {
+            "pattern": "^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{7}$",
+            "errorKey": "error_fin_format",
+            "mixedErrorKey": "error_fin_mixed_required"
+          }
+        },
+        "old": {
+          "fields": ["serialGroup", "expiryGroup"],
+          "serial": { "pattern": "^[A-Z]{2}\\d{7}$", "errorKey": "error_serial_format" }
+        }
+      }
+    },
+    "TR": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "national_id", "labelKey": "national_id_tr" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "national_id": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "national_id_number",
+        "docNumberPattern": "^\\d{11}$"
+      }
+    },
+    "DE": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "personalausweis", "labelKey": "personalausweis" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "personalausweis": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "US": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "state_id", "labelKey": "state_id" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "state_id": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "FR": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "GB": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      }
+    },
+    "IT": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "ES": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "dni", "labelKey": "dni" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "dni": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "dni_number",
+        "docNumberPattern": "^\\d{8}[A-Z]$"
+      }
+    },
+    "RU": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "internal_passport", "labelKey": "internal_passport" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "internal_passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "internal_passport_number",
+        "docNumberPattern": "^\\d{10}$"
+      }
+    },
+    "CN": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "national_id", "labelKey": "national_id_cn" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "national_id": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "national_id_number",
+        "docNumberPattern": "^\\d{18}$"
+      }
+    },
+    "IN": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "aadhaar", "labelKey": "aadhaar" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "aadhaar": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "aadhaar_number",
+        "docNumberPattern": "^\\d{12}$"
+      }
+    },
+    "JP": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "my_number", "labelKey": "my_number" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "my_number": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "my_number_card",
+        "docNumberPattern": "^\\d{12}$"
+      }
+    },
+    "CA": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      }
+    },
+    "AU": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      }
+    },
+    "BR": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "cpf", "labelKey": "cpf" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "cpf": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "cpf_number",
+        "docNumberPattern": "^\\d{11}$"
+      }
+    },
+    "MX": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "curp", "labelKey": "curp" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "curp": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "curp_number",
+        "docNumberPattern": "^[A-Z]{4}\\d{6}[HM][A-Z]{5}[0-9A-Z]\\d$"
+      }
+    },
+    "KR": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "resident_card", "labelKey": "resident_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "resident_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "resident_card_number",
+        "docNumberPattern": "^\\d{13}$"
+      }
+    },
+    "SA": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "national_id", "labelKey": "national_id_sa" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "national_id": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "national_id_number",
+        "docNumberPattern": "^[12]\\d{9}$"
+      }
+    },
+    "AE": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "emirates_id", "labelKey": "emirates_id" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "emirates_id": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "emirates_id_number",
+        "docNumberPattern": "^784-\\d{4}-\\d{7}-\\d$"
+      }
+    },
+    "ZA": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": "^\\d{13}$"
+      }
+    },
+    "PL": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "NL": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "SE": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "NO": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "DK": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "FI": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "BE": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "AT": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "CH": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "PT": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "GR": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "id_card", "labelKey": "id_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "id_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "id_number",
+        "docNumberPattern": null
+      }
+    },
+    "IE": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "passport_card", "labelKey": "passport_card" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "passport_card": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_card_number",
+        "docNumberPattern": null
+      }
+    },
+    "NZ": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      }
+    },
+    "SG": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "nric", "labelKey": "nric" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "nric": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "nric_number",
+        "docNumberPattern": "^[STFG]\\d{7}[A-Z]$"
+      }
+    },
+    "MY": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "mykad", "labelKey": "mykad" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "mykad": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "mykad_number",
+        "docNumberPattern": "^\\d{12}$"
+      }
+    },
+    "TH": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "national_id", "labelKey": "national_id_th" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "national_id": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "national_id_number",
+        "docNumberPattern": "^\\d{13}$"
+      }
+    },
+    "PH": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "umid", "labelKey": "umid" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "umid": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "umid_number",
+        "docNumberPattern": "^\\d{12}$"
+      }
+    },
+    "ID": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "ktp", "labelKey": "ktp" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "ktp": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "ktp_number",
+        "docNumberPattern": "^\\d{16}$"
+      }
+    },
+    "VN": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "cmnd", "labelKey": "cmnd" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "cmnd": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "cmnd_number",
+        "docNumberPattern": "^\\d{9,12}$"
+      }
+    },
+    "EG": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "national_id", "labelKey": "national_id_eg" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "national_id": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "national_id_number",
+        "docNumberPattern": "^\\d{14}$"
+      }
+    },
+    "IL": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "teudat_zehut", "labelKey": "teudat_zehut" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "teudat_zehut": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "teudat_zehut_number",
+        "docNumberPattern": "^\\d{9}$"
+      }
+    },
+    "AR": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "dni", "labelKey": "dni" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "dni": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "dni_number",
+        "docNumberPattern": "^\\d{7,8}$"
+      }
+    },
+    "CL": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "rut", "labelKey": "rut" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "rut": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "rut_number",
+        "docNumberPattern": "^\\d{1,8}-[0-9K]$"
+      }
+    },
+    "CO": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "cedula", "labelKey": "cedula" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "cedula": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "cedula_number",
+        "docNumberPattern": "^\\d{6,10}$"
+      }
+    },
+    "PE": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" },
+        { "value": "dni", "labelKey": "dni" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      },
+      "dni": {
+        "fields": ["docNumberGroup"],
+        "docNumberLabelKey": "dni_number",
+        "docNumberPattern": "^\\d{8}$"
+      }
+    },
+    "DEFAULT": {
+      "types": [
+        { "value": "passport", "labelKey": "passport" }
+      ],
+      "passport": {
+        "fields": ["docNumberGroup", "expiryGroup"],
+        "docNumberLabelKey": "passport_number",
+        "docNumberPattern": null
+      }
+    }
+  }
+}

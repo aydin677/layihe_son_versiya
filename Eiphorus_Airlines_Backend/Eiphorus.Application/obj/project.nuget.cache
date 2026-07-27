@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "qwWbL4330oI=",
+  "dgSpecHash": "ia0pLO8HYdE=",
   "success": true,
-  "projectFilePath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Eiphorus.Application\\Eiphorus.Application.csproj",
+  "projectFilePath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines\\Eiphorus_Airlines_Backend\\Eiphorus.Application\\Eiphorus.Application.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\User\\.nuget\\packages\\automapper\\14.0.0\\automapper.14.0.0.nupkg.sha512",
     "C:\\Users\\User\\.nuget\\packages\\fluentvalidation\\11.9.2\\fluentvalidation.11.9.2.nupkg.sha512",
@@ -31,9 +31,9 @@
       "code": "NU1903",
       "level": "Warning",
       "message": "Package 'AutoMapper' 14.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x",
-      "projectPath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Eiphorus.Application\\Eiphorus.Application.csproj",
+      "projectPath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines\\Eiphorus_Airlines_Backend\\Eiphorus.Application\\Eiphorus.Application.csproj",
       "warningLevel": 1,
-      "filePath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines_Backend\\Eiphorus.Application\\Eiphorus.Application.csproj",
+      "filePath": "C:\\Users\\User\\Desktop\\Eiphorus_Airlines\\Eiphorus_Airlines_Backend\\Eiphorus.Application\\Eiphorus.Application.csproj",
       "libraryId": "AutoMapper",
       "targetGraphs": [
         "net8.0"
