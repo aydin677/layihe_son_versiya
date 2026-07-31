@@ -363,6 +363,19 @@
           "buildTransitive/net6.0/_._": {}
         }
       },
+      "TimeZoneConverter/6.1.0": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0/TimeZoneConverter.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0/TimeZoneConverter.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "Eiphorus.Domain/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v8.0",
@@ -924,6 +937,23 @@
         "useSharedDesignerContext.txt"
       ]
     },
+    "TimeZoneConverter/6.1.0": {
+      "sha512": "UGdtyKWJqXXinyvGB9X6NVoIYbTAidoZYmn3aXzxeEYC9+OL8vF36eDt1qjb6RqBkWDl4v7iE84ecI+dFhA80A==",
+      "type": "package",
+      "path": "timezoneconverter/6.1.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/net462/TimeZoneConverter.dll",
+        "lib/net462/TimeZoneConverter.xml",
+        "lib/net6.0/TimeZoneConverter.dll",
+        "lib/net6.0/TimeZoneConverter.xml",
+        "lib/netstandard2.0/TimeZoneConverter.dll",
+        "lib/netstandard2.0/TimeZoneConverter.xml",
+        "timezoneconverter.6.1.0.nupkg.sha512",
+        "timezoneconverter.nuspec"
+      ]
+    },
     "Eiphorus.Domain/1.0.0": {
       "type": "project",
       "path": "../Eiphorus.Domain/Eiphorus.Domain.csproj",
@@ -935,7 +965,8 @@
       "AutoMapper >= 14.0.0",
       "Eiphorus.Domain >= 1.0.0",
       "FluentValidation >= 11.9.2",
-      "FluentValidation.DependencyInjectionExtensions >= 11.9.2"
+      "FluentValidation.DependencyInjectionExtensions >= 11.9.2",
+      "TimeZoneConverter >= 6.1.0"
     ]
   },
   "packageFolders": {
@@ -1005,6 +1036,10 @@
           "FluentValidation.DependencyInjectionExtensions": {
             "target": "Package",
             "version": "[11.9.2, )"
+          },
+          "TimeZoneConverter": {
+            "target": "Package",
+            "version": "[6.1.0, )"
           }
         },
         "imports": [

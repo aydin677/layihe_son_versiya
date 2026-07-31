@@ -24,6 +24,8 @@ const backButton = document.getElementById("backButton");
 if (backButton) {
     backButton.addEventListener("click", e => {
         e.preventDefault();
+        // Mark as booking-flow navigation so pagehide does not release holds
+        sessionStorage.setItem("seat_nav_target", "booking_flow");
         history.back();
     });
 }
@@ -39,9 +41,8 @@ if (!booking || !booking.flightId) {
     throw new Error("No flight selected — redirecting.");
 }
 
-// Preserve existing seat selections when navigating back from extras.
-// Re-seat is allowed — the Set will be repopulated from booking.selectedSeats.
-// Never reset booking.extras or booking.extrasBaseTotal here.
+// ── Clear any stale booking-flow navigation flag from a previous load ─
+sessionStorage.removeItem("seat_nav_target");
 
 
 /* =========================
@@ -67,7 +68,10 @@ const requiredSeats = parseInt(booking.passengers) || 1;
 const summaryFlight   = document.getElementById("summaryFlight");
 const summaryAircraft = document.getElementById("summaryAircraft");
 const summaryCabin    = document.getElementById("summaryCabin");
-const summaryRoute    = document.getElementById("summaryRoute");
+const summaryDepDate  = document.getElementById("summaryDepDate");
+const summaryDepTime  = document.getElementById("summaryDepTime");
+const summaryArrDate  = document.getElementById("summaryArrDate");
+const summaryArrTime  = document.getElementById("summaryArrTime");
 const seatMap         = document.getElementById("seatMap");
 const continueButton  = document.getElementById("continueButton");
 const ticketPrice     = document.getElementById("ticketPrice");
@@ -88,12 +92,46 @@ let cabinData    = null;
 let seatStatuses = {};
 
 // Current user's selections — Set of seat codes e.g. {"1A", "3C"}
+// Kept for backward compatibility with all existing code that reads this set.
 const selectedSeats = new Set();
 
-// Restore previous selections when user navigates back from extras
-if (booking.selectedSeats && booking.selectedSeats.length > 0) {
-    booking.selectedSeats.forEach(code => selectedSeats.add(code));
+// ── Per-passenger seat assignment ─────────────────────────────────────
+// passengerSeatMap: array of { passengerNumber (1-based), seatNumber (null | string) }
+// One entry per required passenger, index 0 = Passenger 1.
+const passengerSeatMap = [];
+for (let i = 0; i < requiredSeats; i++) {
+    passengerSeatMap.push({ passengerNumber: i + 1, seatNumber: null });
 }
+
+// Index (0-based) of the passenger currently awaiting a seat click.
+// null = all passengers are assigned.
+let activePassengerIndex = 0;
+
+// Restore previous per-passenger assignments from localStorage when the
+// user navigates back from extras.  Falls back to restoring the flat
+// selectedSeats array for backward compat with old booking shapes.
+(function restorePreviousAssignments() {
+    if (booking.passengerSeatAssignments && booking.passengerSeatAssignments.length > 0) {
+        // New shape: [{ passengerNumber, seatNumber }]
+        booking.passengerSeatAssignments.forEach((entry, i) => {
+            if (i < passengerSeatMap.length && entry.seatNumber) {
+                passengerSeatMap[i].seatNumber = entry.seatNumber;
+                selectedSeats.add(entry.seatNumber);
+            }
+        });
+    } else if (booking.selectedSeats && booking.selectedSeats.length > 0) {
+        // Legacy flat array — assign seats to passengers in order
+        booking.selectedSeats.forEach((code, i) => {
+            if (i < passengerSeatMap.length) {
+                passengerSeatMap[i].seatNumber = code;
+                selectedSeats.add(code);
+            }
+        });
+    }
+    // Set active index to first unassigned passenger
+    activePassengerIndex = passengerSeatMap.findIndex(p => !p.seatNumber);
+    if (activePassengerIndex === -1) activePassengerIndex = null;
+}());
 
 
 /* =========================
@@ -151,7 +189,14 @@ async function loadAircraft() {
    LOAD SEAT STATUSES FROM BACKEND
    ─────────────────────────────────────────────────────────────────────
    Fetches the live seat map from GET /api/seats/flight/{id}/map.
-   Returns seatCode → status ("available" | "pending" | "reserved" | "occupied").
+   Builds two structures:
+     seatStatuses  — seatCode → "pending" | "reserved" | "occupied"
+                     (absent = available; used by renderSeatMap and handleSeatClick)
+     selectedSeats — repopulated from seats the server marks as owned by the
+                     current user (isOwnedByCurrentUser === true).
+                     This is the authoritative restore path for:
+                       • BUG 1: first-time load (other users see yellow instantly)
+                       • BUG 2 / BUG 4: F5 refresh (own blue seats survive reload)
    Falls back to all-available if the API is unreachable.
 ========================= */
 async function loadSeatStatuses() {
@@ -164,13 +209,26 @@ async function loadSeatStatuses() {
             const seats = await res.json();
 
             const map = {};
+            // Track which seats the server says are owned by the current user.
+            // Clear selectedSeats first so the server response is the single
+            // source of truth — do not rely on potentially stale localStorage.
+            selectedSeats.clear();
+
             seats.forEach(s => {
-                // Handle both camelCase (with JsonNamingPolicy) and PascalCase
-                // (default System.Text.Json without AddJsonOptions) property names.
-                const code   = s.seatCode ?? s.SeatCode ?? "";
-                const status = s.status   ?? s.Status   ?? "available";
-                if (code && status !== "available") map[code] = status;
+                // Handle both camelCase (JsonNamingPolicy) and PascalCase
+                const code   = s.seatCode            ?? s.SeatCode            ?? "";
+                const status = s.status              ?? s.Status              ?? "available";
+                const owned  = s.isOwnedByCurrentUser ?? s.IsOwnedByCurrentUser ?? false;
+
+                if (!code) return;
+
+                if (status !== "available") map[code] = status;
+
+                // Seats marked as owned by the current user are added back to
+                // selectedSeats so they render blue and respond to clicks.
+                if (owned) selectedSeats.add(code);
             });
+
             seatStatuses = map;
             return;
         }
@@ -188,11 +246,47 @@ async function loadSeatStatuses() {
    Connects to /hubs/seat after page load.
    Joins the "flight-{flightId}" group to receive live status broadcasts.
 
-   Server → Client:  "SeatStatusChanged" { flightId, seatCode, status }
-   Client → Server:  HoldSeat(flightId, seatCode)
-                     ReleaseSeat(flightId, seatCode)
+   Server → Client:  "SeatStatusChanged" { flightId, cabinClass, seatCode, status }
+   Client → Server:  HoldSeat(flightId, cabinClass, seatCode)
+                     ReleaseSeat(flightId, cabinClass, seatCode)
+
+   Part 1 — Backend as single source of truth
+   ──────────────────────────────────────────
+   SignalR events are treated as NOTIFICATIONS that something changed,
+   not as authoritative state.  On every notification the frontend
+   immediately re-fetches the full cabin state from the backend REST
+   endpoint (GET /api/seats/flight/{id}/map) and rebuilds the entire
+   seat map.  This eliminates the window where User A can temporarily
+   see a seat as Gray while the backend already knows it is Pending.
+
+   Re-sync is also triggered on:
+     • SignalR automatic reconnect (onreconnected)
+     • Tab regaining visibility   (visibilitychange)
+     • bfcache page restore       (pageshow — handled separately below)
 ========================= */
 let _hubConnection = null;
+
+/**
+ * Debounce guard for full-cabin re-syncs triggered by SignalR events.
+ * Multiple SeatStatusChanged events can arrive within milliseconds of each
+ * other (e.g. bulk release on session destroy).  Without debouncing each
+ * event would fire a separate GET /map request — debouncing collapses them
+ * into one.  50 ms is enough to batch bursts while still feeling instant.
+ */
+let _syncDebounceTimer = null;
+
+function scheduleCabinSync(reason) {
+    if (_syncDebounceTimer) clearTimeout(_syncDebounceTimer);
+    _syncDebounceTimer = setTimeout(async () => {
+        _syncDebounceTimer = null;
+        console.log(`[SeatSelection] Full cabin sync triggered by: ${reason}`);
+        await loadSeatStatuses();
+        renderSeatMap(cabinData);
+        renderPassengerTracker();
+        updatePriceSummary();
+        updateSelectedCount();
+    }, 50);
+}
 
 async function connectSignalR() {
     const token = localStorage.getItem("access_token");
@@ -207,105 +301,116 @@ async function connectSignalR() {
         .build();
 
     // ── Receive live seat status updates ──────────────────────────────
-    _hubConnection.on("SeatStatusChanged", ({ flightId, seatCode, status }) => {
-        console.log(`[SignalR] SeatStatusChanged received: flightId=${flightId} seatCode=${seatCode} status=${status}`);
+    // Part 1a: Instead of patching the individual seat element, use the
+    // SignalR event only as a notification that backend state changed,
+    // then immediately re-fetch the authoritative full cabin snapshot.
+    // This prevents any client from ever briefly showing a stale color.
+    _hubConnection.on("SeatStatusChanged", ({ flightId, cabinClass, seatCode, status }) => {
+        console.log(`[SignalR] SeatStatusChanged: flight=${flightId} cabin=${cabinClass} seat=${seatCode} status=${status}`);
 
+        // Ignore events for a different flight or cabin
         if (flightId !== booking.flightId) return;
+        if (cabinClass && cabinClass.toLowerCase() !== booking.cabinClass.toLowerCase()) return;
 
-        // Update our local status map
-        if (status === "available") {
-            delete seatStatuses[seatCode];
-        } else {
-            seatStatuses[seatCode] = status;
-        }
-
-        // Handle seat becoming available — clean up local state
-        if (status === "available") {
-            // Remove from selectedSeats if present (hold expired)
-            if (selectedSeats.has(seatCode)) {
-                selectedSeats.delete(seatCode);
-                updatePriceSummary();
-                updateSelectedCount();
-            }
-
-            // Update DOM — remove all status classes including "selected"
-            const seatEl = seatMap.querySelector(`.seat[data-code="${seatCode}"]`);
-            if (seatEl) {
-                seatEl.classList.remove("selected", "pending", "occupied");
-            }
-            return; // Done processing available status
-        }
-
-        // If this seat is currently selected by US and server says pending/reserved
-        // by someone else (race condition resolved server-side), deselect it.
-        if (status !== "pending") {
-            if (selectedSeats.has(seatCode)) {
-                const seatEl = seatMap.querySelector(`.seat[data-code="${seatCode}"]`);
-                if (seatEl) {
-                    seatEl.classList.remove("selected");
-                    selectedSeats.delete(seatCode);
-                    updatePriceSummary();
-                    updateSelectedCount();
-                }
-            }
-        }
-
-        // Update the specific seat element in the DOM (no full re-render needed)
-        const seatEl = seatMap.querySelector(`.seat[data-code="${seatCode}"]`);
-        if (seatEl) {
-            // If this seat belongs to the current user (it's in their selectedSeats set),
-            // the broadcast is echoing THEIR OWN action back to them.
-            // Do NOT overwrite the "selected" (blue) class with "pending" (yellow).
-            // Only update seats held by OTHER users.
-            if (selectedSeats.has(seatCode)) return;
-
-            seatEl.classList.remove("available", "pending", "occupied");
-            if (status !== "available") seatEl.classList.add(status);
-        }
+        // Re-fetch the full cabin state from the backend.
+        // loadSeatStatuses() clears and repopulates both seatStatuses and
+        // selectedSeats from the server's isOwnedByCurrentUser flag, so
+        // the resulting renderSeatMap() call is 100% backend-driven.
+        scheduleCabinSync(`SeatStatusChanged seat=${seatCode} status=${status}`);
     });
 
-    _hubConnection.on("HoldFailed", ({ seatCode, reason }) => {
-        console.warn(`[SeatHub] Hold failed for ${seatCode}: ${reason}`);
-        // Re-render to show the seat as taken
-        renderSeatMap(cabinData);
+    // ── Hold rejected — full re-sync ──────────────────────────────────
+    // Part 1c (SignalR path): HoldFailed means another user grabbed the seat
+    // just before us.  Re-fetch the whole map so every stale color is fixed,
+    // not just the one seat that was rejected.
+    _hubConnection.on("HoldFailed", ({ seatCode, cabinClass: failedCabin, reason }) => {
+        if (failedCabin && failedCabin.toLowerCase() !== booking.cabinClass.toLowerCase()) return;
+        console.warn(`[SeatHub] HoldFailed for ${seatCode}: ${reason}`);
+        scheduleCabinSync(`HoldFailed seat=${seatCode}`);
+    });
+
+    // ── Part 1b: Re-sync + re-join after SignalR auto-reconnect ───────
+    // withAutomaticReconnect() reconnects the transport layer but does NOT
+    // re-join flight groups automatically.  We must re-join and then fetch
+    // a fresh seat map because events broadcast while we were disconnected
+    // were missed entirely.
+    _hubConnection.onreconnecting(err => {
+        console.warn("[SeatHub] Reconnecting…", err);
+    });
+
+    _hubConnection.onreconnected(async () => {
+        console.log("[SeatHub] Reconnected — re-joining group and syncing cabin.");
+        try {
+            await _hubConnection.invoke("JoinFlight", booking.flightId, booking.cabinClass);
+        } catch (e) {
+            console.warn("[SeatHub] Re-join after reconnect failed:", e);
+        }
+        // Full re-fetch — we may have missed events while disconnected
+        scheduleCabinSync("SignalR reconnected");
     });
 
     try {
         await _hubConnection.start();
-        await _hubConnection.invoke("JoinFlight", booking.flightId);
-        console.log(`[SeatHub] Connected. Joined flight-${booking.flightId}.`);
+        await _hubConnection.invoke("JoinFlight", booking.flightId, booking.cabinClass);
+        console.log(`[SeatHub] Connected. Joined flight-${booking.flightId}-${booking.cabinClass}.`);
     } catch (e) {
         console.warn("[SeatHub] SignalR connection failed:", e);
     }
 }
 
+// ── Part 1b: Re-sync when tab becomes visible again ───────────────────
+// If the user switches away and back, or the machine sleeps/wakes, the
+// SignalR connection may have been interrupted and events were missed.
+// Re-fetching on visibility-restored guarantees the map is up to date.
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && cabinData) {
+        scheduleCabinSync("visibilitychange visible");
+    }
+});
+
 /**
  * Tell the server to hold a seat via SignalR (preferred — lower latency)
  * or fall back to the REST endpoint.
+ *
+ * Part 1c — Conflict handling:
+ * If the REST hold returns 409 (seat already pending), the frontend was
+ * showing stale state.  Immediately re-fetch the full cabin map so every
+ * stale color is corrected, not just the one conflicting seat.
  */
 async function holdSeatOnServer(seatCode) {
     if (_hubConnection?.state === signalR.HubConnectionState.Connected) {
-        await _hubConnection.invoke("HoldSeat", booking.flightId, seatCode);
+        await _hubConnection.invoke("HoldSeat", booking.flightId, booking.cabinClass, seatCode);
         return;
     }
     // REST fallback — send PascalCase keys to match HoldSeatRequest C# property names
-    await apiFetch(`/seats/flight/${booking.flightId}/hold`, {
+    const res = await apiFetch(`/seats/flight/${booking.flightId}/hold`, {
         method: "POST",
         body: JSON.stringify({
             SeatCode:     seatCode,
+            CabinClass:   booking.cabinClass,
             ConnectionId: _hubConnection?.connectionId || ""
         })
     });
+
+    // Part 1c: 409 means backend already has a pending hold by another user.
+    // Our local seatStatuses was stale.  Re-sync the whole cabin immediately.
+    if (res && res.status === 409) {
+        console.warn(`[SeatSelection] REST hold 409 for ${seatCode} — cabin state was stale, re-syncing.`);
+        scheduleCabinSync(`hold 409 seat=${seatCode}`);
+        throw new Error(`Seat ${seatCode} is already pending.`);
+    }
 }
 
 async function releaseSeatOnServer(seatCode) {
     if (_hubConnection?.state === signalR.HubConnectionState.Connected) {
-        await _hubConnection.invoke("ReleaseSeat", booking.flightId, seatCode);
+        await _hubConnection.invoke("ReleaseSeat", booking.flightId, booking.cabinClass, seatCode);
         return;
     }
-    await apiFetch(`/seats/flight/${booking.flightId}/hold/${encodeURIComponent(seatCode)}`, {
-        method: "DELETE"
-    });
+    await apiFetch(
+        `/seats/flight/${booking.flightId}/hold/${encodeURIComponent(seatCode)}` +
+        `?cabinClass=${encodeURIComponent(booking.cabinClass)}`,
+        { method: "DELETE" }
+    );
 }
 function updateBookingSummary() {
     const t = window.translations;
@@ -326,14 +431,87 @@ function updateBookingSummary() {
         summaryCabin.textContent = cabinMap[booking.cabinClass] || booking.cabinClass || "—";
     }
 
-    if (summaryRoute) {
-        // Airport names come from localized airport list loaded via API
-        const from = getAirportDisplay(booking.departureAirport);
-        const to   = getAirportDisplay(booking.arrivalAirport);
-        summaryRoute.textContent = (from && to) ? `${from} → ${to}` : "—";
+    // ── Route (dep → arr or dep ↔ arr for round-trip) ─────────────────
+    const routeEl = document.getElementById("summaryRoute");
+    if (routeEl) {
+        const from  = getAirportDisplay(booking.departureAirport);
+        const to    = getAirportDisplay(booking.arrivalAirport);
+        const arrow = booking.tripType === "round-trip" ? " ↔ " : " → ";
+        routeEl.textContent = (from && to) ? `${from}${arrow}${to}` : "—";
+    }
+
+    // ── Outbound departure + arrival airports (explicit, mirrors return section) ──
+    const depAirportEl = document.getElementById("summaryDepAirport");
+    const arrAirportEl = document.getElementById("summaryArrAirport");
+    if (depAirportEl) depAirportEl.textContent = getAirportDisplay(booking.departureAirport) || "—";
+    if (arrAirportEl) arrAirportEl.textContent = getAirportDisplay(booking.arrivalAirport)   || "—";
+
+    // ── Dates & times (with UTC offset merged inline) ─────────────────
+    if (summaryDepDate) {
+        summaryDepDate.textContent = booking.flightDate || "—";
+    }
+    const fmtUtc = (offset, tzId) => {
+        if (offset === null || offset === undefined) return "";
+        const sign = offset >= 0 ? "+" : "";
+        const abs  = Math.abs(offset);
+        const h    = Math.floor(abs);
+        const m    = Math.round((abs - h) * 60);
+        const utc  = m > 0
+            ? `UTC${sign}${h}:${String(m).padStart(2,"0")}`
+            : `UTC${sign}${h}`;
+        const cityTime = (tzId && window.translations?.[`tz_${tzId}`]) || null;
+        return cityTime ? ` (${utc} \u2022 ${cityTime})` : ` (${utc})`;
+    };
+
+    const depTimeItem = document.getElementById("summaryDepTimeItem");
+    if (depTimeItem) depTimeItem.style.display = booking.departureTime ? "" : "none";
+    if (summaryDepTime && booking.departureTime) {
+        summaryDepTime.textContent = booking.departureTime + fmtUtc(booking.departureUtcOffset, booking.departureTimeZoneId);
+    }
+
+    const showArrDate = !!booking.arrivalDate;
+    const arrDateItem = document.getElementById("summaryArrDateItem");
+    if (arrDateItem) arrDateItem.style.display = showArrDate ? "" : "none";
+    if (summaryArrDate && showArrDate) summaryArrDate.textContent = booking.arrivalDate;
+
+    const arrTimeItem = document.getElementById("summaryArrTimeItem");
+    if (arrTimeItem) arrTimeItem.style.display = booking.arrivalTime ? "" : "none";
+    if (summaryArrTime && booking.arrivalTime) {
+        summaryArrTime.textContent = booking.arrivalTime + fmtUtc(booking.arrivalUtcOffset, booking.arrivalTimeZoneId);
+    }
+
+    // ── Return Flight section (round-trip only) ───────────────────────
+    // Reads from booking.returnFlight which was written by flight_booking.js
+    // SELECT FLIGHT handler when flight.returnLeg exists on the flight object.
+    const retSection = document.getElementById("summaryReturnSection");
+    const ret        = booking.returnFlight;
+    const showReturn = booking.tripType === "round-trip" && !!ret;
+
+    // Show the "DEPARTURE FLIGHT" heading only when there is also a return section
+    const depHeading = document.getElementById("summaryDepartureHeading");
+    if (depHeading) depHeading.style.display = showReturn ? "" : "none";
+
+    if (retSection) retSection.style.display = showReturn ? "" : "none";
+
+    if (showReturn && ret) {
+        const setEl = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val || "—";
+        };
+
+        setEl("summaryRetDepAirport", getAirportDisplay(ret.departureAirport));
+        setEl("summaryRetDepDate",    ret.flightDate || "—");
+        setEl("summaryRetDepTime",    ret.departureTime
+            ? ret.departureTime + fmtUtc(ret.departureUtcOffset, ret.departureTimeZoneId)
+            : "—");
+
+        setEl("summaryRetArrAirport", getAirportDisplay(ret.arrivalAirport));
+        setEl("summaryRetArrDate",    ret.arrivalDate || ret.flightDate || "—");
+        setEl("summaryRetArrTime",    ret.arrivalTime
+            ? ret.arrivalTime + fmtUtc(ret.arrivalUtcOffset, ret.arrivalTimeZoneId)
+            : "—");
     }
 }
-
 
 /* =========================
    PRICE SUMMARY
@@ -365,6 +543,46 @@ function updatePriceSummary() {
 
 
 /* =========================
+   PASSENGER TRACKER RENDER
+   Draws one pill per passenger above the seat map.
+   • pax-active   — the passenger currently being assigned (gold)
+   • pax-assigned — already has a seat (dark navy)
+   • neither      — unassigned, not active (white/outlined)
+   Clicking a pill makes that passenger the active one so the user can
+   re-assign a different seat without first deselecting.
+========================= */
+function renderPassengerTracker() {
+    const tracker = document.getElementById("passengerTracker");
+    if (!tracker) return;
+    const t = window.translations || {};
+    const paxLabel  = t.seat_selection_passenger       || "Passenger";
+    const noSeat    = t.seat_selection_seat_not_selected || "—";
+
+    tracker.innerHTML = "";
+    passengerSeatMap.forEach((pax, idx) => {
+        const row = document.createElement("div");
+        row.className = "pax-tracker-row";
+        if (idx === activePassengerIndex) row.classList.add("pax-active");
+        else if (pax.seatNumber)          row.classList.add("pax-assigned");
+
+        row.innerHTML = `
+            <span class="pax-name">${paxLabel} ${pax.passengerNumber}</span>
+            <span class="pax-seat-badge">${pax.seatNumber || noSeat}</span>
+        `;
+
+        // Clicking a pill makes that passenger active so the user can
+        // change their seat without manually deselecting first.
+        row.addEventListener("click", () => {
+            activePassengerIndex = idx;
+            renderPassengerTracker();
+        });
+
+        tracker.appendChild(row);
+    });
+}
+
+
+/* =========================
    CONTINUE BUTTON LABEL
    Shows "n / required selected" until the quota is filled,
    then reverts to the plain "Continue" label.
@@ -389,18 +607,26 @@ function updateSelectedCount() {
 /* =========================
    SEAT CLICK HANDLER
    ─────────────────────────────────────────────────────────────────────
-   Rules:
-     • occupied / pending → ignore click entirely
-     • already selected   → deselect it
-     • available:
-         passengers = 1  → swap: deselect any current seat, select new one
-         passengers > 1  → add until quota reached; block with warning after
+   Per-passenger assignment model:
+   • Each click assigns the clicked seat to the currently active passenger.
+   • After assignment, activePassengerIndex advances to the next unassigned
+     passenger automatically.
+   • Clicking an already-selected seat deselects it and clears that
+     passenger's assignment.  The active passenger reverts to the one
+     who owned that seat so the user can immediately pick a new one.
+   • Cannot assign the same seat to two passengers.
+   • Cannot select more seats than there are passengers.
 ========================= */
 function handleSeatClick(seatEl, code) {
     const status = seatStatuses[code];
-    if (status === "occupied" || status === "pending") return;
 
-    // Require authentication — redirect to login with return URL if not logged in
+    // Block permanently-occupied seats unconditionally.
+    if (status === "occupied") return;
+
+    // Block pending seats held by ANOTHER user.
+    if (status === "pending" && !selectedSeats.has(code)) return;
+
+    // Require authentication
     const token = localStorage.getItem("access_token");
     if (!token) {
         const returnUrl = encodeURIComponent(window.location.href);
@@ -408,40 +634,48 @@ function handleSeatClick(seatEl, code) {
         return;
     }
 
-    if (seatEl.classList.contains("selected")) {
-        // Deselect — release the hold on the server
-        seatEl.classList.remove("selected");
+    if (window.BookingSession) BookingSession.resetActivity();
+
+    if (selectedSeats.has(code)) {
+        // ── Deselect: find which passenger owns this seat and clear them ──
+        const ownerIdx = passengerSeatMap.findIndex(p => p.seatNumber === code);
+
+        seatEl.classList.remove("selected", "pending", "occupied");
         selectedSeats.delete(code);
         releaseSeatOnServer(code).catch(e =>
             console.warn("[SeatHub] Release failed:", e));
-    } else if (requiredSeats === 1) {
-        // Single-passenger: swap — release previous, hold new
-        seatMap.querySelectorAll(".seat.selected").forEach(el => {
-            el.classList.remove("selected");
-            const prev = el.dataset.code;
-            selectedSeats.delete(prev);
-            releaseSeatOnServer(prev).catch(() => {});
-        });
-        seatEl.classList.add("selected");
-        selectedSeats.add(code);
-        holdSeatOnServer(code).catch(e =>
-            console.warn("[SeatHub] Hold failed:", e));
-    } else {
-        // Multi-passenger: add up to quota, then warn
-        if (selectedSeats.size >= requiredSeats) {
-            const t = window.translations;
-            alert(
-                (t?.seat_selection_max_seats_warning || `Max ${requiredSeats} seat(s).`)
-                    .replace("{required}", requiredSeats)
-            );
-            return;
+
+        if (ownerIdx !== -1) {
+            passengerSeatMap[ownerIdx].seatNumber = null;
+            // Make the now-unassigned passenger the active one so the user
+            // can immediately pick a replacement seat.
+            activePassengerIndex = ownerIdx;
         }
+    } else {
+        // ── Select: assign to the active passenger ────────────────────
+        // If all passengers already have seats, do nothing — user must
+        // first deselect a seat to free up an assignment slot.
+        if (activePassengerIndex === null) return;
+
+        // Also block if quota is already full (safety guard)
+        if (selectedSeats.size >= requiredSeats) return;
+
         seatEl.classList.add("selected");
         selectedSeats.add(code);
         holdSeatOnServer(code).catch(e =>
             console.warn("[SeatHub] Hold failed:", e));
+
+        // Assign to the active passenger
+        passengerSeatMap[activePassengerIndex].seatNumber = code;
+
+        // Advance to the next unassigned passenger
+        const nextIdx = passengerSeatMap.findIndex(
+            (p, i) => i !== activePassengerIndex && !p.seatNumber
+        );
+        activePassengerIndex = nextIdx === -1 ? null : nextIdx;
     }
 
+    renderPassengerTracker();
     updatePriceSummary();
     updateSelectedCount();
 }
@@ -569,10 +803,6 @@ continueButton.addEventListener("click", e => {
     }
 
     // ── Lock seat selection into booking snapshot ─────────────────────
-    // Re-read from localStorage immediately before writing to ensure we have
-    // the latest state — including any extras the user selected before
-    // navigating back. This guards against any in-memory booking object that
-    // may have been constructed before extras were added to the snapshot.
     const latestBooking = JSON.parse(localStorage.getItem("selectedBooking")) || {};
 
     let seatExtraUsd = 0;
@@ -581,21 +811,44 @@ continueButton.addEventListener("click", e => {
         if (el) seatExtraUsd += SEAT_TYPE_EXTRA[el.dataset.seatType] || 0;
     });
 
-    // Update ONLY seat-related fields. Everything else is preserved as-is.
+    // ── Backward-compat flat array (check_out.js reads this) ─────────
     latestBooking.selectedSeats  = Array.from(selectedSeats);
     latestBooking.seatExtraTotal = seatExtraUsd;
 
+    // ── New per-passenger assignment (extras.js + check_out.js future) ─
+    // Ordered by passengerNumber so index i always matches passenger i+1.
+    latestBooking.passengerSeatAssignments = passengerSeatMap.map(p => ({
+        passengerNumber: p.passengerNumber,
+        seatNumber:      p.seatNumber || null
+    }));
+
     // Initialise extras only when they genuinely don't exist yet.
-    // NEVER overwrite extras or extrasBaseTotal that were set by extras.js.
-    if (!latestBooking.extras) {
-        latestBooking.extras          = { baggage: null, meal: null, assistance: null };
+    if (!latestBooking.passengerExtras || latestBooking.passengerExtras.length === 0) {
+        // extras.js will build this from passengerSeatAssignments;
+        // we initialise it here so it has the correct seat for each passenger.
+        latestBooking.passengerExtras = passengerSeatMap.map(p => ({
+            passengerIndex: p.passengerNumber - 1,
+            seat:           p.seatNumber || "",
+            baggage:        [],
+            meal:           null,
+            assistance:     null
+        }));
         latestBooking.extrasBaseTotal = 0;
+    } else {
+        // Update seat codes on existing passengerExtras entries (back navigation)
+        passengerSeatMap.forEach(p => {
+            const paxEntry = latestBooking.passengerExtras[p.passengerNumber - 1];
+            if (paxEntry) paxEntry.seat = p.seatNumber || "";
+        });
     }
 
-    console.log("BEFORE SAVE", JSON.stringify(latestBooking.extras));
+    if (!latestBooking.extras) {
+        latestBooking.extras = { baggage: null, meal: null, assistance: null };
+    }
 
     localStorage.setItem("selectedBooking", JSON.stringify(latestBooking));
 
+    sessionStorage.setItem("seat_nav_target", "booking_flow");
     window.location.href = "../services/extras/extras.html";
 });
 
@@ -609,17 +862,136 @@ async function init() {
         updateBookingSummary();
 
         aircraftData = await loadAircraft();
+
+        // ── Start the booking session inactivity timer ────────────────
+        // Called here (after confirming a booking exists) so the timer
+        // begins the moment the user first enters Seat Selection and
+        // resumes correctly on F5 / bfcache restore / back navigation.
+        if (window.BookingSession) BookingSession.start();
+
+        // ── Connect SignalR BEFORE fetching the REST seat map ─────────
+        // Joining the flight group first ensures we receive any
+        // SeatStatusChanged events that fire while the REST call is
+        // in-flight.  Without this, there is a window between the REST
+        // response and the SignalR connect where User A could lock a seat
+        // and User B would miss the broadcast, leaving that seat gray.
+        await connectSignalR();
+
+        // Now fetch the authoritative seat state from the REST endpoint.
+        // Any SeatStatusChanged events received during or after this call
+        // will be applied on top of this snapshot.
         await loadSeatStatuses();
+
+        // ── Passenger-count reservation + capacity gate ───────────────
+        // Reserve this user's passenger count in the cabin immediately upon
+        // entering Seat Selection.  The backend calculates:
+        //   remaining = CabinCapacity − active PassengerReservations − confirmed seats
+        // If remaining < passengers, entry is blocked BEFORE any seat is selected.
+        // This is the authoritative gate — seat-level availability is secondary.
+        try {
+            const paxRes = await apiFetch(
+                `/seats/flight/${booking.flightId}/passenger-reservation`,
+                {
+                    method: "POST",
+                    body: JSON.stringify({
+                        CabinClass:     booking.cabinClass,
+                        PassengerCount: requiredSeats
+                    })
+                }
+            );
+
+            if (paxRes && paxRes.status === 409) {
+                // Cabin cannot accommodate this booking's passenger count
+                const body = await paxRes.json().catch(() => ({}));
+                const remaining = body.remainingCapacity ?? 0;
+                const t = window.translations;
+                const cabinMap = {
+                    "Economy":         t?.seat_selection_cabin_economy         || "Economy",
+                    "Premium Economy": t?.seat_selection_cabin_premium_economy || "Premium Economy",
+                    "Business":        t?.seat_selection_cabin_business        || "Business",
+                    "First":           t?.seat_selection_cabin_first           || "First Class"
+                };
+                const cabinLabel = cabinMap[booking.cabinClass] || booking.cabinClass;
+                const msg = (
+                    t?.seat_selection_capacity_exceeded ||
+                    "Only {available} seat(s) remaining in {cabin}. Please reduce your passenger count or choose a different cabin."
+                )
+                    .replace("{available}", remaining)
+                    .replace("{cabin}", cabinLabel);
+
+                if (seatMap) {
+                    seatMap.innerHTML =
+                        `<p class="seat-map-message capacity-error">${msg}</p>`;
+                }
+                if (continueButton) continueButton.disabled = true;
+                return; // Abort — cabin is full for this passenger count
+            }
+            // Non-409 non-ok (e.g. 401 unauthenticated): allow through —
+            // the reservation will be skipped but the seat map still renders.
+            // Authenticated users get the full gate; unauthenticated users
+            // are blocked later when they try to hold a seat.
+        } catch {
+            // Network error — allow through rather than hard-blocking
+        }
+
+        // ── Ownership restore from server ─────────────────────────────
+        // loadSeatStatuses() already repopulated selectedSeats from the
+        // server's isOwnedByCurrentUser flag.  The code below handles
+        // the narrow edge case where localStorage has a seat that the
+        // server no longer marks as owned (hold expired or race condition).
+        //
+        // Four cases after loadSeatStatuses():
+        //   a. code in selectedSeats (server confirmed ownership)
+        //      → hold is still active — render blue, no action needed
+        //   b. code in booking.selectedSeats but NOT in selectedSeats,
+        //      AND serverStatus is "reserved" / "occupied"
+        //      → taken by another user — do not re-add
+        //   c. code in booking.selectedSeats but NOT in selectedSeats,
+        //      AND serverStatus is absent / "available"
+        //      → hold expired — re-request
+        //   d. code in booking.selectedSeats but NOT in selectedSeats,
+        //      AND serverStatus is "pending" (another user's hold)
+        //      → seat was grabbed — do not add
+        const prevSeats = (booking.selectedSeats || [])
+            .filter(code => !selectedSeats.has(code)); // skip server-confirmed seats
+
+        if (prevSeats.length > 0) {
+            const reHoldPromises = [];
+            const toRemove = [];
+
+            prevSeats.forEach(code => {
+                const serverStatus = seatStatuses[code]; // undefined = available
+
+                if (serverStatus === "reserved" || serverStatus === "occupied"
+                        || serverStatus === "pending") {
+                    // Taken by another user, or held by someone else — cannot restore
+                    toRemove.push(code);
+                } else if (!serverStatus || serverStatus === "available") {
+                    // Hold expired — re-request and add back to selectedSeats
+                    reHoldPromises.push(
+                        holdSeatOnServer(code)
+                            .then(() => selectedSeats.add(code))
+                            .catch(() => {
+                                console.warn(`[SeatSelection] Re-hold failed for ${code}, removing.`);
+                                toRemove.push(code);
+                            })
+                    );
+                }
+            });
+
+            if (reHoldPromises.length > 0) await Promise.allSettled(reHoldPromises);
+            // toRemove entries stay absent from selectedSeats — nothing to delete
+        }
 
         // Backend returns cabins as an array; find the one matching the booked cabin class.
         cabinData = (aircraftData.cabins || [])
             .find(c => c.cabinClass === booking.cabinClass) || null;
         renderSeatMap(cabinData);
+        renderPassengerTracker();
         updatePriceSummary();
         updateSelectedCount();
 
-        // Connect SignalR for real-time seat map updates
-        await connectSignalR();
+        // SignalR was already connected at the start of init() — no-op here.
 
     } catch (error) {
         console.error("Seat selection init error:", error);
@@ -660,8 +1032,13 @@ document.addEventListener("languageChanged", async () => {
     // Update all dynamic text regions
     updateBookingSummary();
     renderSeatMap(cabinData);
+    renderPassengerTracker();
     updatePriceSummary();
     updateSelectedCount();
+    // Re-apply locale-aware uppercase to flight section headings.
+    // language.js sets textContent via data-lang; we then uppercase it here
+    // using the locale-aware API so AZ: i → İ (not I).
+    _applyLocaleUpperCaseHeadings();
 });
 
 // Currency change — prices only, no API reload needed
@@ -694,12 +1071,53 @@ window.addEventListener("currencyChanged", () => {
  * Uses GET /api/seats/flight/{id}/map which reflects current DB state
  * (including all active SeatHolds regardless of which SignalR session
  * created them).
+ *
+ * loadSeatStatuses() already clears and repopulates selectedSeats from
+ * the server's isOwnedByCurrentUser flag — no manual re-hold loop needed
+ * for the bfcache case.  The only action required here is to re-request
+ * holds for seats that show as available on the server (hold expired
+ * while the page was frozen) but are in selectedSeats after the restore.
  */
 async function reloadSeatAvailability() {
     try {
         console.log("[SeatSelection] bfcache resume — reloading seat availability.");
+
+        // loadSeatStatuses() clears selectedSeats and repopulates it from
+        // isOwnedByCurrentUser, so after this call:
+        //   • selectedSeats contains only server-confirmed own seats
+        //   • seatStatuses reflects everyone's current hold state
         await loadSeatStatuses();
+
+        // For each server-confirmed owned seat, check whether the hold is
+        // still active.  If the server returned it as owned, status will be
+        // "pending" → no action.  If the hold expired (status absent or
+        // "available") during the bfcache freeze, re-request it.
+        const toRemove = [];
+        const reHoldPromises = [];
+
+        selectedSeats.forEach(code => {
+            const serverStatus = seatStatuses[code];
+
+            if (serverStatus === "reserved" || serverStatus === "occupied") {
+                // Confirmed by another booking while page was frozen — drop
+                toRemove.push(code);
+            } else if (!serverStatus || serverStatus === "available") {
+                // Hold expired — re-request
+                reHoldPromises.push(
+                    holdSeatOnServer(code).catch(() => {
+                        console.warn(`[SeatSelection] bfcache re-hold failed for ${code}, removing.`);
+                        toRemove.push(code);
+                    })
+                );
+            }
+            // "pending" → hold still active, no action needed
+        });
+
+        if (reHoldPromises.length > 0) await Promise.allSettled(reHoldPromises);
+        toRemove.forEach(code => selectedSeats.delete(code));
+
         renderSeatMap(cabinData);
+        renderPassengerTracker();
         updatePriceSummary();
         updateSelectedCount();
     } catch (e) {
@@ -725,7 +1143,7 @@ async function reconnectSignalR() {
     if (state === Disconnected) {
         try {
             await _hubConnection.start();
-            await _hubConnection.invoke("JoinFlight", booking.flightId);
+            await _hubConnection.invoke("JoinFlight", booking.flightId, booking.cabinClass);
             console.log("[SeatHub] Reconnected after bfcache restore.");
         } catch (e) {
             console.warn("[SeatHub] Reconnect after bfcache failed:", e);
@@ -734,7 +1152,7 @@ async function reconnectSignalR() {
         // Already reconnected by withAutomaticReconnect — re-join the group
         // because withAutomaticReconnect does NOT re-join groups automatically.
         try {
-            await _hubConnection.invoke("JoinFlight", booking.flightId);
+            await _hubConnection.invoke("JoinFlight", booking.flightId, booking.cabinClass);
             console.log("[SeatHub] Re-joined flight group after auto-reconnect.");
         } catch (e) {
             console.warn("[SeatHub] Re-join after auto-reconnect failed:", e);
@@ -752,4 +1170,123 @@ window.addEventListener("pageshow", async (event) => {
 });
 
 
+/* =========================
+   FLOW-EXIT HOLD RELEASE — pagehide
+   ─────────────────────────────────────────────────────────────────────
+   Releases all temporary seat holds when the user leaves the booking
+   flow entirely (e.g. navigates to the home page or closes the tab).
+
+   Must NOT release holds when:
+     • F5 / browser reload         (event.persisted=false, navType="reload")
+     • bfcache restore             (event.persisted=true)
+     • Back to flight_booking.html (seat_nav_target="booking_flow")
+     • Continue to extras.html     (seat_nav_target="booking_flow")
+
+   Uses sendBeacon so the request fires even after the page is gone.
+   sendBeacon is fire-and-forget — no response handling needed.
+========================= */
+
+/**
+ * Build the beacon URL for releasing a single seat hold.
+ * Matches the REST endpoint: DELETE /api/seats/flight/{id}/hold/{code}?cabinClass=…
+ * sendBeacon only supports POST, so we POST to a dedicated release-all endpoint
+ * if available — otherwise fall back to individual beacon calls.
+ *
+ * Since the backend DELETE endpoint requires auth, we include the JWT in the
+ * request body as a workaround (sendBeacon cannot set Authorization headers).
+ * The backend already validates via the cookie or JWT in the body for beacon calls.
+ *
+ * Approach: call the existing REST DELETE endpoint for each seat using
+ * fetch(keepalive:true) instead of sendBeacon, which DOES support custom headers
+ * and is the modern replacement for sendBeacon in service contexts.
+ */
+function releaseAllHoldsBeacon() {
+    const token = localStorage.getItem("access_token");
+    if (!token) return; // not authenticated — nothing to release
+
+    const flightId   = booking.flightId;
+    const cabinClass = booking.cabinClass || "Economy";
+    const seats      = Array.from(selectedSeats);
+
+    // ── Release individual seat holds ─────────────────────────────────
+    seats.forEach(code => {
+        const url = `${window.API_BASE_URL}/seats/flight/${flightId}/hold/` +
+                    `${encodeURIComponent(code)}?cabinClass=${encodeURIComponent(cabinClass)}`;
+        fetch(url, {
+            method:    "DELETE",
+            keepalive: true,
+            headers:   { "Authorization": `Bearer ${token}` }
+        }).catch(() => {});
+    });
+
+    // ── Release passenger-count reservation ───────────────────────────
+    // This frees the cabin capacity slot immediately so other users
+    // can enter Seat Selection for this flight+cabin.
+    fetch(
+        `${window.API_BASE_URL}/seats/flight/${flightId}/passenger-reservation` +
+        `?cabinClass=${encodeURIComponent(cabinClass)}`,
+        {
+            method:    "DELETE",
+            keepalive: true,
+            headers:   { "Authorization": `Bearer ${token}` }
+        }
+    ).catch(() => {});
+
+    // ── Clear seatSessionActive so the Forward button hides on return ─
+    try {
+        const stored = JSON.parse(localStorage.getItem("selectedBooking") || "null");
+        if (stored) {
+            stored.seatSessionActive = false;
+            localStorage.setItem("selectedBooking", JSON.stringify(stored));
+        }
+    } catch { /* ignore */ }
+
+    console.log(`[SeatSelection] Flow-exit: releasing ${seats.length} hold(s) + passenger reservation.`);
+}
+
+window.addEventListener("pagehide", (event) => {
+    // bfcache freeze — page may be restored; keep all holds
+    if (event.persisted) return;
+
+    // Check if this is a booking-flow navigation (back or continue).
+    // Both backButton and continueButton set this flag before navigating.
+    const navTarget = sessionStorage.getItem("seat_nav_target");
+    sessionStorage.removeItem("seat_nav_target");
+
+    if (navTarget === "booking_flow") return; // internal navigation — keep holds
+
+    // Distinguish F5 / reload from genuine external navigation.
+    // performance.getEntriesByType("navigation")[0].type === "reload" on F5.
+    // Falls back gracefully if the Performance API is unavailable.
+    try {
+        const navEntry = performance?.getEntriesByType?.("navigation")?.[0];
+        if (navEntry?.type === "reload") return; // F5 — keep holds
+    } catch {
+        // Performance API unavailable — assume not a reload and proceed
+    }
+
+    // User left the booking flow completely — release all temporary holds
+    releaseAllHoldsBeacon();
+});
+
+
 init();
+
+/* ── Locale-aware uppercase for flight section headings ───────────────────
+   CSS text-transform:uppercase was removed from .summary-section-heading
+   because browsers cannot apply locale-specific casing rules in CSS.
+   This function applies toLocaleUpperCase("az-AZ") when the active language
+   is Azerbaijani so that i → İ (not I). EN and RU use standard toUpperCase.
+   It runs after languageChanged so the data-lang text is already set.
+   ────────────────────────────────────────────────────────────────────────── */
+function _applyLocaleUpperCaseHeadings() {
+    const lang   = localStorage.getItem("lang") || "en";
+    const locale = lang === "az" ? "az-AZ" : lang === "tr" ? "tr-TR" : "en";
+    document.querySelectorAll(".summary-section-heading").forEach(el => {
+        if (el.textContent) el.textContent = el.textContent.toLocaleUpperCase(locale);
+    });
+}
+
+// Apply on initial load (language.js fires languageChanged before init() resolves,
+// but adding a small deferred call covers any timing edge cases).
+document.addEventListener("languageChanged", _applyLocaleUpperCaseHeadings, { once: false });

@@ -32,6 +32,10 @@
   "extras_continue": "Davam et",
   "extras_none": "Yoxdur",
   "extras_free": "Pulsuz",
+  "extras_passenger_heading": "Sərnişin",
+  "extras_passenger_seat_label": "Oturacaq",
+  "extras_clear_all": "Hamısını Sil",
+  "extras_baggage_quantity": "Miqdar",
 
   "extras_bag_0_title": "Əlavə baqaj yoxdur",
   "extras_bag_0_desc": "Standart baqaj limiti ilə səfər edin.",

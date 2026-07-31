@@ -3,6 +3,10 @@ namespace Eiphorus.Application.DTOs.Bookings;
 /// <summary>
 /// Checkout aşamasında rezervasyon oluşturma isteği DTO'su.
 /// Frontend check_out.js'deki selectedBooking (localStorage) yapısından beslenir.
+///
+/// PassengerExtras: per-passenger extra assignments (new model).
+/// The legacy single-ID fields (BaggageOptionId, MealOptionId, AssistanceOptionId)
+/// are kept for backward compatibility but are ignored when PassengerExtras is present.
 /// </summary>
 public class CreateBookingRequest
 {
@@ -11,25 +15,62 @@ public class CreateBookingRequest
     /// <summary>"Economy", "Premium Economy", "Business", "First"</summary>
     public string CabinClass    { get; set; } = string.Empty;
 
-    /// <summary>"one-way" veya "round-trip"</summary>
+    /// <summary>"one-way" or "round-trip"</summary>
     public string TripType      { get; set; } = string.Empty;
 
-    public int     PassengerCount  { get; set; } = 1;
+    public int      PassengerCount { get; set; } = 1;
     public DateOnly DepartureDate  { get; set; }
     public DateOnly? ReturnDate    { get; set; }
 
-    /// <summary>Seçilen koltuk kodu. Örn: "3C". Seçilmemişse null.</summary>
+    /// <summary>Selected seat code(s). Comma-separated when multiple. Null if not selected.</summary>
     public string? SelectedSeat     { get; set; }
 
     /// <summary>"Standard", "Window", "Aisle", "Middle", "ExtraLegroom"</summary>
     public string? SelectedSeatType { get; set; }
 
-    /// <summary>Seçilen bagaj option ID'si. Örn: "bag_20"</summary>
+    // ── Per-passenger extras (new model) ─────────────────────────────
+    /// <summary>
+    /// Per-passenger extra selections. One entry per passenger (0-indexed).
+    /// When this list is non-empty the legacy fields below are ignored.
+    /// </summary>
+    public List<PassengerExtrasRequest> PassengerExtras { get; set; } = new();
+
+    // ── Legacy single-option fields (kept for backward compat) ────────
+    /// <summary>Baggage ExtraOption ID for all passengers (legacy).</summary>
     public int? BaggageOptionId    { get; set; }
 
-    /// <summary>Seçilen yemek option ID'si. Örn: meal_vegetarian</summary>
+    /// <summary>Meal ExtraOption ID for all passengers (legacy).</summary>
     public int? MealOptionId       { get; set; }
 
-    /// <summary>Seçilen yardım option ID'si. Örn: assist_wheelchair</summary>
+    /// <summary>Assistance ExtraOption ID for all passengers (legacy).</summary>
+    public int? AssistanceOptionId { get; set; }
+}
+
+/// <summary>
+/// Extra selections for one passenger, identified by 0-based index.
+/// </summary>
+public class PassengerExtrasRequest
+{
+    /// <summary>0-based passenger index matching the seat selection order.</summary>
+    public int PassengerIndex { get; set; }
+
+    /// <summary>
+    /// Baggage ExtraOption IDs selected for this passenger.
+    /// Multiple values allowed (e.g. 20 kg + 32 kg bags).
+    /// </summary>
+    public List<int> BaggageOptionIds { get; set; } = new();
+
+    /// <summary>
+    /// Meal ExtraOption ID for this passenger.
+    /// Null means no meal selected.
+    /// Only one meal per passenger is allowed — validated by the service.
+    /// </summary>
+    public int? MealOptionId { get; set; }
+
+    /// <summary>
+    /// Assistance ExtraOption ID for this passenger.
+    /// Null means no assistance selected.
+    /// Only one assistance per passenger is allowed — validated by the service.
+    /// </summary>
     public int? AssistanceOptionId { get; set; }
 }

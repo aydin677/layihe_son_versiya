@@ -12,10 +12,12 @@ public interface ISeatRealtimeService
 {
     /// <summary>
     /// Place a temporary hold on a seat for a user/connection.
+    /// cabinClass isolates holds so Economy 1A and Business 1A are independent.
     /// Fails if the seat is already Pending, Reserved, or Occupied.
     /// </summary>
     Task<HoldResult> HoldSeatAsync(
         int    flightId,
+        string cabinClass,
         string seatCode,
         string userId,
         string connectionId,
@@ -27,6 +29,7 @@ public interface ISeatRealtimeService
     /// </summary>
     Task ReleaseHoldAsync(
         int    flightId,
+        string cabinClass,
         string seatCode,
         string userId,
         CancellationToken ct = default);
@@ -62,8 +65,62 @@ public interface ISeatRealtimeService
     /// Returns the live seat map for a flight + cabin class.
     /// Status reflects holds (Pending), reservations (Reserved/Occupied),
     /// and available seats.
+    /// When <paramref name="currentUserId"/> is provided, seats held by that
+    /// user have <see cref="SeatStatusDto.IsOwnedByCurrentUser"/> = true so
+    /// the frontend can distinguish blue (own) from yellow (other) without
+    /// storing ownership in the browser.
     /// </summary>
     Task<IEnumerable<SeatStatusDto>> GetSeatMapAsync(
+        int    flightId,
+        string cabinClass,
+        string? currentUserId = null,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Counts seats whose current Status is Available for a flight + cabin class.
+    /// Subtracts both confirmed reservations (Reserved) and active holds (Pending)
+    /// so the result reflects real-time demand, not the stale Flight.AvailableSeats column.
+    /// </summary>
+    Task<int> CountAvailableSeatsAsync(
+        int    flightId,
+        string cabinClass,
+        CancellationToken ct = default);
+
+    // ── Passenger-count reservation (cabin capacity gate) ─────────────────────
+
+    /// <summary>
+    /// Reserve a passenger count for a user entering Seat Selection.
+    /// Called the moment the user successfully enters the cabin — before any seat is clicked.
+    /// Replaces any existing active reservation for the same user/flight/cabin.
+    /// Returns false when the cabin cannot accommodate the requested count.
+    /// </summary>
+    Task<(bool Success, int Remaining)> ReservePassengersAsync(
+        int    flightId,
+        string cabinClass,
+        string userId,
+        int    passengerCount,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Release the passenger-count reservation for a user.
+    /// Called when the user starts a new seat-selection session (Select Flight)
+    /// or abandons the booking flow completely.
+    /// No-op if no active reservation exists.
+    /// </summary>
+    Task ReleasePassengerReservationAsync(
+        int    flightId,
+        string cabinClass,
+        string userId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns how many passengers can still enter this cabin right now.
+    ///   remaining = CabinCapacity
+    ///             − sum(active CabinPassengerReservation.PassengerCount)
+    ///             − count(seats in Reserved/Occupied status)
+    /// This is the authoritative pre-entry capacity check.
+    /// </summary>
+    Task<int> GetRemainingCabinCapacityAsync(
         int    flightId,
         string cabinClass,
         CancellationToken ct = default);

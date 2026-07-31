@@ -129,6 +129,124 @@
 
                     </div>
 
+                    <!-- DEPARTURE FLIGHT heading — shown only for round-trip -->
+
+                    <div id="summaryDepartureHeading" class="summary-section-heading" data-lang="flight_results_departure_flight" style="display:none;"></div>
+
+                    <div class="summary-return-grid" id="summaryDepartureGrid">
+
+                        <!-- Departure airport -->
+                        <div class="summary-item">
+
+                            <span data-lang="flight_card_dep_heading"></span>
+
+                            <strong id="summaryDepAirport"></strong>
+
+                        </div>
+
+                        <div class="summary-item">
+
+                            <span data-lang="seat_selection_departure_date"></span>
+
+                            <strong id="summaryDepDate"></strong>
+
+                        </div>
+
+                        <div class="summary-item" id="summaryDepTimeItem" style="display:none;">
+
+                            <span data-lang="seat_selection_departure_time"></span>
+
+                            <strong id="summaryDepTime"></strong>
+
+                        </div>
+
+                        <!-- Arrival airport -->
+                        <div class="summary-item">
+
+                            <span data-lang="flight_card_arr_heading"></span>
+
+                            <strong id="summaryArrAirport"></strong>
+
+                        </div>
+
+                        <div class="summary-item" id="summaryArrDateItem" style="display:none;">
+
+                            <span data-lang="seat_selection_arrival_date"></span>
+
+                            <strong id="summaryArrDate"></strong>
+
+                        </div>
+
+                        <div class="summary-item" id="summaryArrTimeItem" style="display:none;">
+
+                            <span data-lang="seat_selection_arrival_time"></span>
+
+                            <strong id="summaryArrTime"></strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RETURN FLIGHT — shown only for round-trip -->
+
+                    <div id="summaryReturnSection" style="display:none;">
+
+                        <div class="summary-section-heading" data-lang="flight_results_return_flight"></div>
+
+                        <div class="summary-return-grid">
+
+                            <div class="summary-item">
+
+                                <span data-lang="flight_card_dep_heading"></span>
+
+                                <strong id="summaryRetDepAirport"></strong>
+
+                            </div>
+
+                            <div class="summary-item">
+
+                                <span data-lang="seat_selection_departure_date"></span>
+
+                                <strong id="summaryRetDepDate"></strong>
+
+                            </div>
+
+                            <div class="summary-item">
+
+                                <span data-lang="seat_selection_departure_time"></span>
+
+                                <strong id="summaryRetDepTime"></strong>
+
+                            </div>
+
+                            <div class="summary-item">
+
+                                <span data-lang="flight_card_arr_heading"></span>
+
+                                <strong id="summaryRetArrAirport"></strong>
+
+                            </div>
+
+                            <div class="summary-item">
+
+                                <span data-lang="seat_selection_arrival_date"></span>
+
+                                <strong id="summaryRetArrDate"></strong>
+
+                            </div>
+
+                            <div class="summary-item">
+
+                                <span data-lang="seat_selection_arrival_time"></span>
+
+                                <strong id="summaryRetArrTime"></strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
                 </div>
 
             </section>
@@ -174,6 +292,9 @@
                     </div>
 
                 </div>
+
+                <!-- PASSENGER TRACKER — rendered by JS; one row per passenger -->
+                <div id="passengerTracker" class="passenger-tracker"></div>
 
                 <div id="seatMap">
 
@@ -232,6 +353,9 @@
     <script src="../../scripts/services/currencyService.js"></script>
 
     <script src="../../scripts/components/currencySelector.js"></script>
+
+    <!-- BOOKING SESSION — inactivity timer -->
+    <script src="../../scripts/services/bookingSession.js"></script>
 
     <!-- SIGNALR — real-time seat status updates -->
     <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>

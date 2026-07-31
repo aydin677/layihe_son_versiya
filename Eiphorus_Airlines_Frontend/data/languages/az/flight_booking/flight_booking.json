@@ -1,5 +1,4 @@
 {
-  "flight_results_back": "Geri",
   "flight_results_title": "Uçuş Rezervasiyası",
   "flight_results_subtitle": "Səyahət məlumatlarınızı nəzərdən keçirin və sizə ən uyğun uçuşu seçin.",
 
@@ -10,7 +9,7 @@
   "flight_results_from": "Haradan",
   "flight_results_to": "Haraya",
   "flight_results_departure": "Gediş tarixi",
-  "flight_results_return": "Qayıdış tarixi",
+  "flight_results_return": "Gəliş tarixi",
   "flight_results_passengers": "Sərnişinlər",
   "flight_results_cabin_class": "Kabin sinfi",
 
@@ -45,9 +44,12 @@
 
   "flight_results_departure_date": "Gediş tarixi",
   "flight_results_departure_time": "Gediş saatı",
-  "flight_results_arrival_time": "Gəliş saatı",
-
+  "flight_results_arrival_time": "Çatma saatı",
+  "flight_results_arrival_date": "Çatma tarixi",
+  "flight_results_departure_timezone": "Gediş vaxt zonası",
+  "flight_results_arrival_timezone": "Gəliş vaxt zonası",
   "flight_results_return_date": "Qayıdış tarixi",
+
   "flight_results_return_time": "Qayıdış saatı",
 
   "flight_results_duration": "Müddət",
@@ -66,6 +68,11 @@
   "flight_results_passenger_multiplier": "×",
 
   "flight_results_select_flight": "Uçuşu seç",
+  "flight_results_forward": "Oturacaq Seçiminə Davam Et",
+  "flight_results_capacity_exceeded": "1) {cabin} sinfində yalnız {available} boş oturacaq qalıb. Sərnişin sayını azaldın və ya başqa kabin seçin. 2) Düyməyə təkrar klikləməyi sınayın.",
+  "flight_results_not_enough_seats": "Bu uçuş üçün {passengers} sərnişin üçün kifayət qədər boş oturacaq yoxdur.",
+  "flight_results_excess_seats_warning": "{excess} oturacaq yeni sərnişin sayınızdan artıqdır. Davam etmədən əvvəl {excess} oturacağı seçimdən çıxarın.",
+  "flight_results_hold_release_warning": "Bəzi oturacaq rezervasiyaları server tərəfindən vaxtında ləğv edilə bilmədi. Onlar avtomatik olaraq müddəti bitdikdə silinəcək.",
 
   "auth_modal_title": "Kimlik Təsdiqi Tələb Olunur",
   "auth_modal_message": "Uçuş seçimi və rezervasiya prosesini davam etdirmək üçün hesabınıza daxil olmalısınız. Hesabınız yoxdursa, əvvəlcə qeydiyyatdan keçməlisiniz.",
@@ -73,7 +80,25 @@
   "auth_modal_register": "Qeydiyyat",
   "auth_modal_close": "Bağla",
 
+  "flight_results_departure_flight": "Gediş uçuşu",
+  "flight_results_return_flight": "Gəliş uçuşu",
+  "flight_card_dep_heading": "Gediş",
+  "flight_card_arr_heading": "Çatma",
+
   "currency_azn": "AZN",
   "currency_usd": "USD",
-  "currency_eur": "EUR"
+  "currency_eur": "EUR",
+
+  "tz_Asia/Baku":        "Bakı vaxtı",
+  "tz_Europe/Istanbul":  "İstanbul vaxtı",
+  "tz_Asia/Dubai":       "Dubay vaxtı",
+  "tz_Asia/Abu_Dhabi":   "Əbu-Dabi vaxtı",
+  "tz_Europe/London":    "London vaxtı",
+  "tz_America/New_York": "Nyu-York vaxtı",
+  "tz_Europe/Berlin":    "Frankfurt vaxtı",
+  "tz_Asia/Qatar":       "Doha vaxtı",
+
+  "session_timeout_title":   "Rezervasiya Sessiyası Başa Çatdı",
+  "session_timeout_message": "5 dəqiqə ərzində heç bir fəaliyyət aşkar edilmədiyindən rezervasiya sessiyanız başa çatdı. Müvəqqəti oturacaq seçimləriniz, əlavələriniz və rezervasiya məlumatlarınız silindi. Zəhmət olmasa uçuşunuzu yenidən seçin.",
+  "session_timeout_ok":      "Tamam"
 }

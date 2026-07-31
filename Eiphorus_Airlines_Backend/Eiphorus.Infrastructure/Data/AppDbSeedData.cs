@@ -53,91 +53,91 @@ public static class AppDbSeedData
     {
         mb.Entity<Airport>().HasData(
             // 1. GYD - Baku, Azerbaijan
-            new Airport { Id = 1, Code = "GYD",
+            new Airport { Id = 1, Code = "GYD", TimeZoneId = "Asia/Baku",
                 NameAz = "Heydər Əliyev Beynəlxalq Hava Limanı", NameEn = "Heydar Aliyev International Airport", NameRu = "Международный аэропорт Гейдар Алиев",
                 CityAz = "Bakı", CityEn = "Baku", CityRu = "Баку",
                 CountryAz = "Azərbaycan", CountryEn = "Azerbaijan", CountryRu = "Азербайджан" },
             
             // 2. IST - Istanbul, Turkey
-            new Airport { Id = 2, Code = "IST",
+            new Airport { Id = 2, Code = "IST", TimeZoneId = "Europe/Istanbul",
                 NameAz = "İstanbul Hava Limanı", NameEn = "Istanbul Airport", NameRu = "Стамбульский аэропорт",
                 CityAz = "İstanbul", CityEn = "Istanbul", CityRu = "Стамбул",
                 CountryAz = "Türkiyə", CountryEn = "Turkey", CountryRu = "Турция" },
             
             // 3. SAW - Istanbul Sabiha Gokcen, Turkey
-            new Airport { Id = 3, Code = "SAW",
+            new Airport { Id = 3, Code = "SAW", TimeZoneId = "Europe/Istanbul",
                 NameAz = "Sabiha Gökçen Beynəlxalq Hava Limanı", NameEn = "Sabiha Gokcen International Airport", NameRu = "Международный аэропорт имени Сабихи Гёкчен",
                 CityAz = "İstanbul", CityEn = "Istanbul", CityRu = "Стамбул",
                 CountryAz = "Türkiyə", CountryEn = "Turkey", CountryRu = "Турция" },
             
             // 4. DXB - Dubai, UAE
-            new Airport { Id = 4, Code = "DXB",
+            new Airport { Id = 4, Code = "DXB", TimeZoneId = "Asia/Dubai",
                 NameAz = "Dubay Beynəlxalq Hava Limanı", NameEn = "Dubai International Airport", NameRu = "Международный аэропорт Дубай",
                 CityAz = "Dubay", CityEn = "Dubai", CityRu = "Дубай",
                 CountryAz = "BƏƏ", CountryEn = "United Arab Emirates", CountryRu = "Объединённые Арабские Эмираты" },
             
             // 5. AUH - Abu Dhabi, UAE
-            new Airport { Id = 5, Code = "AUH",
+            new Airport { Id = 5, Code = "AUH", TimeZoneId = "Asia/Abu_Dhabi",
                 NameAz = "Zayed Beynəlxalq Hava Limanı", NameEn = "Zayed International Airport", NameRu = "Международный аэропорт имени Заида",
                 CityAz = "Əbu-Dabi", CityEn = "Abu Dhabi", CityRu = "Абу-Даби",
                 CountryAz = "BƏƏ", CountryEn = "United Arab Emirates", CountryRu = "Объединённые Арабские Эмираты" },
             
             // 6. DOH - Doha, Qatar
-            new Airport { Id = 6, Code = "DOH",
+            new Airport { Id = 6, Code = "DOH", TimeZoneId = "Asia/Qatar",
                 NameAz = "Həməd Beynəlxalq Hava Limanı", NameEn = "Hamad International Airport", NameRu = "Международный аэропорт Хамад",
                 CityAz = "Doha", CityEn = "Doha", CityRu = "Доха",
                 CountryAz = "Qətər", CountryEn = "Qatar", CountryRu = "Катар" },
             
             // 7. FRA - Frankfurt, Germany
-            new Airport { Id = 7, Code = "FRA",
+            new Airport { Id = 7, Code = "FRA", TimeZoneId = "Europe/Berlin",
                 NameAz = "Frankfurt Hava Limanı", NameEn = "Frankfurt Airport", NameRu = "Аэропорт Франкфурт",
                 CityAz = "Frankfurt", CityEn = "Frankfurt", CityRu = "Франкфурт",
                 CountryAz = "Almaniya", CountryEn = "Germany", CountryRu = "Германия" },
             
             // 8. MUC - Munich, Germany
-            new Airport { Id = 8, Code = "MUC",
+            new Airport { Id = 8, Code = "MUC", TimeZoneId = "Europe/Berlin",
                 NameAz = "Münhen Beynəlxalq Hava Limanı", NameEn = "Munich International Airport", NameRu = "Международный аэропорт Мюнхен",
                 CityAz = "Münhen", CityEn = "Munich", CityRu = "Мюнхен",
                 CountryAz = "Almaniya", CountryEn = "Germany", CountryRu = "Германия" },
             
             // 9. CDG - Paris, France
-            new Airport { Id = 9, Code = "CDG",
+            new Airport { Id = 9, Code = "CDG", TimeZoneId = "Europe/Paris",
                 NameAz = "Şarl de Qoll Beynəlxalq Hava Limanı", NameEn = "Charles de Gaulle Airport", NameRu = "Международный аэропорт имени Шарля де Голля",
                 CityAz = "Paris", CityEn = "Paris", CityRu = "Париж",
                 CountryAz = "Fransa", CountryEn = "France", CountryRu = "Франция" },
             
             // 10. LHR - London, UK
-            new Airport { Id = 10, Code = "LHR",
+            new Airport { Id = 10, Code = "LHR", TimeZoneId = "Europe/London",
                 NameAz = "Hitrou Hava Limanı", NameEn = "Heathrow Airport", NameRu = "Аэропорт Хитроу",
                 CityAz = "London", CityEn = "London", CityRu = "Лондон",
                 CountryAz = "Böyük Britaniya", CountryEn = "United Kingdom", CountryRu = "Великобритания" },
             
             // 11. AMS - Amsterdam, Netherlands
-            new Airport { Id = 11, Code = "AMS",
+            new Airport { Id = 11, Code = "AMS", TimeZoneId = "Europe/Amsterdam",
                 NameAz = "Amsterdam Schiphol Hava Limanı", NameEn = "Amsterdam Schiphol Airport", NameRu = "Аэропорт Амстердам Схипхол",
                 CityAz = "Amsterdam", CityEn = "Amsterdam", CityRu = "Амстердам",
                 CountryAz = "Niderland", CountryEn = "Netherlands", CountryRu = "Нидерланды" },
             
             // 12. FCO - Rome, Italy
-            new Airport { Id = 12, Code = "FCO",
+            new Airport { Id = 12, Code = "FCO", TimeZoneId = "Europe/Rome",
                 NameAz = "Leonardo da Vinçi-Fiumicino Hava Limanı", NameEn = "Leonardo da Vinci–Fiumicino Airport", NameRu = "Аэропорт имени Леонардо да Винчи — Фьюмичино",
                 CityAz = "Roma", CityEn = "Rome", CityRu = "Рим",
                 CountryAz = "İtaliya", CountryEn = "Italy", CountryRu = "Италия" },
             
             // 13. BER - Berlin, Germany
-            new Airport { Id = 13, Code = "BER",
+            new Airport { Id = 13, Code = "BER", TimeZoneId = "Europe/Berlin",
                 NameAz = "Berlin Brandenburg Hava Limanı", NameEn = "Berlin Brandenburg Airport", NameRu = "Аэропорт Берлин-Бранденбург",
                 CityAz = "Berlin", CityEn = "Berlin", CityRu = "Берлин",
                 CountryAz = "Almaniya", CountryEn = "Germany", CountryRu = "Германия" },
             
             // 14. VIE - Vienna, Austria
-            new Airport { Id = 14, Code = "VIE",
+            new Airport { Id = 14, Code = "VIE", TimeZoneId = "Europe/Vienna",
                 NameAz = "Vyana Beynəlxalq Hava Limanı", NameEn = "Vienna International Airport", NameRu = "Венский международный аэропорт",
                 CityAz = "Vyana", CityEn = "Vienna", CityRu = "Вена",
                 CountryAz = "Avstriya", CountryEn = "Austria", CountryRu = "Австрия" },
             
             // 15. JFK - New York, USA
-            new Airport { Id = 15, Code = "JFK",
+            new Airport { Id = 15, Code = "JFK", TimeZoneId = "America/New_York",
                 NameAz = "Con Kennedi Beynəlxalq Hava Limanı", NameEn = "John F. Kennedy International Airport", NameRu = "Международный аэропорт имени Джона Кеннеди",
                 CityAz = "Nyu-York", CityEn = "New York", CityRu = "Нью-Йорк",
                 CountryAz = "ABŞ", CountryEn = "United States", CountryRu = "США" },
@@ -395,156 +395,189 @@ public static class AppDbSeedData
     }
 
 
-    // ── Flights - Simplified initial test data (5 flights only) ────────────
-    // Future flights will be added dynamically through Admin panel.
-    // These are only for initial system testing and demonstration.
+    // ── Flights — Initial demo dataset (6 flights, no separate return-leg rows) ─
+    // These 6 rows are development/testing seed data only.
+    // The Admin Panel will create, edit, schedule and remove production flights.
+    // This block can be safely replaced by admin-managed data without any
+    // architectural changes — it is purely initial demo content.
+    //
+    // Round Trip flights (EA102, EA201) carry their return leg on the SAME row
+    // via the Return* columns. There are NO separate EA102R / EA201R rows.
+    //
+    // Aircraft IDs : A320=1, A321=2, A350-900=7, B777-300ER=5, E190-E2=13
+    // Airport IDs  : GYD=1, IST=2, DXB=4, AUH=5, LHR=10, FRA=7, JFK=15
+    //
+    // Outbound DurationMinutes (actual flight time, UTC):
+    //   EA101          GYD(+4)09:00 → IST(+3)11:30   local 09:00→11:30  = 150 min  (2h 30m)
+    //   EA102          Round Trip product duration     = 150 min  (2h 30m)
+    //   EA201          DXB(+4)08:30 → LHR(+1)13:15   UTC 04:30→12:15   = 465 min  (7h 45m)
+    //   EA301          DXB(+4)10:00 → AUH(+4)11:10   UTC 06:00→07:10  =  70 min
+    //   EA401          IST(+3)09:30 → JFK(-4)13:20   UTC 06:30→17:20  = 650 min
+    //   EA501          LHR(+1)09:45 → FRA(+2)12:15   UTC 08:45→10:15  =  90 min
+    //
+    // Return DurationMinutes:
+    //   EA102-ret      IST(+3)13:00 → GYD(+4)16:30   UTC 10:00→12:30  = 150 min
+    //   EA201-ret      LHR(+1)10:00 → DXB(+4)20:45   UTC 09:00→16:45  = 465 min
     private static void SeedFlights(ModelBuilder mb)
     {
-        // Aircraft IDs: A320=1, A321=2, A330=3, B737-800=4, B777-300ER=5, B787-9=6, A350-900=7, A380-800=8, E190-E2=13
-        // Airport IDs: GYD=1, IST=2, SAW=3, DXB=4, AUH=5, DOH=6, FRA=7, AMS=8, CDG=9, LHR=10, JFK=15
-
         static TimeOnly T(string t) => TimeOnly.Parse(t);
+        static DateOnly D(int y, int m, int d) => new DateOnly(y, m, d);
 
         mb.Entity<Flight>().HasData(
-            // ── Flight 1: GYD → IST (One Way) ──────────────────────────
+
+            // ── EA101: GYD → IST  (One Way) ────────────────────────────
             new Flight
             {
-                Id = 1,
-                Airline = "Eiphorus Airlines",
-                FlightNumber = "EA101",
-                RouteFrom = "GYD",
-                RouteTo = "IST",
-                DepartureTime = T("09:00"),
-                ArrivalTime = T("11:30"),
-                DurationMinutes = 150,
-                FlightDate = new DateOnly(2026, 8, 20),
-                PriceCurrency = "USD",
-                PriceEconomy = 120,
-                PriceBusiness = 350,
-                TripType = TripType.OneWay,
-                AircraftId = 1, // Airbus A320
-                DepartureAirportId = 1, // GYD
-                ArrivalAirportId = 2, // IST
-                Stops = 0,
-                Status = FlightStatus.Scheduled
+                Id                 = 1,
+                Airline            = "Eiphorus Airlines",
+                FlightNumber       = "EA101",
+                RouteFrom          = "GYD",
+                RouteTo            = "IST",
+                DepartureTime      = T("09:00"),
+                ArrivalTime        = T("11:30"),
+                DurationMinutes    = 210,
+                FlightDate         = D(2026, 8, 20),
+                PriceCurrency      = "USD",
+                PriceEconomy       = 120,
+                PriceBusiness      = 350,
+                TripType           = TripType.OneWay,
+                AircraftId         = 1,   // Airbus A320
+                DepartureAirportId = 1,   // GYD
+                ArrivalAirportId   = 2,   // IST
+                Stops              = 0,
+                Status             = FlightStatus.Scheduled
+                // Return leg fields: null (One Way)
             },
 
-            // ── Flight 2: DXB → LHR (Outbound of Round Trip) ───────────
+            // ── EA102: GYD ↔ IST  (Round Trip — return leg embedded) ───
             new Flight
             {
-                Id = 2,
-                Airline = "Eiphorus Airlines",
-                FlightNumber = "EA201",
-                RouteFrom = "DXB",
-                RouteTo = "LHR",
-                DepartureTime = T("02:30"),
-                ArrivalTime = T("07:00"),
-                DurationMinutes = 450,
-                FlightDate = new DateOnly(2026, 8, 25),
-                PriceCurrency = "USD",
-                PriceEconomy = 450,
-                PriceBusiness = 1200,
-                PriceFirst = 2500,
-                TripType = TripType.RoundTrip,
-                AircraftId = 5, // Boeing 777
-                DepartureAirportId = 4, // DXB
-                ArrivalAirportId = 10, // LHR
-                Stops = 0,
-                Status = FlightStatus.Scheduled
+                Id                 = 2,
+                Airline            = "Eiphorus Airlines",
+                FlightNumber       = "EA102",
+                RouteFrom          = "GYD",
+                RouteTo            = "IST",
+                DepartureTime      = T("09:00"),
+                ArrivalTime        = T("10:30"),   // IST — consistent with 2h 30m duration (UTC math)
+                DurationMinutes    = 150,   // 2h 30m — round-trip product duration
+                FlightDate         = D(2026, 8, 20),
+                PriceCurrency      = "USD",
+                PriceEconomy       = 130,
+                PriceBusiness      = 370,
+                TripType           = TripType.RoundTrip,
+                AircraftId         = 1,   // Airbus A320
+                DepartureAirportId = 1,   // GYD
+                ArrivalAirportId   = 2,   // IST
+                Stops              = 0,
+                Status             = FlightStatus.Scheduled,
+                // Return leg: IST(+3) 13:00 → GYD(+4) 16:30  on 2026-08-27  (same 2h 30m product duration)
+                ReturnFlightDate         = D(2026, 8, 27),
+                ReturnDepartureTime      = T("13:00"),
+                ReturnArrivalTime        = T("16:30"),
+                ReturnDurationMinutes    = 150,
+                ReturnDepartureAirportId = 2,   // IST
+                ReturnArrivalAirportId   = 1    // GYD
             },
 
-            // ── Flight 2 Return: LHR → DXB (Return of Round Trip) ──────
+            // ── EA201: DXB ↔ LHR  (Round Trip — return leg embedded) ───
             new Flight
             {
-                Id = 3,
-                Airline = "Eiphorus Airlines",
-                FlightNumber = "EA201R",
-                RouteFrom = "LHR",
-                RouteTo = "DXB",
-                DepartureTime = T("14:00"),
-                ArrivalTime = T("23:30"),
-                DurationMinutes = 450,
-                FlightDate = new DateOnly(2026, 9, 1),
-                PriceCurrency = "USD",
-                PriceEconomy = 450,
-                PriceBusiness = 1200,
-                PriceFirst = 2500,
-                TripType = TripType.RoundTrip,
-                AircraftId = 5, // Boeing 777
-                DepartureAirportId = 10, // LHR
-                ArrivalAirportId = 4, // DXB
-                Stops = 0,
-                Status = FlightStatus.Scheduled
+                Id                 = 3,
+                Airline            = "Eiphorus Airlines",
+                FlightNumber       = "EA201",
+                RouteFrom          = "DXB",
+                RouteTo            = "LHR",
+                DepartureTime      = T("08:30"),
+                ArrivalTime        = T("13:15"),
+                DurationMinutes    = 465,
+                FlightDate         = D(2026, 8, 25),
+                PriceCurrency      = "USD",
+                PriceEconomy       = 450,
+                PriceBusiness      = 1200,
+                PriceFirst         = 2500,
+                TripType           = TripType.RoundTrip,
+                AircraftId         = 5,   // Boeing 777-300ER
+                DepartureAirportId = 4,   // DXB
+                ArrivalAirportId   = 10,  // LHR
+                Stops              = 0,
+                Status             = FlightStatus.Scheduled,
+                // Return leg: LHR(+1) 10:00 → DXB(+4) 20:45  on 2026-09-01
+                ReturnFlightDate         = D(2026, 9, 1),
+                ReturnDepartureTime      = T("10:00"),
+                ReturnArrivalTime        = T("20:45"),
+                ReturnDurationMinutes    = 465,
+                ReturnDepartureAirportId = 10,  // LHR
+                ReturnArrivalAirportId   = 4    // DXB
             },
 
-            // ── Flight 3: DXB → AUH (One Way) ──────────────────────────
+            // ── EA301: DXB → AUH  (One Way) ────────────────────────────
             new Flight
             {
-                Id = 4,
-                Airline = "Eiphorus Airlines",
-                FlightNumber = "EA301",
-                RouteFrom = "DXB",
-                RouteTo = "AUH",
-                DepartureTime = T("10:00"),
-                ArrivalTime = T("10:50"),
-                DurationMinutes = 50,
-                FlightDate = new DateOnly(2026, 8, 28),
-                PriceCurrency = "USD",
-                PriceEconomy = 80,
-                PriceBusiness = 150,
-                TripType = TripType.OneWay,
-                AircraftId = 13, // Embraer E190
-                DepartureAirportId = 4, // DXB
-                ArrivalAirportId = 5, // AUH
-                Stops = 0,
-                Status = FlightStatus.Scheduled
+                Id                 = 4,
+                Airline            = "Eiphorus Airlines",
+                FlightNumber       = "EA301",
+                RouteFrom          = "DXB",
+                RouteTo            = "AUH",
+                DepartureTime      = T("10:00"),
+                ArrivalTime        = T("11:10"),
+                DurationMinutes    = 70,
+                FlightDate         = D(2026, 8, 28),
+                PriceCurrency      = "USD",
+                PriceEconomy       = 80,
+                PriceBusiness      = 150,
+                TripType           = TripType.OneWay,
+                AircraftId         = 13,  // Embraer E190-E2
+                DepartureAirportId = 4,   // DXB
+                ArrivalAirportId   = 5,   // AUH
+                Stops              = 0,
+                Status             = FlightStatus.Scheduled
             },
 
-            // ── Flight 4: IST → JFK (One Way) ──────────────────────────
+            // ── EA401: IST → JFK  (One Way) ────────────────────────────
             new Flight
             {
-                Id = 5,
-                Airline = "Eiphorus Airlines",
-                FlightNumber = "EA401",
-                RouteFrom = "IST",
-                RouteTo = "JFK",
-                DepartureTime = T("11:30"),
-                ArrivalTime = T("15:30"),
-                DurationMinutes = 660,
-                FlightDate = new DateOnly(2026, 9, 5),
-                PriceCurrency = "USD",
-                PriceEconomy = 600,
-                PriceBusiness = 1800,
-                PriceFirst = 3500,
-                TripType = TripType.OneWay,
-                AircraftId = 7, // Airbus A350
-                DepartureAirportId = 2, // IST
-                ArrivalAirportId = 15, // JFK
-                Stops = 0,
-                Status = FlightStatus.Scheduled
+                Id                 = 5,
+                Airline            = "Eiphorus Airlines",
+                FlightNumber       = "EA401",
+                RouteFrom          = "IST",
+                RouteTo            = "JFK",
+                DepartureTime      = T("09:30"),
+                ArrivalTime        = T("13:20"),
+                DurationMinutes    = 650,
+                FlightDate         = D(2026, 9, 5),
+                PriceCurrency      = "USD",
+                PriceEconomy       = 600,
+                PriceBusiness      = 1800,
+                PriceFirst         = 3500,
+                TripType           = TripType.OneWay,
+                AircraftId         = 7,   // Airbus A350-900
+                DepartureAirportId = 2,   // IST
+                ArrivalAirportId   = 15,  // JFK
+                Stops              = 0,
+                Status             = FlightStatus.Scheduled
             },
 
-            // ── Flight 5: LHR → FRA (One Way) ──────────────────────────
+            // ── EA501: LHR → FRA  (One Way) ────────────────────────────
             new Flight
             {
-                Id = 6,
-                Airline = "Eiphorus Airlines",
-                FlightNumber = "EA501",
-                RouteFrom = "LHR",
-                RouteTo = "FRA",
-                DepartureTime = T("08:15"),
-                ArrivalTime = T("10:45"),
-                DurationMinutes = 90,
-                FlightDate = new DateOnly(2026, 9, 10),
-                PriceCurrency = "USD",
-                PriceEconomy = 110,
-                PriceBusiness = 280,
-                TripType = TripType.OneWay,
-                AircraftId = 2, // Airbus A321
-                DepartureAirportId = 10, // LHR
-                ArrivalAirportId = 7, // FRA
-                Stops = 0,
-                Status = FlightStatus.Scheduled
+                Id                 = 6,
+                Airline            = "Eiphorus Airlines",
+                FlightNumber       = "EA501",
+                RouteFrom          = "LHR",
+                RouteTo            = "FRA",
+                DepartureTime      = T("09:45"),
+                ArrivalTime        = T("12:15"),
+                DurationMinutes    = 90,
+                FlightDate         = D(2026, 9, 10),
+                PriceCurrency      = "USD",
+                PriceEconomy       = 110,
+                PriceBusiness      = 280,
+                TripType           = TripType.OneWay,
+                AircraftId         = 2,   // Airbus A321
+                DepartureAirportId = 10,  // LHR
+                ArrivalAirportId   = 7,   // FRA
+                Stops              = 0,
+                Status             = FlightStatus.Scheduled
             }
         );
     }

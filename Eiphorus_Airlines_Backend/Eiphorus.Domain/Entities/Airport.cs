@@ -47,4 +47,13 @@ public class Airport
     public ICollection<Flight>         ArrivalFlights     { get; set; } = new List<Flight>();
     public ICollection<FlightSchedule> DepartureSchedules { get; set; } = new List<FlightSchedule>();
     public ICollection<FlightSchedule> ArrivalSchedules   { get; set; } = new List<FlightSchedule>();
+
+    /// <summary>
+    /// IANA time zone identifier for this airport's local timezone.
+    /// Examples: "Asia/Baku", "Europe/Istanbul", "America/New_York"
+    /// Used to compute accurate UTC offsets that respect DST transitions.
+    /// Frontend receives the pre-computed offset from FlightResponse;
+    /// this field is stored server-side for correct computation.
+    /// </summary>
+    public string TimeZoneId { get; set; } = "UTC";
 }

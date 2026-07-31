@@ -16,6 +16,7 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
         string toCode,
         DateOnly departureDate,
         CabinClass cabinClass,
+        TripType tripType,
         CancellationToken cancellationToken = default)
     {
         // Filter by status (only Scheduled and Delayed flights are bookable)
@@ -26,8 +27,11 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
             .Include(f => f.Aircraft)
             .Include(f => f.DepartureAirport)
             .Include(f => f.ArrivalAirport)
+            .Include(f => f.ReturnDepartureAirport)
+            .Include(f => f.ReturnArrivalAirport)
             .Where(f =>
                 bookableStatuses.Contains(f.Status) &&
+                f.TripType == tripType &&
                 f.RouteFrom == fromCode.ToUpperInvariant() &&
                 f.RouteTo == toCode.ToUpperInvariant() &&
                 f.FlightDate == departureDate)
@@ -55,8 +59,11 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
             .Include(f => f.Aircraft)
             .Include(f => f.DepartureAirport)
             .Include(f => f.ArrivalAirport)
+            .Include(f => f.ReturnDepartureAirport)
+            .Include(f => f.ReturnArrivalAirport)
             .Where(f =>
                 f.Status == FlightStatus.Scheduled &&
+                f.TripType == tripType &&
                 f.RouteFrom == fromCode.ToUpperInvariant() &&
                 f.RouteTo == toCode.ToUpperInvariant() &&
                 f.OperationStartDate <= departureDate &&
@@ -90,6 +97,8 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
             .Include(f => f.Aircraft)
             .Include(f => f.DepartureAirport)
             .Include(f => f.ArrivalAirport)
+            .Include(f => f.ReturnDepartureAirport)
+            .Include(f => f.ReturnArrivalAirport)
             .Where(f =>
                 f.FlightDate == flightDate &&
                 f.DepartureAirportId == departureAirportId &&
@@ -130,6 +139,8 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
             .Include(f => f.Aircraft)
             .Include(f => f.DepartureAirport)
             .Include(f => f.ArrivalAirport)
+            .Include(f => f.ReturnDepartureAirport)
+            .Include(f => f.ReturnArrivalAirport)
             .Where(f => f.Status == status)
             .ToListAsync(cancellationToken);
     }
@@ -141,6 +152,8 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
             .Include(f => f.Aircraft)
             .Include(f => f.DepartureAirport)
             .Include(f => f.ArrivalAirport)
+            .Include(f => f.ReturnDepartureAirport)
+            .Include(f => f.ReturnArrivalAirport)
             .FirstOrDefaultAsync(f => f.FlightNumber == flightNumber, cancellationToken);
 
     public override async Task<IEnumerable<Flight>> GetAllAsync(
@@ -149,6 +162,8 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
             .Include(f => f.Aircraft)
             .Include(f => f.DepartureAirport)
             .Include(f => f.ArrivalAirport)
+            .Include(f => f.ReturnDepartureAirport)
+            .Include(f => f.ReturnArrivalAirport)
             .ToListAsync(cancellationToken);
 
     public override async Task<Flight?> GetByIdAsync(
@@ -158,5 +173,7 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
             .Include(f => f.Aircraft)
             .Include(f => f.DepartureAirport)
             .Include(f => f.ArrivalAirport)
+            .Include(f => f.ReturnDepartureAirport)
+            .Include(f => f.ReturnArrivalAirport)
             .FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
 }

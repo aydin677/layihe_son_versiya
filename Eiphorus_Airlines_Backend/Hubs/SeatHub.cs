@@ -7,18 +7,21 @@ namespace Eiphorus_Airlines.Hubs;
 /// <summary>
 /// SignalR hub for real-time seat map updates.
 ///
-/// Client groups: "flight-{flightId}"
-///   - Join via JoinFlight(flightId)
-///   - Leave via LeaveFlight(flightId) or auto on disconnect
+/// Client groups: "flight-{flightId}-{cabinClass}"  (e.g. "flight-3-economy")
+///   - Join via JoinFlight(flightId, cabinClass)
+///   - Leave via LeaveFlight(flightId, cabinClass) or auto on disconnect
 ///
 /// Server → Client messages:
-///   SeatStatusChanged: { flightId, seatCode, status }
+///   SeatStatusChanged: { flightId, cabinClass, seatCode, status }
 ///
 /// Client → Server calls:
-///   JoinFlight(flightId)
-///   LeaveFlight(flightId)
-///   HoldSeat(flightId, seatCode)
-///   ReleaseSeat(flightId, seatCode)
+///   JoinFlight(flightId, cabinClass)
+///   LeaveFlight(flightId, cabinClass)
+///   HoldSeat(flightId, cabinClass, seatCode)
+///   ReleaseSeat(flightId, cabinClass, seatCode)
+///
+/// Cabin isolation: Economy and Business users on the same flight are in
+/// separate SignalR groups and never receive each other's seat events.
 /// </summary>
 [Authorize]
 public class SeatHub : Hub
@@ -32,19 +35,23 @@ public class SeatHub : Hub
 
     // ── Group management ──────────────────────────────────────────────
 
-    public async Task JoinFlight(int flightId)
+    /// <summary>Join the cabin-scoped seat map group for a flight.</summary>
+    public async Task JoinFlight(int flightId, string cabinClass)
     {
-        await Groups.AddToGroupAsync(Context.ConnectionId, $"flight-{flightId}");
+        var group = GroupName(flightId, cabinClass);
+        await Groups.AddToGroupAsync(Context.ConnectionId, group);
     }
 
-    public async Task LeaveFlight(int flightId)
+    /// <summary>Leave the cabin-scoped seat map group for a flight.</summary>
+    public async Task LeaveFlight(int flightId, string cabinClass)
     {
-        await Groups.RemoveFromGroupAsync(Context.ConnectionId, $"flight-{flightId}");
+        var group = GroupName(flightId, cabinClass);
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, group);
     }
 
     // ── Seat actions ──────────────────────────────────────────────────
 
-    public async Task HoldSeat(int flightId, string seatCode)
+    public async Task HoldSeat(int flightId, string cabinClass, string seatCode)
     {
         var userId = GetUserId();
         if (userId is null)
@@ -54,18 +61,19 @@ public class SeatHub : Hub
         }
 
         var result = await _seatService.HoldSeatAsync(
-            flightId, seatCode, userId, Context.ConnectionId);
+            flightId, cabinClass, seatCode, userId, Context.ConnectionId);
 
         if (!result.Success)
-            await Clients.Caller.SendAsync("HoldFailed", new { seatCode, reason = result.Message });
+            await Clients.Caller.SendAsync("HoldFailed",
+                new { seatCode, cabinClass, reason = result.Message });
     }
 
-    public async Task ReleaseSeat(int flightId, string seatCode)
+    public async Task ReleaseSeat(int flightId, string cabinClass, string seatCode)
     {
         var userId = GetUserId();
         if (userId is null) return;
 
-        await _seatService.ReleaseHoldAsync(flightId, seatCode, userId);
+        await _seatService.ReleaseHoldAsync(flightId, cabinClass, seatCode, userId);
     }
 
     // ── Lifecycle ─────────────────────────────────────────────────────
@@ -81,17 +89,20 @@ public class SeatHub : Hub
         //     the user reconnects — causing flickering and incorrect state.
         //   - Holds have an ExpiresAtUtc field. SeatRealtimeService expires
         //     them lazily on the next hold/map request for the same flight.
-        //     A background job can also sweep them periodically.
+        //     A background job also sweeps them periodically.
         //   - If the user genuinely abandons the page, the hold expires after
-        //     SeatHold:HoldMinutes (default 10 min) and becomes available again.
-        //
-        // If you want more aggressive cleanup, add a background hosted service
-        // that periodically calls ISeatRealtimeService.ExpireHoldsAsync() for
-        // all flights, rather than hooking into disconnect events.
+        //     SeatHold:HoldMinutes (default 15 min) and becomes available again.
         await base.OnDisconnectedAsync(exception);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Canonical SignalR group name: "flight-{id}-{cabin.toLower()}".
+    /// Must match the group name used in SignalRSeatBroadcaster.
+    /// </summary>
+    private static string GroupName(int flightId, string cabinClass)
+        => $"flight-{flightId}-{cabinClass.ToLowerInvariant()}";
 
     private string? GetUserId()
         => Context.User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;

@@ -1,20 +1,29 @@
 /* =========================
-   EXTRAS PAGE
+   EXTRAS PAGE — per-passenger model
    ─────────────────────────────────────────────────────────────────────
-   Architecture:
-   - All extra option data comes from backend GET /api/extras
-   - All prices are stored in USD (backend source of truth)
-   - CurrencyService converts USD → display currency at render time
-   - selectedBooking is NEVER modified to store converted prices
-   - basePrice / baseCurrency stay USD throughout the booking flow
+   Each passenger gets their own panel with three selection groups:
 
-   Option card localization:
-   - Backend sends EN title/description (source of truth for IDs)
-   - Frontend maps backend Id → localization key via EXTRA_KEY_MAP
-   - Falls back to backend title when key not found (forward-compatible)
+     Baggage    — single selection (radio); selected entry carries quantity (1–3)
+     Meal       — single selection (radio)
+     Assistance — single selection (radio)
 
-   Reads:  localStorage "selectedBooking"
-   Writes: selectedBooking.extras / extrasBaseTotal / totalBasePrice
+   State shape written to localStorage "selectedBooking":
+
+     booking.passengerExtras = [
+       {
+         passengerIndex: 0,
+         seat:      "12A",
+         baggage:   { id, title, price, quantity } | null,   // single item
+         meal:      { id, title, price }            | null,
+         assistance:{ id, title, price }            | null
+       },
+       …
+     ]
+
+     booking.extrasBaseTotal = sum of (baggage.price × baggage.quantity +
+                                       meal.price + assistance.price) across all pax
+
+   check_out.js reads extrasBaseTotal directly — no change required there.
 ========================= */
 
 
@@ -31,7 +40,7 @@ if (backButton) {
 
 
 /* =========================
-   GUARD — selectedBooking must exist
+   GUARD
 ========================= */
 const booking = JSON.parse(localStorage.getItem("selectedBooking"));
 
@@ -40,49 +49,113 @@ if (!booking || !booking.flightId) {
     throw new Error("No booking found — redirecting.");
 }
 
-// Initialise extras state if not yet set
-booking.extras ??= { baggage: null, meal: null, assistance: null };
+if (window.BookingSession) BookingSession.start();
+
+const passengerCount = parseInt(booking.passengers) || 1;
+
+// ── Seat source ───────────────────────────────────────────────────────
+function getSeatForPassenger(zeroBasedIndex) {
+    const assignments = booking.passengerSeatAssignments;
+    if (Array.isArray(assignments) && assignments.length > zeroBasedIndex) {
+        return assignments[zeroBasedIndex]?.seatNumber || "";
+    }
+    return (booking.selectedSeats || [])[zeroBasedIndex] || "";
+}
+
+const selectedSeats = Array.isArray(booking.passengerSeatAssignments) &&
+                      booking.passengerSeatAssignments.length > 0
+    ? booking.passengerSeatAssignments.map(a => a.seatNumber).filter(Boolean)
+    : (booking.selectedSeats || []);
+
+
+/* =========================
+   STATE INITIALISATION
+========================= */
+function normaliseBaggage(val) {
+    // Accept any old shape and normalise to single { id, title, price, quantity } | null
+    if (!val) return null;
+
+    // New shape already
+    if (!Array.isArray(val) && val.id !== undefined) {
+        return { id: val.id, title: val.title, price: val.price,
+                 quantity: Number(val.quantity) || 1 };
+    }
+
+    // Old array shape — take the first non-zero-price entry, or first entry
+    if (Array.isArray(val) && val.length > 0) {
+        const first = val.find(e => e?.id !== undefined && Number(e.price) > 0) || val[0];
+        const opt   = first?.option || (first?.id !== undefined ? first : null);
+        if (!opt) return null;
+        return { id: opt.id, title: opt.title, price: opt.price,
+                 quantity: Number(opt.quantity) || 1 };
+    }
+
+    return null;
+}
+
+function initPassengerExtras() {
+    if (Array.isArray(booking.passengerExtras) &&
+        booking.passengerExtras.length === passengerCount) {
+        // Refresh seat values and normalise baggage to new shape
+        booking.passengerExtras.forEach((entry, i) => {
+            entry.seat    = getSeatForPassenger(i) || entry.seat || "";
+            entry.baggage = normaliseBaggage(entry.baggage);
+        });
+        return booking.passengerExtras;
+    }
+
+    const arr = [];
+    for (let i = 0; i < passengerCount; i++) {
+        arr.push({
+            passengerIndex: i,
+            seat:           getSeatForPassenger(i),
+            baggage:        null,
+            meal:           null,
+            assistance:     null
+        });
+    }
+
+    // Migrate old flat extras shape → passenger 0
+    const old = booking.extras;
+    if (old && arr.length > 0) {
+        const migrateOne = (val) => {
+            if (!val) return null;
+            if (val.option) return val.option;
+            if (val.id)     return val;
+            return null;
+        };
+        arr[0].baggage    = normaliseBaggage(old.baggage);
+        arr[0].meal       = migrateOne(old.meal)       || migrateOne(old._meal_compat)       || null;
+        arr[0].assistance = migrateOne(old.assistance) || migrateOne(old._assistance_compat) || null;
+    }
+
+    return arr;
+}
+
+booking.passengerExtras = initPassengerExtras();
 
 
 /* =========================
    LOCALIZATION KEY MAP
-   Maps backend ExtraOption.Id → { titleKey, descKey } in extras.json.
-   This is the bridge between hardcoded EN backend strings and the
-   multilingual frontend localization system.
-
-   When the backend gains nameKey/descriptionKey fields, replace this
-   map with: option.nameKey / option.descriptionKey directly.
-
-   Backend seed:
-     Id 1 – No extra baggage     (Baggage,    $0)
-     Id 2 – 20 kg Checked Bag    (Baggage,   $35)
-     Id 3 – 32 kg Checked Bag    (Baggage,   $60)
-     Id 4 – Standard Meal        (Meal,        $0)
-     Id 5 – Vegetarian Meal      (Meal,       $12)
-     Id 6 – Premium Meal         (Meal,       $25)
-     Id 7 – No assistance        (Assistance,  $0)
-     Id 8 – Wheelchair Assistance(Assistance,  $0)
-     Id 9 – Medical Assistance   (Assistance,  $0)
 ========================= */
 const EXTRA_KEY_MAP = {
-    1: { titleKey: "extras_bag_0_title",          descKey: "extras_bag_0_desc"          },
-    2: { titleKey: "extras_bag_20_title",         descKey: "extras_bag_20_desc"         },
-    3: { titleKey: "extras_bag_32_title",         descKey: "extras_bag_32_desc"         },
-    4: { titleKey: "extras_meal_standard_title",  descKey: "extras_meal_standard_desc"  },
-    5: { titleKey: "extras_meal_vegetarian_title",descKey: "extras_meal_vegetarian_desc"},
-    6: { titleKey: "extras_meal_premium_title",   descKey: "extras_meal_premium_desc"   },
-    7: { titleKey: "extras_assist_none_title",    descKey: "extras_assist_none_desc"    },
-    8: { titleKey: "extras_assist_wheelchair_title",descKey:"extras_assist_wheelchair_desc"},
-    9: { titleKey: "extras_assist_medical_title", descKey: "extras_assist_medical_desc" }
+    1: { titleKey: "extras_bag_0_title",             descKey: "extras_bag_0_desc"             },
+    2: { titleKey: "extras_bag_20_title",            descKey: "extras_bag_20_desc"            },
+    3: { titleKey: "extras_bag_32_title",            descKey: "extras_bag_32_desc"            },
+    4: { titleKey: "extras_meal_standard_title",     descKey: "extras_meal_standard_desc"     },
+    5: { titleKey: "extras_meal_vegetarian_title",   descKey: "extras_meal_vegetarian_desc"   },
+    6: { titleKey: "extras_meal_premium_title",      descKey: "extras_meal_premium_desc"      },
+    7: { titleKey: "extras_assist_none_title",       descKey: "extras_assist_none_desc"       },
+    8: { titleKey: "extras_assist_wheelchair_title", descKey: "extras_assist_wheelchair_desc" },
+    9: { titleKey: "extras_assist_medical_title",    descKey: "extras_assist_medical_desc"    }
 };
 
-/** Resolve a translated title/description for an ExtraOption. */
 function resolveOptionText(option) {
     const t    = window.translations;
     const keys = EXTRA_KEY_MAP[option.id];
     return {
-        title: (keys && t?.[keys.titleKey]) || option.title,
-        desc:  (keys && t?.[keys.descKey])  || option.description
+        title: (keys && t?.[keys.titleKey]) || option.title       || "",
+        desc:  (keys && t?.[keys.descKey])  || option.description || ""
     };
 }
 
@@ -90,82 +163,172 @@ function resolveOptionText(option) {
 /* =========================
    ELEMENTS
 ========================= */
-const baggageSection    = document.getElementById("baggageSection");
-const mealSection       = document.getElementById("mealSection");
-const assistanceSection = document.getElementById("assistanceSection");
-
-// Summary identity
-const summaryFlight     = document.getElementById("summaryFlight");
-const summarySeat       = document.getElementById("summarySeat");
-
-// Summary price breakdown
-const flightPrice       = document.getElementById("flightPrice");    // flight base × pax
-const seatPrice         = document.getElementById("seatPrice");      // seat surcharge
-const summaryBaggage    = document.getElementById("summaryBaggage"); // selected extra name
-const summaryMeal       = document.getElementById("summaryMeal");
-const summaryAssistance = document.getElementById("summaryAssistance");
-const extrasPrice       = document.getElementById("extrasPrice");    // extras subtotal
-const grandTotal        = document.getElementById("grandTotal");     // grand total
-
-const continueButton    = document.getElementById("continueButton");
+const passengerPanels     = document.getElementById("passengerPanels");
+const summaryFlight       = document.getElementById("summaryFlight");
+const summarySeat         = document.getElementById("summarySeat");
+const flightPrice         = document.getElementById("flightPrice");
+const seatPrice           = document.getElementById("seatPrice");
+const extrasBreakdownRows = document.getElementById("extrasBreakdownRows");
+const extrasPrice         = document.getElementById("extrasPrice");
+const grandTotal          = document.getElementById("grandTotal");
+const continueButton      = document.getElementById("continueButton");
 
 
 /* =========================
-   STATE
+   BACKEND OPTION CACHE
 ========================= */
-const allExtras = { Baggage: [], Meal: [], Assistance: [] };
+const allOptions = { Baggage: [], Meal: [], Assistance: [] };
 
 
 /* =========================
-   CURRENCY FORMAT HELPER
-   Always converts from USD base — never from a display value.
+   CURRENCY HELPERS
 ========================= */
-function fmt(usdAmount) {
-    if (window.CurrencyService) return CurrencyService.format(usdAmount);
-    return `$${Number(usdAmount).toFixed(2)}`;
+function fmt(usd) {
+    if (window.CurrencyService) return CurrencyService.format(usd);
+    return `$${Number(usd).toFixed(2)}`;
 }
-
-/** Format a free-of-charge price. */
-function fmtFree(usdAmount) {
-    if (usdAmount === 0) return window.translations?.extras_free || "FREE";
-    return fmt(usdAmount);
+function fmtFree(usd) {
+    return usd === 0 ? (window.translations?.extras_free || "FREE") : fmt(usd);
 }
 
 
 /* =========================
-   SAVE BOOKING STATE
+   SAVE
 ========================= */
 function saveBooking() {
+    booking.extrasBaseTotal = booking.passengerExtras.reduce((sum, pax) => {
+        const bagAmt  = pax.baggage
+            ? Number(pax.baggage.price) * (Number(pax.baggage.quantity) || 1)
+            : 0;
+        const mealAmt = pax.meal       ? Number(pax.meal.price)       : 0;
+        const asAmt   = pax.assistance ? Number(pax.assistance.price) : 0;
+        return sum + bagAmt + mealAmt + asAmt;
+    }, 0);
+
+    // Legacy compat for check_out.js (first selection of each category)
+    let legBag = null, legMeal = null, legAsst = null;
+    for (const pax of booking.passengerExtras) {
+        if (!legBag  && pax.baggage)    legBag  = pax.baggage;
+        if (!legMeal && pax.meal)       legMeal = pax.meal;
+        if (!legAsst && pax.assistance) legAsst = pax.assistance;
+    }
+    booking.extras = { baggage: legBag, meal: legMeal, assistance: legAsst };
+
     localStorage.setItem("selectedBooking", JSON.stringify(booking));
 }
 
 
 /* =========================
-   LOAD EXTRAS FROM BACKEND
-   GET /api/extras → [{ id, category, title, description, price }]
-   price is always USD.
+   LOAD OPTIONS FROM BACKEND
 ========================= */
-async function loadExtras() {
+async function loadOptions() {
     const items = await ExtrasAPI.getAll();
-    allExtras.Baggage    = items.filter(e => e.category === "Baggage");
-    allExtras.Meal       = items.filter(e => e.category === "Meal");
-    allExtras.Assistance = items.filter(e => e.category === "Assistance");
+    allOptions.Baggage    = items.filter(e => e.category === "Baggage");
+    allOptions.Meal       = items.filter(e => e.category === "Meal");
+    allOptions.Assistance = items.filter(e => e.category === "Assistance");
+}
+
+
+/* =========================
+   QUANTITY STEPPER
+   Injected directly into the selected baggage card.
+   min=1, max=3. Buttons disable at boundaries.
+   Operates on pax.baggage.quantity in-place; calls saveBooking +
+   updateSummary without re-rendering the whole panel (avoids flicker).
+========================= */
+const BAG_QTY_MIN = 1;
+const BAG_QTY_MAX = 3;
+
+function buildQtyStepper(paxIndex) {
+    const t   = window.translations || {};
+    const pax = booking.passengerExtras[paxIndex];
+
+    const row = document.createElement("div");
+    row.className = "baggage-qty-row";
+
+    const label = document.createElement("span");
+    label.className   = "baggage-qty-label";
+    label.textContent = t.extras_baggage_quantity || "Quantity";
+    row.appendChild(label);
+
+    const controls = document.createElement("div");
+    controls.className = "baggage-qty-controls";
+
+    const minusBtn = document.createElement("button");
+    minusBtn.className   = "baggage-qty-btn";
+    minusBtn.textContent = "−";
+    minusBtn.type        = "button";
+
+    const valueEl = document.createElement("span");
+    valueEl.className   = "baggage-qty-value";
+
+    const plusBtn = document.createElement("button");
+    plusBtn.className   = "baggage-qty-btn";
+    plusBtn.textContent = "+";
+    plusBtn.type        = "button";
+
+    function refresh() {
+        const qty = pax.baggage?.quantity ?? 1;
+        valueEl.textContent     = qty;
+        minusBtn.disabled       = qty <= BAG_QTY_MIN;
+        plusBtn.disabled        = qty >= BAG_QTY_MAX;
+    }
+    refresh();
+
+    minusBtn.addEventListener("click", (e) => {
+        e.stopPropagation();   // don't bubble to the card's toggle handler
+        if (!pax.baggage) return;
+        const next = Math.max(BAG_QTY_MIN, (pax.baggage.quantity || 1) - 1);
+        pax.baggage.quantity = next;
+        refresh();
+        saveBooking();
+        if (window.BookingSession) BookingSession.resetActivity();
+        updateSummary();
+    });
+
+    plusBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!pax.baggage) return;
+        const next = Math.min(BAG_QTY_MAX, (pax.baggage.quantity || 1) + 1);
+        pax.baggage.quantity = next;
+        refresh();
+        saveBooking();
+        if (window.BookingSession) BookingSession.resetActivity();
+        updateSummary();
+    });
+
+    controls.appendChild(minusBtn);
+    controls.appendChild(valueEl);
+    controls.appendChild(plusBtn);
+    row.appendChild(controls);
+
+    return row;
 }
 
 
 /* =========================
    OPTION CARD
-   - Title and description are resolved through EXTRA_KEY_MAP → translations
-     so they update on language change without re-fetching the API.
-   - Price is rendered via CurrencyService from the USD base (option.price).
+   ─────────────────────────────────────────────────────────────────────
+   All three categories now use radio (single-select) behaviour.
+   Baggage:    selecting a new type auto-deselects the previous one
+               and resets quantity to 1.
+   Meal:       selecting a new meal auto-deselects the previous one.
+   Assistance: same as Meal.
+
+   Baggage card injects a quantity stepper when selected.
 ========================= */
-function createOptionCard(option, groupKey) {
-    const t          = window.translations;
-    const isSelected  = booking.extras[groupKey]?.id === option.id;
+function createOptionCard(option, paxIndex, groupKey) {
+    const pax           = booking.passengerExtras[paxIndex];
     const { title, desc } = resolveOptionText(option);
+    const isBaggage     = groupKey === "baggage";
+
+    // Determine selected state
+    const isSelected = isBaggage
+        ? pax.baggage?.id === option.id
+        : pax[groupKey]?.id === option.id;
 
     const card = document.createElement("div");
-    card.className = "service-option" + (isSelected ? " selected" : "");
+    card.className = "service-option radio-option" + (isSelected ? " selected" : "");
 
     card.innerHTML = `
         <div class="option-info">
@@ -178,10 +341,42 @@ function createOptionCard(option, groupKey) {
         </div>
     `;
 
+    // Inject quantity stepper inside .option-info when a paid baggage option is selected.
+    // "No extra baggage" (price = 0) never shows a stepper — it has no quantity.
+    if (isBaggage && isSelected && Number(option.price) > 0) {
+        const infoDiv = card.querySelector(".option-info");
+        if (infoDiv) infoDiv.appendChild(buildQtyStepper(paxIndex));
+    }
+
     card.addEventListener("click", () => {
-        booking.extras[groupKey] = option;
+        const p = booking.passengerExtras[paxIndex];
+
+        if (isBaggage) {
+            if (p.baggage?.id === option.id) {
+                // Clicking the already-selected baggage deselects it
+                p.baggage = null;
+            } else {
+                // Select this type, reset quantity to 1, auto-deselects any previous
+                p.baggage = {
+                    id:       option.id,
+                    title:    option.title,
+                    price:    option.price,
+                    quantity: 1
+                };
+            }
+        } else {
+            // Meal / Assistance: radio — deselect if same, otherwise replace
+            if (p[groupKey]?.id === option.id) {
+                p[groupKey] = null;
+            } else {
+                p[groupKey] = { id: option.id, title: option.title, price: option.price };
+            }
+        }
+
         saveBooking();
-        renderAll();
+        if (window.BookingSession) BookingSession.resetActivity();
+        renderPassengerPanels();
+        updateSummary();
     });
 
     return card;
@@ -189,111 +384,232 @@ function createOptionCard(option, groupKey) {
 
 
 /* =========================
-   RENDER SECTION
+   CATEGORY GROUP
 ========================= */
-function renderSection(container, options, groupKey) {
-    container.innerHTML = "";
-    options.forEach(opt => container.appendChild(createOptionCard(opt, groupKey)));
+function renderCategoryGroup(container, options, paxIndex, groupKey, labelKey) {
+    const t = window.translations || {};
+
+    const heading = document.createElement("div");
+    heading.className   = "category-heading";
+    heading.textContent = t[labelKey] || labelKey;
+    container.appendChild(heading);
+
+    options.forEach(opt => {
+        container.appendChild(createOptionCard(opt, paxIndex, groupKey));
+    });
+}
+
+
+/* =========================
+   PASSENGER PANEL
+   ─────────────────────────────────────────────────────────────────────
+   Each passenger produces:
+     • one full-width heading strip  (.passenger-heading-row)
+     • one .extra-service row for Baggage    (image left, options right)
+     • one .extra-service row for Meal       (image left, options right)
+     • one .extra-service row for Assistance (image left, options right)
+
+   This gives N × 3 images for N passengers as specified.
+========================= */
+function buildPassengerPanel(paxIndex) {
+    const t    = window.translations || {};
+    const pax  = booking.passengerExtras[paxIndex];
+    const seat = getSeatForPassenger(paxIndex) || pax.seat || "—";
+
+    // Wrapper that groups the heading + three category rows
+    const block = document.createElement("div");
+    block.className = "passenger-block";
+
+    // ── Full-width passenger heading ───────────────────────────────────
+    const headingRow = document.createElement("div");
+    headingRow.className = "passenger-heading-row";
+    headingRow.innerHTML = `
+        <div class="passenger-panel-heading">
+            <span>${t.extras_passenger_heading || "Passenger"} ${paxIndex + 1}</span>
+            <span class="pax-seat">${t.extras_passenger_seat_label || "Seat"}: ${seat}</span>
+        </div>
+    `;
+    block.appendChild(headingRow);
+
+    // Category definitions — image, group key, label translation key
+    const categories = [
+        {
+            img:      "../../../assets/images/services/baggage_services.jpeg",
+            altKey:   "extras_baggage_label",
+            options:  allOptions.Baggage,
+            groupKey: "baggage",
+            labelKey: "extras_baggage_label"
+        },
+        {
+            img:      "../../../assets/images/services/in_flight_meals.jpeg",
+            altKey:   "extras_meal_label",
+            options:  allOptions.Meal,
+            groupKey: "meal",
+            labelKey: "extras_meal_label"
+        },
+        {
+            img:       "../../../assets/images/services/special_assistance.jpeg",
+            altKey:    "extras_assistance_label",
+            options:   allOptions.Assistance,
+            groupKey:  "assistance",
+            labelKey:  "extras_assistance_label",
+            isLast:    true
+        }
+    ];
+
+    categories.forEach(({ img, altKey, options, groupKey, labelKey, isLast }) => {
+        if (options.length === 0) return;
+
+        const section = document.createElement("section");
+        section.className = "extra-service";
+
+        // Left — image
+        const leftDiv = document.createElement("div");
+        leftDiv.className = "service-image";
+        leftDiv.innerHTML = `
+            <div class="image-container">
+                <img src="${img}" alt="${t[altKey] || altKey}">
+            </div>
+        `;
+
+        // Right — options
+        const rightDiv = document.createElement("div");
+        rightDiv.className = "service-content";
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "service-options";
+
+        renderCategoryGroup(optionsDiv, options, paxIndex, groupKey, labelKey);
+        rightDiv.appendChild(optionsDiv);
+
+        // Clear All appears only on the last category row of this passenger
+        if (isLast) {
+            const clearBtn = document.createElement("button");
+            clearBtn.className   = "clear-passenger-button";
+            clearBtn.textContent = t.extras_clear_all || "Clear All";
+            clearBtn.addEventListener("click", () => {
+                const p = booking.passengerExtras[paxIndex];
+                p.baggage    = null;
+                p.meal       = null;
+                p.assistance = null;
+                saveBooking();
+                renderPassengerPanels();
+                updateSummary();
+            });
+            rightDiv.appendChild(clearBtn);
+        }
+
+        section.appendChild(leftDiv);
+        section.appendChild(rightDiv);
+        block.appendChild(section);
+    });
+
+    return block;
+}
+
+
+/* =========================
+   RENDER PASSENGER PANELS
+========================= */
+function renderPassengerPanels() {
+    if (!passengerPanels) return;
+    passengerPanels.innerHTML = "";
+    for (let i = 0; i < passengerCount; i++) {
+        passengerPanels.appendChild(buildPassengerPanel(i));
+    }
 }
 
 
 /* =========================
    UPDATE SUMMARY
-   ─────────────────────────────────────────────────────────────────────
-   Price breakdown — all source values are USD.
-   Each line is independently converted to the display currency.
-   Never sum display values; always sum USD first, then convert once.
-
-   Layout:
-     Flight:   [flight number]
-     Seat:     [seat codes]
-     ─────────────────────────
-     Flight Price:   [basePrice × pax → display]
-     Seat Selection: [seatExtraTotal → display]
-     Baggage:        [selected name or "—"]
-     Meal:           [selected name or "—"]
-     Assistance:     [selected name or "—"]
-     ─────────────────────────
-     Extras Total:   [sum of selected extras USD → display]
-     Grand Total:    [all USD → display]
 ========================= */
 function updateSummary() {
-    const t = window.translations;
+    const t = window.translations || {};
 
-    // ── Identity rows ──────────────────────────────────────────────────
-    if (summaryFlight) {
-        summaryFlight.textContent = booking.flightNumber || "—";
-    }
-
+    if (summaryFlight) summaryFlight.textContent = booking.flightNumber || "—";
     if (summarySeat) {
-        const seats = booking.selectedSeats;
-        summarySeat.textContent = (seats && seats.length > 0)
-            ? seats.join(", ")
-            : (t?.extras_none || "—");
+        summarySeat.textContent = selectedSeats.length > 0
+            ? selectedSeats.join(", ")
+            : (t.extras_none || "—");
     }
 
-    // ── USD source amounts ─────────────────────────────────────────────
-    const flightBaseUsd = Number(booking.basePrice)      || 0;
-    const passengers    = parseInt(booking.passengers)   || 1;
-    const seatUsd       = Number(booking.seatExtraTotal) || 0;
+    const flightBaseUsd  = Number(booking.basePrice)      || 0;
+    const paxCount       = parseInt(booking.passengers)   || 1;
+    const seatUsd        = Number(booking.seatExtraTotal) || 0;
+    const flightTotalUsd = flightBaseUsd * paxCount;
 
-    const bag  = booking.extras.baggage;
-    const meal = booking.extras.meal;
-    const asst = booking.extras.assistance;
-
-    const baggageUsd = bag  ? Number(bag.price)  : 0;
-    const mealUsd    = meal ? Number(meal.price)  : 0;
-    const assistUsd  = asst ? Number(asst.price)  : 0;
-    const extrasUsd  = baggageUsd + mealUsd + assistUsd;
-
-    const flightTotalUsd = flightBaseUsd * passengers;   // flight base × pax
-    const grandTotalUsd  = flightTotalUsd + seatUsd + extrasUsd;
-
-    // ── Extra selection names (localized) ──────────────────────────────
-    const none = t?.extras_none || "—";
-
-    if (summaryBaggage) {
-        summaryBaggage.textContent = bag
-            ? resolveOptionText(bag).title
-            : none;
-    }
-    if (summaryMeal) {
-        summaryMeal.textContent = meal
-            ? resolveOptionText(meal).title
-            : none;
-    }
-    if (summaryAssistance) {
-        summaryAssistance.textContent = asst
-            ? resolveOptionText(asst).title
-            : none;
-    }
-
-    // ── Display values — each converted independently from USD ──────────
     if (flightPrice) flightPrice.textContent = fmt(flightTotalUsd);
     if (seatPrice)   seatPrice.textContent   = fmtFree(seatUsd);
-    if (extrasPrice) extrasPrice.textContent  = fmtFree(extrasUsd);
-    if (grandTotal)  grandTotal.textContent   = fmt(grandTotalUsd);
 
-    // ── Keep USD totals on the in-memory booking object ────────────────
-    // NOTE: Do NOT call saveBooking() here.
-    // updateSummary is called on every render (language change, currency change,
-    // option card click). Writing to localStorage on every render risks
-    // overwriting a partially-loaded state and causes subtle race conditions.
-    // saveBooking() is called explicitly only when the user changes a selection
-    // (option card click, clear button) or clicks Continue.
-    booking.extrasBaseTotal = extrasUsd;
-    booking.totalBasePrice  = grandTotalUsd;
-}
+    let totalExtrasUsd = 0;
 
+    if (extrasBreakdownRows) {
+        extrasBreakdownRows.innerHTML = "";
+        let hasAny = false;
 
-/* =========================
-   RENDER ALL
-========================= */
-function renderAll() {
-    renderSection(baggageSection,    allExtras.Baggage,    "baggage");
-    renderSection(mealSection,       allExtras.Meal,       "meal");
-    renderSection(assistanceSection, allExtras.Assistance, "assistance");
-    updateSummary();
+        booking.passengerExtras.forEach((pax, idx) => {
+            const seatLabel = selectedSeats[idx] || `#${idx + 1}`;
+            const lines     = [];
+
+            if (pax.baggage) {
+                const qty = Number(pax.baggage.quantity) || 1;
+                const usd = Number(pax.baggage.price) * qty;
+                totalExtrasUsd += usd;
+                const baseTitle = resolveOptionText(pax.baggage).title || pax.baggage.title;
+                lines.push({ label: qty > 1 ? `${baseTitle} × ${qty}` : baseTitle, usd });
+            }
+            if (pax.meal) {
+                const usd = Number(pax.meal.price);
+                totalExtrasUsd += usd;
+                lines.push({ label: resolveOptionText(pax.meal).title || pax.meal.title, usd });
+            }
+            if (pax.assistance) {
+                const usd = Number(pax.assistance.price);
+                totalExtrasUsd += usd;
+                lines.push({ label: resolveOptionText(pax.assistance).title || pax.assistance.title, usd });
+            }
+
+            if (lines.length === 0) return;
+            hasAny = true;
+
+            const paxRow = document.createElement("div");
+            paxRow.className   = "summary-card";
+            paxRow.style.cssText = "font-weight:700; padding-bottom:4px;";
+            paxRow.innerHTML = `
+                <span>${t.extras_passenger_heading || "Passenger"} ${idx + 1}
+                      <small style="font-weight:400; margin-left:6px;">${seatLabel}</small></span>
+                <span></span>
+            `;
+            extrasBreakdownRows.appendChild(paxRow);
+
+            lines.forEach(({ label, usd }) => {
+                const row = document.createElement("div");
+                row.className        = "summary-card";
+                row.style.paddingLeft = "12px";
+                row.innerHTML = `<span>${label}</span><strong>${fmtFree(usd)}</strong>`;
+                extrasBreakdownRows.appendChild(row);
+            });
+        });
+
+        if (!hasAny) {
+            const noneRow = document.createElement("div");
+            noneRow.className = "summary-card";
+            noneRow.innerHTML = `<span>${t.extras_extras_total_label || "Extras"}</span><strong>${t.extras_none || "—"}</strong>`;
+            extrasBreakdownRows.appendChild(noneRow);
+        }
+    } else {
+        booking.passengerExtras.forEach(pax => {
+            if (pax.baggage)    totalExtrasUsd += Number(pax.baggage.price) * (Number(pax.baggage.quantity) || 1);
+            if (pax.meal)       totalExtrasUsd += Number(pax.meal.price);
+            if (pax.assistance) totalExtrasUsd += Number(pax.assistance.price);
+        });
+    }
+
+    if (extrasPrice) extrasPrice.textContent = fmtFree(totalExtrasUsd);
+    if (grandTotal)  grandTotal.textContent  = fmt(flightTotalUsd + seatUsd + totalExtrasUsd);
+
+    booking.extrasBaseTotal = totalExtrasUsd;
+    booking.totalBasePrice  = flightTotalUsd + seatUsd + totalExtrasUsd;
 }
 
 
@@ -307,51 +623,25 @@ continueButton.addEventListener("click", () => {
 
 
 /* =========================
-   CLEAR SECTION BUTTONS
-========================= */
-document.querySelectorAll(".clear-service-button").forEach(btn => {
-    btn.addEventListener("click", () => {
-        const group = btn.dataset.group;
-        if (group && Object.prototype.hasOwnProperty.call(booking.extras, group)) {
-            booking.extras[group] = null;
-            saveBooking();
-            renderAll();
-        }
-    });
-});
-
-
-/* =========================
-   LANGUAGE CHANGE
-   language.js calls window.updateBookingSummary() after updating
-   window.translations. resolveOptionText() reads translations at call
-   time, so a full renderAll() re-renders cards in the new language.
-========================= */
-window.updateBookingSummary = updateSummary;
-
-document.addEventListener("languageChanged", () => {
-    renderAll();
-});
-
-
-/* =========================
-   CURRENCY CHANGE
-========================= */
-window.addEventListener("currencyChanged", () => {
-    renderAll();
-});
-
-
-/* =========================
    INIT
 ========================= */
 async function init() {
-    try {
-        await loadExtras();
-    } catch (err) {
-        console.error("Extras init error:", err);
-    }
-    renderAll();
+    await loadOptions();
+    renderPassengerPanels();
+    updateSummary();
 }
 
 init();
+
+
+/* =========================
+   LANGUAGE / CURRENCY CHANGE
+========================= */
+document.addEventListener("languageChanged", () => {
+    renderPassengerPanels();
+    updateSummary();
+});
+
+window.addEventListener("currencyChanged", () => {
+    updateSummary();
+});

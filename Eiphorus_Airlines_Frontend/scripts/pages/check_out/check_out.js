@@ -39,6 +39,9 @@ if (!booking || !booking.flightId) {
     throw new Error("No booking found — redirecting.");
 }
 
+// ── Resume the booking session inactivity timer ───────────────────────
+if (window.BookingSession) BookingSession.start();
+
 
 /* =========================
    ELEMENTS
@@ -53,15 +56,364 @@ const aircraft      = document.getElementById("aircraft");
 const cabinClass    = document.getElementById("cabinClass");
 const seat          = document.getElementById("seat");
 
-const baggage       = document.getElementById("baggage");
-const meal          = document.getElementById("meal");
-const assistance    = document.getElementById("assistance");
-
 const ticketPrice   = document.getElementById("ticketPrice");
 const extrasPrice   = document.getElementById("extrasPrice");
 const grandTotal    = document.getElementById("grandTotal");
 
 const payButton     = document.getElementById("payButton");
+
+const cardholderName = document.getElementById("cardholderName");
+const cardNumber     = document.getElementById("cardNumber");
+const cardExpiry     = document.getElementById("cardExpiry");
+const cardCvv        = document.getElementById("cardCvv");
+
+
+/* =========================
+   PAYMENT FIELD HELPERS
+   ─────────────────────────────────────────────────────────────────────
+   All messages are read from window.translations at the moment they are
+   needed — never hardcoded — so they update automatically on language
+   switch.
+
+   Allowed cardholder characters:
+     Latin A-Z a-z, Azerbaijani Ə ə Ö ö Ü ü Ğ ğ Ç ç Ş ş İ ı,
+     Cyrillic А-Я а-я Ёё,
+     space, apostrophe, hyphen.
+========================= */
+
+/**
+ * Unicode letter + space test for cardholder name.
+ * \p{L} matches any Unicode alphabetic character — covers Latin, Cyrillic,
+ * Arabic, Chinese, Japanese, Korean, Greek, Hebrew, Georgian, and every other
+ * script.  Spaces are allowed between name parts.  Nothing else is permitted:
+ * no digits, no apostrophes, no hyphens, no punctuation of any kind.
+ * The `u` flag is required for Unicode property escapes.
+ */
+const CARDHOLDER_RE        = /^[\p{L}\s]+$/u;
+const CARDHOLDER_STRIP_RE  = /[^\p{L}\s]/gu;   // inverse — used to strip invalid chars
+
+/** Show or clear the error paragraph beneath a payment field. */
+function setPayErr(errEl, msgKey) {
+    const t   = window.translations || {};
+    const msg = msgKey ? (t[msgKey] || msgKey) : "";
+    errEl.textContent = msg;
+    errEl.style.display = msg ? "block" : "none";
+}
+
+// ── Cardholder Name ──────────────────────────────────────────────────
+// Allows any Unicode letter (any language) and spaces.
+// Numbers, apostrophes, hyphens, dots, commas, symbols — all rejected.
+// • Invalid char typed → strip it, show "letters only" message immediately.
+// • Value becomes clean → clear the error.
+// • Empty field → clear the error (required check happens on submit).
+if (cardholderName) {
+    cardholderName.addEventListener("input", () => {
+        const errEl = document.getElementById("errorCardholderName");
+        if (!errEl) return;
+
+        const raw     = cardholderName.value;
+        const cleaned = raw.replace(CARDHOLDER_STRIP_RE, "");
+
+        const hadInvalid = raw !== cleaned;
+
+        if (hadInvalid) {
+            cardholderName.value = cleaned;
+            setPayErr(errEl, "error_cardholder_name_invalid");
+        } else if (cleaned && !CARDHOLDER_RE.test(cleaned)) {
+            setPayErr(errEl, "error_cardholder_name_invalid");
+        } else {
+            setPayErr(errEl, null);
+        }
+    });
+}
+
+// ── Card Number ──────────────────────────────────────────────────────
+// Digits only, cap at 16, auto-insert spaces every 4 digits.
+// If the user types a non-digit character → strip it and show the
+// "digits only" message immediately; clear it once the value is clean.
+if (cardNumber) {
+    cardNumber.addEventListener("input", () => {
+        const cursor  = cardNumber.selectionStart;
+        const before  = cardNumber.value;
+
+        // Detect non-digit characters before stripping
+        const hadInvalid = /\D/.test(before.replace(/ /g, ""));
+
+        const spacesBefore = (before.slice(0, cursor).match(/ /g) || []).length;
+        const digits    = before.replace(/\D/g, "").slice(0, 16);
+        const formatted = digits.replace(/(.{4})/g, "$1 ").trim();
+
+        if (cardNumber.value !== formatted) {
+            cardNumber.value = formatted;
+            const rawCursor = cursor - spacesBefore;
+            const newSpaces = Math.floor(rawCursor / 4);
+            const newPos    = Math.min(rawCursor + newSpaces, formatted.length);
+            cardNumber.setSelectionRange(newPos, newPos);
+        }
+
+        const errEl = document.getElementById("errorCardNumber");
+        if (errEl) {
+            if (hadInvalid) {
+                setPayErr(errEl, "error_digits_only");
+            } else {
+                setPayErr(errEl, null);
+            }
+        }
+    });
+}
+
+// ── Expiry Date ───────────────────────────────────────────────────────
+// Digits only, auto-insert "/" after 2 digits, cap at 5 chars (MM/YY).
+// Backspace through the "/" naturally by deleting digit then separator.
+//
+// Live validation rules:
+//   • As soon as 2 month digits are entered: reject 00 and 13–99 immediately.
+//   • Once the full MM/YY is entered: reject any past or impossible date.
+//   • On blur: run the full check so partial input (e.g. "08/") also shows an error.
+
+/**
+ * Shared expiry validity check.
+ * Returns null when valid, or the translation key string when invalid.
+ * Used by both the live input handler and validatePaymentFields().
+ *
+ * Rules:
+ *   1. Value must match MM/YY exactly (5 chars, slash in position 2).
+ *   2. Month must be 01–12.  00 and 13–99 are rejected.
+ *   3. The MM/YY date must not be in the past relative to the current
+ *      local month.  A card expiring in the current month is still valid.
+ */
+function checkExpiryValid(value) {
+    const match = /^(\d{2})\/(\d{2})$/.exec((value || "").trim());
+    if (!match) return "error_expiry_invalid";
+
+    const mm = parseInt(match[1], 10);
+    const yy = parseInt(match[2], 10);
+
+    // Month must be 01–12 (rejects 00 and 13–99)
+    if (mm < 1 || mm > 12) return "error_expiry_invalid";
+
+    // Not in the past — compare against current local year (2-digit) and month
+    const now      = new Date();
+    const curYear2 = now.getFullYear() % 100;   // e.g. 26 for 2026
+    const curMonth = now.getMonth() + 1;         // 1–12
+
+    if (yy < curYear2) return "error_expiry_invalid";
+    if (yy === curYear2 && mm < curMonth) return "error_expiry_invalid";
+
+    return null;   // valid
+}
+
+if (cardExpiry) {
+    const _expiryErrEl = () => document.getElementById("errorCardExpiry");
+
+    cardExpiry.addEventListener("input", () => {
+        const errEl = _expiryErrEl();
+
+        // ── Reject non-digit characters (the "/" is auto-inserted) ─────
+        const hadInvalid = /[^0-9/]/.test(cardExpiry.value);
+        let raw = cardExpiry.value.replace(/\D/g, "").slice(0, 4);
+
+        if (hadInvalid) {
+            cardExpiry.value = raw.length >= 3
+                ? raw.slice(0, 2) + "/" + raw.slice(2)
+                : raw.length === 2 ? raw + "/" : raw;
+            if (errEl) setPayErr(errEl, "error_digits_only");
+            return;
+        }
+
+        // ── Smart first-month-digit: 2–9 auto-pads with leading zero ──
+        // "2" → "02/", "9" → "09/" (cursor jumps to year part).
+        // "0" or "1" waits for a second digit before completing the month.
+        if (raw.length === 1) {
+            const d = parseInt(raw, 10);
+            if (d >= 2 && d <= 9) {
+                // Auto-complete the month and move to year
+                const padded = "0" + d;
+                cardExpiry.value = padded + "/";
+                if (errEl) setPayErr(errEl, null);
+                return;
+            }
+            // d === 0 or d === 1: wait for the second month digit
+            cardExpiry.value = raw;
+            if (errEl) setPayErr(errEl, null);
+            return;
+        }
+
+        // ── Two month digits entered: validate month ───────────────────
+        if (raw.length >= 2) {
+            const mm = parseInt(raw.slice(0, 2), 10);
+            if (mm < 1 || mm > 12) {
+                // Strip back to first digit so user can correct the month
+                raw = raw.slice(0, 1);
+                cardExpiry.value = raw;
+                if (errEl) setPayErr(errEl, "error_expiry_invalid");
+                return;
+            }
+        }
+
+        // ── First year digit: only "2" is valid ───────────────────────
+        // raw[2] is the first year digit (index 2 of the raw 4-char string).
+        if (raw.length === 3) {
+            const firstYearDigit = parseInt(raw[2], 10);
+            if (firstYearDigit !== 2) {
+                // Reject: keep only the month part, show error
+                raw = raw.slice(0, 2);
+                cardExpiry.value = raw + "/";
+                if (errEl) setPayErr(errEl, "error_expiry_invalid");
+                return;
+            }
+        }
+
+        // ── Auto-format: MM/YY ─────────────────────────────────────────
+        let formatted = raw;
+        if (raw.length >= 3) {
+            formatted = raw.slice(0, 2) + "/" + raw.slice(2);
+        } else if (raw.length === 2) {
+            formatted = raw + "/";
+        }
+        cardExpiry.value = formatted;
+
+        // ── Full date validation once MM/YY is complete ────────────────
+        if (errEl) {
+            if (formatted.length === 5) {
+                setPayErr(errEl, checkExpiryValid(formatted));
+            } else {
+                setPayErr(errEl, null);
+            }
+        }
+    });
+
+    // ── Blur: validate whatever is in the field ────────────────────────
+    // Catches partial entry (e.g. user typed "08/" then tabbed away).
+    cardExpiry.addEventListener("blur", () => {
+        const errEl = _expiryErrEl();
+        if (!errEl) return;
+        const val = cardExpiry.value.trim();
+        if (!val) { setPayErr(errEl, null); return; }   // empty — let submit catch it
+        const key = checkExpiryValid(val);
+        setPayErr(errEl, key);
+        cardExpiry.classList.toggle("field-error", !!key);
+    });
+
+    // On keydown: let Backspace delete the "/" naturally along with the digit
+    cardExpiry.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && cardExpiry.value.endsWith("/")) {
+            // Remove the trailing "/" so the next Backspace removes the digit
+            e.preventDefault();
+            cardExpiry.value = cardExpiry.value.slice(0, -1);
+        }
+    });
+}
+
+// ── CVV ───────────────────────────────────────────────────────────────
+// Digits only, max 3.
+// If the user types a non-digit → strip it and show "digits only" immediately.
+if (cardCvv) {
+    cardCvv.addEventListener("input", () => {
+        const raw     = cardCvv.value;
+        const hadInvalid = /\D/.test(raw);
+        const cleaned = raw.replace(/\D/g, "").slice(0, 3);
+        if (cardCvv.value !== cleaned) cardCvv.value = cleaned;
+
+        const errEl = document.getElementById("errorCardCvv");
+        if (errEl) {
+            if (hadInvalid) {
+                setPayErr(errEl, "error_digits_only");
+            } else {
+                setPayErr(errEl, null);
+            }
+        }
+    });
+}
+
+
+/* =========================
+   PAYMENT FIELD VALIDATION
+   Called from the pay button handler. Returns true when all four fields
+   are valid; false (with inline errors shown) when any field fails.
+   All messages are read from window.translations — no hardcoded strings.
+========================= */
+function validatePaymentFields() {
+    const t     = window.translations || {};
+    let   valid = true;
+
+    // Helper: get the raw digit string from a formatted value
+    const digits = val => (val || "").replace(/\D/g, "");
+
+    // ── Cardholder Name ────────────────────────────────────────────────
+    const nameEl  = document.getElementById("cardholderName");
+    const nameErr = document.getElementById("errorCardholderName");
+    if (nameEl && nameErr) {
+        const name = (nameEl.value || "").trim();
+        if (!name) {
+            setPayErr(nameErr, "error_cardholder_name_required");
+            nameEl.classList.add("field-error");
+            valid = false;
+        } else if (!CARDHOLDER_RE.test(name)) {
+            setPayErr(nameErr, "error_cardholder_name_invalid");
+            nameEl.classList.add("field-error");
+            valid = false;
+        } else {
+            setPayErr(nameErr, null);
+            nameEl.classList.remove("field-error");
+        }
+    }
+
+    // ── Card Number ────────────────────────────────────────────────────
+    const numEl  = document.getElementById("cardNumber");
+    const numErr = document.getElementById("errorCardNumber");
+    if (numEl && numErr) {
+        const d = digits(numEl.value);
+        if (d.length !== 16) {
+            setPayErr(numErr, "error_card_number_invalid");
+            numEl.classList.add("field-error");
+            valid = false;
+        } else {
+            setPayErr(numErr, null);
+            numEl.classList.remove("field-error");
+        }
+    }
+
+    // ── Expiry Date ────────────────────────────────────────────────────
+    const expEl  = document.getElementById("cardExpiry");
+    const expErr = document.getElementById("errorCardExpiry");
+    if (expEl && expErr) {
+        const key = checkExpiryValid(expEl.value);
+        if (key) {
+            setPayErr(expErr, key);
+            expEl.classList.add("field-error");
+            valid = false;
+        } else {
+            setPayErr(expErr, null);
+            expEl.classList.remove("field-error");
+        }
+    }
+
+    // ── CVV ────────────────────────────────────────────────────────────
+    const cvvEl  = document.getElementById("cardCvv");
+    const cvvErr = document.getElementById("errorCardCvv");
+    if (cvvEl && cvvErr) {
+        const d = digits(cvvEl.value);
+        if (d.length !== 3) {
+            setPayErr(cvvErr, "error_cvv_invalid");
+            cvvEl.classList.add("field-error");
+            valid = false;
+        } else {
+            setPayErr(cvvErr, null);
+            cvvEl.classList.remove("field-error");
+        }
+    }
+
+    // Scroll to the first payment error if any
+    if (!valid) {
+        document.querySelector(
+            "#errorCardholderName[style*='block'], #errorCardNumber[style*='block'], " +
+            "#errorCardExpiry[style*='block'], #errorCardCvv[style*='block']"
+        )?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    return valid;
+}
 
 
 /* =========================
@@ -89,10 +441,6 @@ function resolveExtraTitle(option) {
 }
 
 
-/* =========================
-   CURRENCY FORMAT HELPER
-   Always converts from USD base.
-========================= */
 function fmt(usdAmount) {
     if (window.CurrencyService) return CurrencyService.format(usdAmount);
     return `$${Number(usdAmount).toFixed(2)}`;
@@ -145,34 +493,53 @@ async function loadPassenger() {
 function loadFlight() {
     const t = window.translations;
 
-    if (airline) {
-        airline.textContent = booking.airline || "Eiphorus Airlines";
-    }
+    // ── Shared helpers ────────────────────────────────────────────────
+    const setIfEl = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+    };
+    const showIfEl = (id, visible) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = visible ? "" : "none";
+    };
 
-    if (flightNumber) {
-        flightNumber.textContent = booking.flightNumber || "—";
-    }
+    // UTC offset label: "09:00 (UTC+4 • Baku Time)"
+    const fmtUtc = (offset, tzId) => {
+        if (offset === null || offset === undefined) return "";
+        const sign = offset >= 0 ? "+" : "";
+        const abs  = Math.abs(offset);
+        const h    = Math.floor(abs);
+        const m    = Math.round((abs - h) * 60);
+        const utc  = m > 0
+            ? `UTC${sign}${h}:${String(m).padStart(2, "0")}`
+            : `UTC${sign}${h}`;
+        const cityTime = (tzId && window.translations?.[`tz_${tzId}`]) || null;
+        return cityTime ? ` (${utc} \u2022 ${cityTime})` : ` (${utc})`;
+    };
+
+    // Cabin class label map (used for both outbound and return)
+    const cabinMap = {
+        "Economy":         t?.check_out_economy         || t?.flight_booking_economy         || "Economy",
+        "Premium Economy": t?.check_out_premium_economy || t?.flight_booking_premium_economy || "Premium Economy",
+        "Business":        t?.check_out_business        || t?.flight_booking_business        || "Business",
+        "First":           t?.check_out_first           || t?.flight_booking_first_class     || "First Class"
+    };
+
+    const isRoundTrip = booking.tripType === "round-trip" && !!booking.returnFlight;
+
+    // ── Outbound flight ───────────────────────────────────────────────
+    // Show "OUTBOUND FLIGHT" sub-heading only when a return section also appears.
+    showIfEl("checkoutOutboundHeading", isRoundTrip);
+
+    if (airline)      airline.textContent      = booking.airline     || "Eiphorus Airlines";
+    if (flightNumber) flightNumber.textContent  = booking.flightNumber || "—";
+    if (aircraft)     aircraft.textContent      = booking.aircraftName || "—";
+    if (cabinClass)   cabinClass.textContent    = cabinMap[booking.cabinClass] || booking.cabinClass || "—";
 
     if (route) {
         const from = booking.departureAirport || "—";
         const to   = booking.arrivalAirport   || "—";
         route.textContent = `${from} → ${to}`;
-    }
-
-    if (aircraft) {
-        aircraft.textContent = booking.aircraftName || "—";
-    }
-
-    if (cabinClass) {
-        // Map backend cabin class value through localization.
-        // Keys defined in check_out.json and flight_booking.json.
-        const cabinMap = {
-            "Economy":         t?.check_out_economy         || t?.flight_booking_economy         || "Economy",
-            "Premium Economy": t?.check_out_premium_economy || t?.flight_booking_premium_economy || "Premium Economy",
-            "Business":        t?.check_out_business        || t?.flight_booking_business        || "Business",
-            "First":           t?.check_out_first           || t?.flight_booking_first_class     || "First Class"
-        };
-        cabinClass.textContent = cabinMap[booking.cabinClass] || booking.cabinClass || "—";
     }
 
     if (seat) {
@@ -181,24 +548,72 @@ function loadFlight() {
             ? seats.join(", ")
             : (t?.check_out_not_selected || "—");
     }
-}
 
+    setIfEl("checkoutDepDate", booking.flightDate || "—");
 
-/* =========================
-   EXTRAS
-   booking.extras contains the full ExtraOption objects saved by extras.js.
-   The .title field is the display name (may be EN from backend seed).
-========================= */
-function loadExtras() {
-    const t      = window.translations;
-    const extras = booking.extras || {};
-    const none   = t?.check_out_none || "—";
+    showIfEl("checkoutDepTimeRow", !!booking.departureTime);
+    if (booking.departureTime) {
+        setIfEl("checkoutDepTime",
+            booking.departureTime + fmtUtc(booking.departureUtcOffset, booking.departureTimeZoneId));
+    }
 
-    // resolveExtraTitle() looks up the translation key via EXTRA_KEY_MAP
-    // using the option's backend Id, then falls back to option.title.
-    if (baggage)    baggage.textContent    = resolveExtraTitle(extras.baggage)    || none;
-    if (meal)       meal.textContent        = resolveExtraTitle(extras.meal)       || none;
-    if (assistance) assistance.textContent  = resolveExtraTitle(extras.assistance) || none;
+    showIfEl("checkoutArrDateRow", !!booking.arrivalDate);
+    if (booking.arrivalDate) setIfEl("checkoutArrDate", booking.arrivalDate);
+
+    showIfEl("checkoutArrTimeRow", !!booking.arrivalTime);
+    if (booking.arrivalTime) {
+        setIfEl("checkoutArrTime",
+            booking.arrivalTime + fmtUtc(booking.arrivalUtcOffset, booking.arrivalTimeZoneId));
+    }
+
+    // ── Return flight (round-trip only) ───────────────────────────────
+    // booking.returnFlight is written by flight_booking.js SELECT FLIGHT when
+    // the flight has a returnLeg.  It contains all the same fields as outbound.
+    showIfEl("checkoutReturnSection", isRoundTrip);
+
+    if (isRoundTrip) {
+        const ret = booking.returnFlight;
+
+        setIfEl("retAirline",      booking.airline || "Eiphorus Airlines");
+        setIfEl("retFlightNumber", ret.flightNumber || "—");
+        setIfEl("retAircraft",     ret.aircraftName || booking.aircraftName || "—");
+        setIfEl("retCabinClass",   cabinMap[ret.cabinClass || booking.cabinClass] || booking.cabinClass || "—");
+
+        // Return flight seat(s) — same selected seats as outbound (round-trip shares one selection)
+        const retSeats = booking.selectedSeats;
+        setIfEl("retSeat", (retSeats && retSeats.length > 0)
+            ? retSeats.join(", ")
+            : (t?.check_out_not_selected || "—"));
+
+        const retFrom = ret.departureAirport || "—";
+        const retTo   = ret.arrivalAirport   || "—";
+        setIfEl("retRoute", `${retFrom} → ${retTo}`);
+
+        setIfEl("retDepDate", ret.flightDate || "—");
+
+        showIfEl("retDepTimeRow", !!ret.departureTime);
+        if (ret.departureTime) {
+            setIfEl("retDepTime",
+                ret.departureTime + fmtUtc(ret.departureUtcOffset, ret.departureTimeZoneId));
+        }
+
+        const retArrDate = ret.arrivalDate || ret.flightDate || "";
+        showIfEl("retArrDateRow", !!retArrDate);
+        if (retArrDate) setIfEl("retArrDate", retArrDate);
+
+        showIfEl("retArrTimeRow", !!ret.arrivalTime);
+        if (ret.arrivalTime) {
+            setIfEl("retArrTime",
+                ret.arrivalTime + fmtUtc(ret.arrivalUtcOffset, ret.arrivalTimeZoneId));
+        }
+    }
+
+    // Apply locale-aware uppercase to flight subheadings.
+    // language.js sets their textContent via data-lang before loadFlight() runs,
+    // so by the time we reach here the text is already the translated string.
+    document.querySelectorAll(".checkout-flight-subheading").forEach(el => {
+        if (el.textContent) el.textContent = localeUpperCase(el.textContent);
+    });
 }
 
 
@@ -298,6 +713,20 @@ function formatDuration(minutes, t) {
     return `${h}${hUnit}`;
 }
 
+/**
+ * Locale-aware uppercase conversion.
+ * For Azerbaijani (az), uses "az-AZ" locale so that i → İ (not I).
+ * For all other languages the standard toUpperCase() behaviour is preserved.
+ * CSS text-transform:uppercase cannot be made locale-aware, so uppercasing
+ * for design elements is done here in JS instead.
+ */
+function localeUpperCase(str) {
+    const lang = localStorage.getItem("lang") || "en";
+    if (lang === "az") return str.toLocaleUpperCase("az-AZ");
+    if (lang === "tr") return str.toLocaleUpperCase("tr-TR");
+    return str.toUpperCase();
+}
+
 /** Format stops to localized string. */
 function formatStops(stops, t) {
     const stopCount = stops ?? 0;
@@ -316,6 +745,23 @@ function buildFlightSection(t, label, f, getCabinLabel) {
     const duration = formatDuration(f.durationMinutes, t);
     const cabin = getCabinLabel ? getCabinLabel(f.cabinClass) : (f.cabinClass || "—");
 
+    // UTC offset helper — "09:00 (UTC+4 • Baku Time)" merged inline with time
+    const fmtUtc = (offset, tzId) => {
+        if (offset === null || offset === undefined) return "";
+        const sign = offset >= 0 ? "+" : "";
+        const abs  = Math.abs(offset);
+        const h    = Math.floor(abs);
+        const m    = Math.round((abs - h) * 60);
+        const utc  = m > 0
+            ? `UTC${sign}${h}:${String(m).padStart(2,"0")}`
+            : `UTC${sign}${h}`;
+        const cityTime = (tzId && window.translations?.[`tz_${tzId}`]) || null;
+        return cityTime ? ` (${utc} \u2022 ${cityTime})` : ` (${utc})`;
+    };
+
+    // Show arrival date always when present
+    const showArrDate = !!f.arrivalDate;
+
     const row = (lbl, val) => val
         ? `<div class="success-row">
                <span>${lbl}</span>
@@ -324,12 +770,15 @@ function buildFlightSection(t, label, f, getCabinLabel) {
         : "";
 
     return `
-        <div class="success-section-title">${label}</div>
+        <div class="success-section-title">${localeUpperCase(label)}</div>
         ${row(t?.check_out_success_flight_label  || "Flight",          f.flightNumber)}
         ${row(t?.check_out_success_route_label   || "Route",           f.route)}
         ${row(t?.check_out_success_date_label    || "Date",            formatDateDisplay(f.flightDate))}
-        ${row(t?.check_out_success_departure_time_label || "Departure",f.departureTime)}
-        ${row(t?.check_out_success_arrival_time_label   || "Arrival",  f.arrivalTime)}
+        ${row(t?.check_out_success_departure_time_label || "Departure",
+            f.departureTime ? f.departureTime + fmtUtc(f.departureUtcOffset, f.departureTimeZoneId) : null)}
+        ${row(t?.check_out_success_arrival_time_label   || "Arrival",
+            f.arrivalTime   ? f.arrivalTime   + fmtUtc(f.arrivalUtcOffset,   f.arrivalTimeZoneId)   : null)}
+        ${showArrDate ? row(t?.check_out_success_arrival_date_label || "Arrival Date", formatDateDisplay(f.arrivalDate)) : ""}
         ${row(t?.check_out_success_duration_label       || "Duration", duration)}
         ${row(t?.check_out_success_aircraft_label       || "Aircraft", f.aircraft)}
         ${row(t?.check_out_success_stops_label          || "Stops",    stops)}
@@ -341,8 +790,15 @@ function showSuccessCard() {
     const t = window.translations;
 
     // Reservation reference - generate if not exists
-    const ref = booking.reservationRef
-        || `EA${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    // Format: FLIGHT-YYYYMMDD-XXXX (e.g., EA101-20260820-A7F3)
+    let ref = booking.reservationRef;
+    if (!ref) {
+        const flightNum = booking.flightNumber || "EA001";
+        const flightDate = booking.flightDate || new Date().toISOString().split('T')[0];
+        const dateStr = flightDate.replace(/-/g, ''); // YYYYMMDD
+        const randomCode = Math.random().toString(36).slice(2, 6).toUpperCase();
+        ref = `${flightNum}-${dateStr}-${randomCode}`;
+    }
 
     // ── Get passenger name dynamically ────────────────────────────────
     let passengerFullName = "—";
@@ -370,15 +826,20 @@ function showSuccessCard() {
     
     // ── Outbound flight data (all dynamic) ────────────────────────────
     const outbound = {
-        flightNumber:    booking.flightNumber    || "—",
-        route:           `${booking.departureAirport || "—"} → ${booking.arrivalAirport || "—"}`,
-        flightDate:      booking.flightDate      || "",
-        departureTime:   booking.departureTime   || "—",
-        arrivalTime:     booking.arrivalTime     || "—",
-        durationMinutes: booking.durationMinutes || 0,
-        aircraft:        booking.aircraftName    || "—",
-        stops:           booking.stops           ?? 0,
-        cabinClass:      booking.cabinClass      || ""
+        flightNumber:        booking.flightNumber    || "—",
+        route:               `${booking.departureAirport || "—"} → ${booking.arrivalAirport || "—"}`,
+        flightDate:          booking.flightDate      || "",
+        arrivalDate:         booking.arrivalDate     || booking.flightDate || "",
+        departureTime:       booking.departureTime   || "—",
+        arrivalTime:         booking.arrivalTime     || "—",
+        departureUtcOffset:  booking.departureUtcOffset  ?? null,
+        arrivalUtcOffset:    booking.arrivalUtcOffset    ?? null,
+        departureTimeZoneId: booking.departureTimeZoneId ?? null,
+        arrivalTimeZoneId:   booking.arrivalTimeZoneId   ?? null,
+        durationMinutes:     booking.durationMinutes || 0,
+        aircraft:            booking.aircraftName    || "—",
+        stops:               booking.stops           ?? 0,
+        cabinClass:          booking.cabinClass      || ""
     };
 
     // ── Return flight data (round-trip only) ──────────────────────────
@@ -403,10 +864,42 @@ function showSuccessCard() {
 
     // ── Extras (dynamic with localization) ────────────────────────────
     const extrasLines = [];
-    const ex = booking.extras || {};
-    if (ex.baggage)    extrasLines.push(resolveExtraTitle(ex.baggage)    || ex.baggage.title);
-    if (ex.meal)       extrasLines.push(resolveExtraTitle(ex.meal)       || ex.meal.title);
-    if (ex.assistance) extrasLines.push(resolveExtraTitle(ex.assistance) || ex.assistance.title);
+
+    // Prefer the new per-passenger shape; fall back to legacy flat shape.
+    if (Array.isArray(booking.passengerExtras) && booking.passengerExtras.length > 0) {
+        booking.passengerExtras.forEach(pax => {
+            pax.baggage?.forEach(o => {
+                const title = resolveExtraTitle(o) || o.title;
+                if (title) extrasLines.push(title);
+            });
+            if (pax.meal) {
+                const title = resolveExtraTitle(pax.meal) || pax.meal.title;
+                if (title) extrasLines.push(title);
+            }
+            if (pax.assistance) {
+                const title = resolveExtraTitle(pax.assistance) || pax.assistance.title;
+                if (title) extrasLines.push(title);
+            }
+        });
+    } else {
+        // Legacy fallback
+        const ex = booking.extras || {};
+        const resolveOne = (val) => {
+            if (!val) return null;
+            if (val.option) return val.option;
+            if (val.id)     return val;
+            return null;
+        };
+        [
+            resolveOne(ex._baggage_compat    ?? ex.baggage),
+            resolveOne(ex._meal_compat       ?? ex.meal),
+            resolveOne(ex._assistance_compat ?? ex.assistance)
+        ].forEach(o => {
+            if (!o) return;
+            const title = resolveExtraTitle(o) || o.title;
+            if (title) extrasLines.push(title);
+        });
+    }
     
     const extrasHTML = extrasLines.length > 0
         ? `<div class="success-extras-list">
@@ -467,7 +960,7 @@ function showSuccessCard() {
                 <!-- Outbound flight (all dynamic) -->
                 ${buildFlightSection(
                     t,
-                    t?.check_out_success_outbound_label || "Outbound Flight",
+                    t?.check_out_success_outbound_label || "Departure Flight",
                     outbound,
                     getCabinLabel
                 )}
@@ -581,9 +1074,1857 @@ function showSuccessCard() {
 
 
 /* =========================
+   PASSENGER FORMS
+   ─────────────────────────────────────────────────────────────────────
+   Single source of validation: every rule mirrors register.js exactly.
+   Country-specific document logic (AZ FIN / serial subtypes, TR national
+   ID, etc.) is driven by the same document_rules.json + doc_input_rules.json
+   that register.js uses — no separate implementation.
+
+   buildPassengerForms()    — called from initCheckout() and languageChanged
+   applyUserToForm()        — "This is me" checkbox: fill all profile fields
+   validatePassengerForms() — pay button: returns array or null
+   validatePassengerCard()  — per-card validation, register-identical rules
+
+   State management:
+   • savePassengerFormData() → booking.passengers_data in localStorage
+   • buildSinglePassengerCard() prefills from merged live+persisted state
+   • lockedPassengers Set tracks "This is me" read-only state
+========================= */
+
+/** Tracks which passenger indices have their form locked ("This is me"). */
+const lockedPassengers = new Set();
+
+/**
+ * Persist current form state to booking.passengers_data in localStorage.
+ * Called on every input/change event and after applyUserToForm().
+ */
+function savePassengerFormData() {
+    const data = collectPassengerFormData();
+    booking.passengers_data = data;
+    localStorage.setItem("selectedBooking", JSON.stringify(booking));
+}
+
+/**
+ * Return every field ID that belongs to passenger paxIndex.
+ * Includes the dynamic subtype/FIN/serial fields and phone fields so lock/unlock is complete.
+ */
+function getPaxFieldIds(paxIndex) {
+    return [
+        `pax_firstName_${paxIndex}`,     `pax_lastName_${paxIndex}`,
+        `pax_dob_${paxIndex}`,           `pax_gender_${paxIndex}`,
+        `pax_nationality_${paxIndex}`,   `pax_docType_${paxIndex}`,
+        `pax_idCardSubtype_${paxIndex}`,
+        `pax_fin_${paxIndex}`,           `pax_serial_${paxIndex}`,
+        `pax_docNumber_${paxIndex}`,     `pax_docExpiry_${paxIndex}`,
+        `pax_phoneCountry_${paxIndex}`,  `pax_phonePrefix_${paxIndex}`,
+        `pax_phone_${paxIndex}`
+    ];
+}
+
+/**
+ * Lock all editable fields for passenger i (inputs → readonly, selects → disabled).
+ * Covers the core fields plus the AZ-subtype FIN / serial / idCardSubtype fields.
+ */
+function lockPassengerForm(paxIndex) {
+    lockedPassengers.add(paxIndex);
+    getPaxFieldIds(paxIndex).forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.tagName === "SELECT") {
+            el.disabled = true;
+        } else {
+            el.setAttribute("readonly", "");
+        }
+    });
+}
+
+/**
+ * Unlock all editable fields for passenger i.
+ */
+function unlockPassengerForm(paxIndex) {
+    lockedPassengers.delete(paxIndex);
+    getPaxFieldIds(paxIndex).forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.tagName === "SELECT") {
+            el.disabled = false;
+        } else {
+            el.removeAttribute("readonly");
+        }
+    });
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+   CONFIG LOADERS
+   Both JSON files are the same ones used by register.js — single source.
+   ────────────────────────────────────────────────────────────────────── */
+
+let DOC_RULES_CHECKOUT        = null;
+let DOC_INPUT_RULES_CHECKOUT  = null;
+let PHONE_VALIDATION_CHECKOUT = null;
+
+async function loadDocRulesForCheckout() {
+    if (DOC_RULES_CHECKOUT) return DOC_RULES_CHECKOUT;
+    try {
+        const res  = await fetch("../../data/config/document_rules.json");
+        const json = await res.json();
+        DOC_RULES_CHECKOUT = json.rules;
+        return DOC_RULES_CHECKOUT;
+    } catch {
+        DOC_RULES_CHECKOUT = {};
+        return {};
+    }
+}
+
+async function loadDocInputRulesForCheckout() {
+    if (DOC_INPUT_RULES_CHECKOUT) return DOC_INPUT_RULES_CHECKOUT;
+    try {
+        const res = await fetch("../../data/config/doc_input_rules.json");
+        DOC_INPUT_RULES_CHECKOUT = await res.json();
+        return DOC_INPUT_RULES_CHECKOUT;
+    } catch {
+        DOC_INPUT_RULES_CHECKOUT = {};
+        return {};
+    }
+}
+
+async function loadPhoneValidationForCheckout() {
+    if (PHONE_VALIDATION_CHECKOUT) return PHONE_VALIDATION_CHECKOUT;
+    try {
+        const res  = await fetch("../../data/config/phone_validation.json");
+        const data = await res.json();
+        PHONE_VALIDATION_CHECKOUT = data.rules;
+        return PHONE_VALIDATION_CHECKOUT;
+    } catch {
+        PHONE_VALIDATION_CHECKOUT = { DEFAULT: { minLength: 5, maxLength: 15, format: null, prefixes: null, prefixRequired: false } };
+        return PHONE_VALIDATION_CHECKOUT;
+    }
+}
+
+/**
+ * Return the doc_input_rules entry for a given nationality + docType.
+ * Resolution order mirrors register.js getDocInputRule():
+ *   1. countries[nat][docType]
+ *   2. universal passport rule (when docType=passport)
+ *   3. universal identityCard fallback
+ * AZ id_card is handled separately via FIN/serial so we return null for it.
+ */
+function getPaxDocInputRule(natCode, docType) {
+    if (!DOC_INPUT_RULES_CHECKOUT) return null;
+    const nat = (natCode || "").toUpperCase();
+    const isPassport = docType === "passport";
+    if (nat === "AZ" && !isPassport) return null;
+    const countryRules = DOC_INPUT_RULES_CHECKOUT.countries?.[nat];
+    if (countryRules?.[docType]) return countryRules[docType];
+    if (isPassport && countryRules?.passport) return countryRules.passport;
+    if (isPassport) return DOC_INPUT_RULES_CHECKOUT.passport ?? null;
+    return DOC_INPUT_RULES_CHECKOUT.identityCard ?? null;
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+   PHONE HELPERS — mirrors register.js exactly, keyed by passenger index
+   ────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Return the phone_validation rule for passenger i.
+ * The phone country select stores the ISO-3166 code (e.g. "AZ") as its value.
+ */
+function paxGetPhoneRule(isoCode) {
+    if (!PHONE_VALIDATION_CHECKOUT) return { minLength: 5, maxLength: 15, format: null, prefixes: null, prefixRequired: false };
+    const code = (isoCode || "").toUpperCase();
+    return PHONE_VALIDATION_CHECKOUT[code] ?? PHONE_VALIDATION_CHECKOUT.DEFAULT;
+}
+
+/**
+ * Apply the format mask to the phone input while typing — identical to
+ * register.js formatPhoneNumber().
+ */
+function paxFormatPhone(isoCode, phoneEl) {
+    const rule = paxGetPhoneRule(isoCode);
+    const useSubscriber = rule.prefixRequired && rule.subscriberLength;
+    const fmt    = useSubscriber ? rule.subscriberFormat : rule.format;
+    const maxLen = useSubscriber ? rule.subscriberLength : (rule.maxLength ?? 15);
+
+    const digits = phoneEl.value.replace(/\D/g, "").slice(0, maxLen);
+    if (!digits) { phoneEl.value = ""; return; }
+    if (!fmt)    { phoneEl.value = digits; return; }
+
+    let result = "", digitIndex = 0;
+    for (let k = 0; k < fmt.length && digitIndex < digits.length; k++) {
+        const ch = fmt[k];
+        if (ch === "X") {
+            result += digits[digitIndex++];
+        } else if (digitIndex < digits.length) {
+            result += ch;
+        }
+    }
+    phoneEl.value = result;
+}
+
+/**
+ * Validate the phone input value — identical to register.js validatePhoneValue().
+ * Returns a translation error key string, or null when valid.
+ */
+function paxValidatePhone(isoCode, value, prefixValue) {
+    const rule   = paxGetPhoneRule(isoCode);
+    const digits = value.replace(/\D/g, "");
+
+    if (rule.prefixRequired) {
+        const expected = rule.subscriberLength ?? (rule.maxLength - (rule.prefixLength ?? 0));
+        if (digits.length < expected) return "error_phone_too_short";
+        if (digits.length > expected) return "error_phone_too_long";
+    } else {
+        if (digits.length < (rule.minLength ?? 1))  return "error_phone_too_short";
+        if (digits.length > (rule.maxLength ?? 15)) return "error_phone_too_long";
+        if (rule.prefixes?.length && rule.prefixLength) {
+            const typed = digits.slice(0, rule.prefixLength);
+            if (digits.length >= rule.prefixLength && !rule.prefixes.includes(typed)) {
+                return rule.errorPrefixKey ?? "error_phone_invalid_prefix";
+            }
+        }
+    }
+    return null;
+}
+
+/**
+ * Update the phone number input placeholder and maxlength based on country
+ * and prefix state — identical to register.js updatePhonePlaceholder().
+ */
+function paxUpdatePhonePlaceholder(isoCode, phoneEl, prefixValue) {
+    if (!phoneEl) return;
+    const rule           = paxGetPhoneRule(isoCode);
+    const useSubscriber  = rule.prefixRequired && rule.subscriberLength;
+    const fmt            = useSubscriber ? rule.subscriberFormat : rule.format;
+    const maxLen         = useSubscriber ? rule.subscriberLength : (rule.maxLength ?? 15);
+    const tr             = window.translations || {};
+
+    if (rule.placeholder) {
+        phoneEl.placeholder = rule.placeholder;
+    } else {
+        phoneEl.placeholder = fmt ? fmt.replace(/X/g, "0") : (tr.phone || "Phone number");
+    }
+    phoneEl.setAttribute("maxlength", fmt ? String(fmt.length) : String(maxLen));
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+   REGISTER-STYLE VALIDATORS
+   Single implementation for all passengers (0 unlocked, 1, 2, 3 …).
+   Rules are identical to register.js — any future change there must be
+   mirrored here.
+   ────────────────────────────────────────────────────────────────────── */
+
+/** Allowed name characters — Latin + Azerbaijani special letters + spaces. */
+const PAX_NAME_RE = /^[a-zA-ZƏəÖöÜüĞğÇçŞşİı\s]+$/;
+
+/**
+ * FIN pattern (AZ new id_card): exactly 7 uppercase alphanumeric chars
+ * with at least one letter AND one digit — same regex as register.js.
+ */
+const PAX_FIN_RE = /^(?=.*[A-Z])(?=.*[0-9])[A-Z0-9]{7}$/;
+
+/**
+ * Serial pattern (AZ old id_card): 2 uppercase letters + 7 digits.
+ */
+const PAX_SERIAL_RE = /^[A-Z]{2}\d{7}$/;
+
+/**
+ * Validate a single passenger card.
+ * Called for ALL passengers when not locked (i=0 without "This is me",
+ * and i >= 1 always).
+ *
+ * Rules are register-identical:
+ *   firstName / lastName  — required + letters-only (PAX_NAME_RE)
+ *   dob                   — required, past, >= 2 years old
+ *   gender                — required, "male" | "female"
+ *   nationality           — required
+ *   docType               — required
+ *   AZ id_card new        — idCardSubtype required, fin required + PAX_FIN_RE
+ *   AZ id_card old        — idCardSubtype required, serial required + PAX_SERIAL_RE
+ *   all other docTypes    — docNumber required; exactPattern from doc_input_rules
+ *   docExpiry             — required, future date (where the rule includes expiryGroup)
+ */
+function validatePassengerCard(i) {
+    let valid = true;
+    const get     = id => (document.getElementById(id)?.value || "").trim();
+    const markErr = (id, show) => document.getElementById(id)?.classList.toggle("field-error", show);
+
+    // ── First name ─────────────────────────────────────────────────────
+    const fn    = get(`pax_firstName_${i}`);
+    const fnErr = !fn || !PAX_NAME_RE.test(fn);
+    markErr(`pax_firstName_${i}`, fnErr);
+    if (fnErr) valid = false;
+
+    // ── Last name ──────────────────────────────────────────────────────
+    const ln    = get(`pax_lastName_${i}`);
+    const lnErr = !ln || !PAX_NAME_RE.test(ln);
+    markErr(`pax_lastName_${i}`, lnErr);
+    if (lnErr) valid = false;
+
+    // ── Date of birth — required, must be past, minimum 18 years old ──
+    // Uses the user's local calendar date, not UTC, so that someone who
+    // turns exactly 18 today is correctly accepted.
+    const dobVal = get(`pax_dob_${i}`);
+    let dobErr = false;
+    if (!dobVal) {
+        dobErr = true;
+    } else {
+        // Parse the YYYY-MM-DD value as a local date (no timezone shift)
+        const [dy, dm, dd] = dobVal.split("-").map(Number);
+        const now   = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const dob   = new Date(dy, dm - 1, dd);
+        if (dob >= today) {
+            dobErr = true;  // must be in the past
+        } else {
+            // Exact 18th birthday in local calendar
+            const age18 = new Date(dy + 18, dm - 1, dd);
+            if (today < age18) dobErr = true;
+        }
+    }
+    markErr(`pax_dob_${i}`, dobErr);
+    if (dobErr) valid = false;
+
+    // ── Gender ─────────────────────────────────────────────────────────
+    const gv   = get(`pax_gender_${i}`);
+    const gErr = gv !== "male" && gv !== "female";
+    markErr(`pax_gender_${i}`, gErr);
+    if (gErr) valid = false;
+
+    // ── Nationality ────────────────────────────────────────────────────
+    const natv   = get(`pax_nationality_${i}`);
+    const natErr = !natv;
+    markErr(`pax_nationality_${i}`, natErr);
+    if (natErr) valid = false;
+
+    // ── Document type ──────────────────────────────────────────────────
+    const dtv   = get(`pax_docType_${i}`);
+    const dtErr = !dtv;
+    markErr(`pax_docType_${i}`, dtErr);
+    if (dtErr) valid = false;
+
+    // ── Document fields (subtype-aware, register-identical) ────────────
+    const nat        = natv.toUpperCase();
+    const isAzIdCard = nat === "AZ" && dtv === "id_card";
+
+    if (isAzIdCard) {
+        // AZ id_card: idCardSubtype (new/old) is required first
+        const sub    = get(`pax_idCardSubtype_${i}`);
+        const subErr = !sub;
+        markErr(`pax_idCardSubtype_${i}`, subErr);
+        if (subErr) valid = false;
+
+        if (sub === "new") {
+            // FIN: 7 uppercase alphanumeric, at least 1 letter + 1 digit
+            const fin    = get(`pax_fin_${i}`);
+            const finErr = !fin || !PAX_FIN_RE.test(fin);
+            markErr(`pax_fin_${i}`, finErr);
+            if (finErr) valid = false;
+        } else if (sub === "old") {
+            // Serial: AA1234567
+            const ser    = get(`pax_serial_${i}`);
+            const serErr = !ser || !PAX_SERIAL_RE.test(ser);
+            markErr(`pax_serial_${i}`, serErr);
+            if (serErr) valid = false;
+        }
+
+        // Expiry is always required for AZ id_card (owner uses their own id_card rules)
+        // Passport expiry for all others: must be valid ≥ 6 months from today (local date)
+        const expVal = get(`pax_docExpiry_${i}`);
+        let   expErr = !expVal;
+        if (!expErr) {
+            const [ey, em, ed] = expVal.split("-").map(Number);
+            const expDate = new Date(ey, em - 1, ed);
+            const now     = new Date();
+            const today   = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            // 6-month minimum validity from today (local)
+            const minValid = new Date(now.getFullYear(), now.getMonth() + 6, now.getDate());
+            if (expDate <= today || expDate < minValid) expErr = true;
+        }
+        markErr(`pax_docExpiry_${i}`, expErr);
+        if (expErr) valid = false;
+
+    } else if (dtv) {
+        // All other doc types: plain docNumber field
+        const dnv = get(`pax_docNumber_${i}`);
+        if (!dnv) {
+            markErr(`pax_docNumber_${i}`, true);
+            valid = false;
+        } else {
+            // Apply exactPattern from doc_input_rules when available
+            const inputRule = getPaxDocInputRule(natv, dtv);
+            if (inputRule?.exactPattern && !new RegExp(inputRule.exactPattern).test(dnv)) {
+                markErr(`pax_docNumber_${i}`, true);
+                valid = false;
+            } else {
+                markErr(`pax_docNumber_${i}`, false);
+            }
+        }
+
+        // Expiry — required; passport must be valid ≥ 6 months from today (local date).
+        const expiryEl = document.getElementById(`pax_docExpiry_${i}`);
+        if (expiryEl && !expiryEl.closest(".pax-field-hidden")) {
+            const expVal = get(`pax_docExpiry_${i}`);
+            let   expErr = !expVal;
+            if (!expErr) {
+                const [ey, em, ed] = expVal.split("-").map(Number);
+                const expDate  = new Date(ey, em - 1, ed);
+                const now      = new Date();
+                const today    = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                const minValid = new Date(now.getFullYear(), now.getMonth() + 6, now.getDate());
+                if (expDate <= today || expDate < minValid) expErr = true;
+            }
+            markErr(`pax_docExpiry_${i}`, expErr);
+            if (expErr) valid = false;
+        }
+    }
+
+    return valid;
+}
+
+/** Return the array of doc-type options for a given nationality code.
+ * Label resolution order (mirrors register.js t() lookup):
+ *   1. window.translations[tp.labelKey]          — key exists in any loaded JSON
+ *   2. window.translations[check_out_pax_${value}] — checkout-specific key
+ *   3. tp.labelKey raw string (never shown; indicates missing translation)
+ * All labelKey values from document_rules.json exist in auth.json which is
+ * merged into window.translations, so step 1 covers all cases. */
+function getDocTypesForNationality(nationalityCode, rules) {
+    const code  = (nationalityCode || "").toUpperCase();
+    const entry = rules[code] || rules["DEFAULT"];
+    if (!entry) return [{ value: "passport", label: window.translations?.passport || "Passport" }];
+    return entry.types.map(tp => ({
+        value: tp.value,
+        label: window.translations?.[tp.labelKey]
+            || window.translations?.[`check_out_pax_${tp.value}`]
+            || window.translations?.[tp.value]
+            || tp.labelKey
+    }));
+}
+
+/**
+ * Apply a doc_input_rules sanitizer to a text input.
+ * Mirrors register.js documentNumber input handler:
+ *   1. auto-uppercase
+ *   2. keepPattern filter
+ *   3. maxLength cap
+ *   4. progressive prefixPattern check
+ * Real-time only — validation (exactPattern) happens on submit.
+ */
+function applyDocInputSanitizer(inputEl, rule) {
+    if (!rule || !inputEl) return;
+    inputEl.addEventListener("input", () => {
+        const cursor = inputEl.selectionStart;
+        let val = inputEl.value;
+
+        if (rule.autoUppercase) val = val.toUpperCase();
+
+        const keepRe = new RegExp(rule.keepPattern);
+        let filtered = val.split("").filter(ch => keepRe.test(ch)).join("");
+        let capped   = filtered.slice(0, rule.maxLength);
+
+        if (rule.prefixPattern && capped.length > 0) {
+            const prefixRe = new RegExp(rule.prefixPattern);
+            while (capped.length > 0 && !prefixRe.test(capped)) {
+                capped = capped.slice(0, -1);
+            }
+        }
+
+        if (inputEl.value !== capped) {
+            inputEl.value = capped;
+            const newPos = Math.min(cursor, capped.length);
+            inputEl.setSelectionRange(newPos, newPos);
+        }
+    });
+}
+
+/**
+ * Handle "This is me" toggle for any passenger.
+ * Only one passenger can be marked at a time.
+ * When selected, that card moves to the top of the passenger list.
+ * When deselected, cards return to original order.
+ * 
+ * After selection, the checkbox is hidden on other passenger cards,
+ * and only the selected passenger shows "✓ Bu mənəm" indicator.
+ */
+function handleThisIsMeToggle(passengerIndex, isChecked) {
+    const count = parseInt(booking.passengers) || 1;
+
+    if (isChecked) {
+        // Uncheck all other passengers
+        for (let j = 0; j < count; j++) {
+            if (j !== passengerIndex) {
+                const otherCb = document.getElementById(`paxThisIsMe_${j}`);
+                if (otherCb) otherCb.checked = false;
+                // Clear profile data for other passengers
+                clearPassengerForm(j);
+            }
+        }
+        // Apply user profile to selected passenger
+        applyUserToForm(passengerIndex);
+        // Store selection in booking
+        booking.thisIsMePassenger = passengerIndex;
+        localStorage.setItem("selectedBooking", JSON.stringify(booking));
+        // Hide checkbox from all other passenger cards
+        updateThisIsMeVisibility(passengerIndex);
+        // Reorder cards: move selected to top
+        reorderPassengerCards(passengerIndex);
+    } else {
+        // Deselected — clear the form and remove selection
+        clearPassengerForm(passengerIndex);
+        booking.thisIsMePassenger = null;
+        localStorage.setItem("selectedBooking", JSON.stringify(booking));
+        // Show checkbox on all passenger cards again
+        updateThisIsMeVisibility(null);
+        // Return to original order
+        reorderPassengerCards(null);
+    }
+}
+
+/**
+ * Update visibility of "This is me" checkbox across all passenger cards.
+ * When selectedIndex is not null, hide the checkbox on all cards except the selected one.
+ * When selectedIndex is null, show the checkbox on all cards.
+ */
+function updateThisIsMeVisibility(selectedIndex) {
+    const count = parseInt(booking.passengers) || 1;
+    for (let i = 0; i < count; i++) {
+        const toggleRow = document.querySelector(`#paxThisIsMe_${i}`)?.closest('.pax-this-is-me-row');
+        if (!toggleRow) continue;
+        
+        if (selectedIndex !== null && i !== selectedIndex) {
+            // Hide checkbox from non-selected passengers
+            toggleRow.style.display = 'none';
+        } else {
+            // Show checkbox (either no selection, or this is the selected one)
+            toggleRow.style.display = '';
+        }
+    }
+}
+
+/**
+ * Reorder passenger cards to move the selected passenger to the top.
+ * When selectedIndex is null, restore original order (0, 1, 2, ...).
+ * Cards are reordered visually; data indexes remain unchanged.
+ */
+function reorderPassengerCards(selectedIndex) {
+    const section = document.getElementById("passengerFormsSection");
+    if (!section) return;
+
+    const cards = Array.from(section.querySelectorAll(".pax-form-card"));
+    const errEl = document.getElementById("paxSectionError");
+
+    // Extract cards (preserve error element)
+    const cardElements = cards.map(card => {
+        const index = parseInt(card.dataset.index);
+        return { index, element: card };
+    });
+
+    // Sort: selected first, then original order
+    if (selectedIndex !== null) {
+        cardElements.sort((a, b) => {
+            if (a.index === selectedIndex) return -1;
+            if (b.index === selectedIndex) return 1;
+            return a.index - b.index;
+        });
+    } else {
+        // Restore original order
+        cardElements.sort((a, b) => a.index - b.index);
+    }
+
+    // Clear section
+    section.innerHTML = "";
+
+    // Re-add error element
+    if (errEl) section.appendChild(errEl);
+
+    // Re-add cards with smooth transition
+    cardElements.forEach(({ element }) => {
+        element.style.transition = "all 0.3s ease";
+        section.appendChild(element);
+    });
+}
+
+/**
+ * Build or rebuild all passenger form cards inside #passengerFormsSection.
+ * Safe to call on every languageChanged event — replaces the inner HTML.
+ *
+ * Prefill priority:
+ *   1. Live DOM values (covers mid-page language switch).
+ *   2. booking.passengers_data in localStorage (covers back/forward navigation).
+ */
+async function buildPassengerForms() {
+    const section = document.getElementById("passengerFormsSection");
+    if (!section) return;
+
+    const t     = window.translations || {};
+    const count = parseInt(booking.passengers) || 1;
+    const rules = await loadDocRulesForCheckout();
+    await loadDocInputRulesForCheckout();   // pre-load so sanitizers are ready
+    await loadPhoneValidationForCheckout(); // pre-load so phone helpers are ready
+
+    const liveSaved = collectPassengerFormData();
+    const persisted = booking.passengers_data || [];
+
+    const merged = [];
+    for (let i = 0; i < count; i++) {
+        const live = liveSaved[i] || {};
+        const pers = persisted[i] || {};
+        const fieldIds = [
+            `pax_firstName_${i}`, `pax_lastName_${i}`, `pax_dob_${i}`,
+            `pax_gender_${i}`,    `pax_nationality_${i}`, `pax_docType_${i}`,
+            `pax_idCardSubtype_${i}`,
+            `pax_fin_${i}`,       `pax_serial_${i}`,
+            `pax_docNumber_${i}`, `pax_docExpiry_${i}`,
+            `pax_phoneCountry_${i}`, `pax_phonePrefix_${i}`, `pax_phone_${i}`
+        ];
+        const combined = { _thisIsMe: live._thisIsMe || pers._thisIsMe || false };
+        fieldIds.forEach(id => { combined[id] = live[id] || pers[id] || ""; });
+        merged.push(combined);
+    }
+
+    lockedPassengers.clear();
+    section.innerHTML = "";
+
+    const errEl = document.createElement("p");
+    errEl.id        = "paxSectionError";
+    errEl.className = "pax-section-error";
+    section.appendChild(errEl);
+
+    for (let i = 0; i < count; i++) {
+        section.appendChild(buildSinglePassengerCard(i, t, rules, merged[i] || null));
+    }
+
+    // Restore card order if a passenger is marked as "This is me"
+    if (booking.thisIsMePassenger !== null && booking.thisIsMePassenger !== undefined) {
+        setTimeout(() => {
+            reorderPassengerCards(booking.thisIsMePassenger);
+            updateThisIsMeVisibility(booking.thisIsMePassenger);
+        }, 0);
+    }
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+   DOC SECTION HELPERS
+   ────────────────────────────────────────────────────────────────────── */
+
+/** Show a .pax-field wrapper by its contained input id. */
+function paxShowField(id) {
+    document.getElementById(id)?.closest(".pax-field")?.classList.remove("pax-field-hidden");
+}
+/** Hide a .pax-field wrapper by its contained input id. */
+function paxHideField(id) {
+    document.getElementById(id)?.closest(".pax-field")?.classList.add("pax-field-hidden");
+}
+
+/**
+ * Update which document input fields are visible for passenger i.
+ * Mirrors register.js updateDocumentFields() exactly:
+ *   subtypes (AZ id_card) → show idCardSubtype select
+ *     "new" → FIN + expiry
+ *     "old" → serial + expiry
+ *   plain type → docNumber + expiry (unless rule omits expiryGroup)
+ */
+function updatePaxDocFields(paxIndex, natCode, docTypeVal, rules, subTypeVal) {
+    const nat      = (natCode || "").toUpperCase();
+    const typeRule = rules[nat]?.[docTypeVal] || rules["DEFAULT"]?.[docTypeVal];
+
+    paxHideField(`pax_idCardSubtype_${paxIndex}`);
+    paxHideField(`pax_fin_${paxIndex}`);
+    paxHideField(`pax_serial_${paxIndex}`);
+    paxHideField(`pax_docNumber_${paxIndex}`);
+    paxHideField(`pax_docExpiry_${paxIndex}`);
+
+    if (!docTypeVal || !typeRule) return;
+
+    if (typeRule.subtypes) {
+        paxShowField(`pax_idCardSubtype_${paxIndex}`);
+        // Rebuild subtype options
+        const subSel = document.getElementById(`pax_idCardSubtype_${paxIndex}`);
+        if (subSel) {
+            const tr = window.translations || {};
+            subSel.innerHTML = "";
+            const ph = document.createElement("option");
+            ph.value = ""; ph.disabled = true; ph.selected = !subTypeVal;
+            ph.textContent = tr.check_out_pax_id_card_subtype || tr.id_card_type || "ID card type";
+            subSel.appendChild(ph);
+            typeRule.subtypes.forEach(({ value, labelKey }) => {
+                const o = document.createElement("option");
+                o.value = value;
+                o.textContent = window.translations?.[labelKey] || labelKey;
+                if (value === subTypeVal) o.selected = true;
+                subSel.appendChild(o);
+            });
+        }
+        if (subTypeVal === "new") {
+            paxShowField(`pax_fin_${paxIndex}`);
+            paxShowField(`pax_docExpiry_${paxIndex}`);
+        } else if (subTypeVal === "old") {
+            paxShowField(`pax_serial_${paxIndex}`);
+            paxShowField(`pax_docExpiry_${paxIndex}`);
+        }
+    } else {
+        paxShowField(`pax_docNumber_${paxIndex}`);
+        const hasExpiry = !typeRule.fields || typeRule.fields.includes("expiryGroup");
+        if (hasExpiry) paxShowField(`pax_docExpiry_${paxIndex}`);
+    }
+}
+
+/** Build a country <select> populated from the localized countries file. */
+function buildCountrySelect(id, t, selectedValue) {
+    const sel = document.createElement("select");
+    sel.id    = id;
+    const ph = document.createElement("option");
+    ph.value = ""; ph.disabled = true; ph.selected = !selectedValue;
+    ph.textContent = t.check_out_pax_nationality || "Nationality";
+    sel.appendChild(ph);
+    const lang  = localStorage.getItem("lang") || "en";
+    const files = { az: "countries_az.json", en: "countries_en.json", ru: "countries_ru.json" };
+    fetch(`../../data/config/${files[lang]}`)
+        .then(r => r.json())
+        .then(names => {
+            Object.entries(names)
+                .sort((a, b) => a[1].localeCompare(b[1], lang))
+                .forEach(([code, name]) => {
+                    const o = document.createElement("option");
+                    o.value = code; o.textContent = name;
+                    if (code === selectedValue) o.selected = true;
+                    sel.appendChild(o);
+                });
+        })
+        .catch(() => {});
+    return sel;
+}
+
+/** Build a doc-type <select> for the given nationality from document_rules.
+ *  When nationalityCode is empty the select is rendered disabled with a
+ *  "select nationality first" placeholder — identical to register.js. */
+function buildDocTypeSelect(id, nationalityCode, rules, t, selectedValue) {
+    const sel = document.createElement("select");
+    sel.id    = id;
+    sel.dataset.docTypeSelect = "1";
+    const ph = document.createElement("option");
+    ph.value = ""; ph.disabled = true; ph.selected = !selectedValue;
+
+    const hasNat = !!nationalityCode;
+    if (!hasNat) {
+        // No nationality yet — disabled, show register-style placeholder
+        sel.disabled = true;
+        ph.textContent = t.select_citizenship_first_placeholder || t.check_out_pax_doc_type || "Document type";
+        sel.appendChild(ph);
+        return sel;
+    }
+
+    ph.textContent = t.check_out_pax_doc_type || "Document type";
+    sel.appendChild(ph);
+    getDocTypesForNationality(nationalityCode, rules).forEach(tp => {
+        const o = document.createElement("option");
+        o.value = tp.value; o.textContent = tp.label;
+        if (tp.value === selectedValue) o.selected = true;
+        sel.appendChild(o);
+    });
+    return sel;
+}
+
+/**
+ * Replace the doc-type select for passenger i when nationality changes.
+ * Also resets all downstream document fields.
+ */
+function rebuildDocTypeSelect(paxIndex, nationalityCode, rules, t) {
+    const existing = document.getElementById(`pax_docType_${paxIndex}`);
+    if (!existing) return;
+    const fresh = buildDocTypeSelect(`pax_docType_${paxIndex}`, nationalityCode, rules, t, "");
+    fresh.addEventListener("change", () => {
+        const nat = (document.getElementById(`pax_nationality_${paxIndex}`)?.value || "").toUpperCase();
+        updatePaxDocFields(paxIndex, nat, fresh.value, rules, "");
+        ["pax_docNumber_","pax_fin_","pax_serial_"].forEach(p => {
+            const el = document.getElementById(p + paxIndex);
+            if (el) el.value = "";
+        });
+    });
+    existing.replaceWith(fresh);
+    updatePaxDocFields(paxIndex, nationalityCode, "", rules, "");
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+   MODULE-LEVEL OWNER PROFILE CACHE
+   Shared by all passenger cards so only one network request is ever made.
+   Uses a shared-Promise pattern: if a fetch is in-flight every caller
+   awaits the same Promise — no skipping, no duplicate requests.
+   ────────────────────────────────────────────────────────────────────── */
+let _ownerProfileCache  = null;   // resolved profile object after first fetch
+let _ownerProfileFetch  = null;   // shared in-flight Promise
+
+/**
+ * Return the authenticated user's profile.
+ *   • Returns the cached object immediately (wrapped in a resolved Promise) if available.
+ *   • If a fetch is already in-flight, returns that same Promise — all callers share it.
+ *   • Otherwise starts a new fetch, stores the Promise, caches the result, and returns.
+ */
+function _getOwnerProfile() {
+    if (_ownerProfileCache) return Promise.resolve(_ownerProfileCache);
+    if (_ownerProfileFetch) return _ownerProfileFetch;
+    _ownerProfileFetch = AuthAPI.getMe()
+        .then(result => {
+            if (result.ok && result.data) _ownerProfileCache = result.data;
+            return _ownerProfileCache;
+        })
+        .catch(() => null)
+        .finally(() => { _ownerProfileFetch = null; }); // allow retry on network error
+    return _ownerProfileFetch;
+}
+
+/**
+ * Build one passenger card DOM element.
+ * Document section is register-identical:
+ *   nationality → docType → [idCardSubtype →] fin | serial | docNumber + expiry
+ * Phone section is register-identical:
+ *   country code → [prefix if required] → subscriber number
+ * Error messages appear under each field immediately on interaction.
+ */
+function buildSinglePassengerCard(i, t, rules, prefill) {
+    const card = document.createElement("div");
+    card.className    = "pax-form-card";
+    card.dataset.index = String(i);
+
+    const title = document.createElement("h3");
+    title.textContent = `${t.check_out_pax_number || "Passenger"} ${i + 1}`;
+    card.appendChild(title);
+
+    // "This is me" checkbox — available for ALL passengers (not just passenger 0)
+    // Only one passenger can be marked at a time.
+    // When selected, that card moves to the top of the list.
+    const toggleRow = document.createElement("div");
+    toggleRow.className = "pax-this-is-me-row";
+    const cb = document.createElement("input");
+    cb.type = "checkbox"; cb.id = `paxThisIsMe_${i}`; cb.dataset.index = String(i);
+    if (prefill?._thisIsMe) cb.checked = true;
+    const lbl = document.createElement("label");
+    lbl.htmlFor = cb.id;
+    lbl.textContent = t.check_out_pax_this_is_me || "This is me";
+    toggleRow.appendChild(cb); toggleRow.appendChild(lbl);
+    toggleRow.addEventListener("click", e => {
+        if (e.target !== cb) cb.checked = !cb.checked;
+        handleThisIsMeToggle(i, cb.checked);
+    });
+    card.appendChild(toggleRow);
+
+    // ── Per-passenger seat + extras summary (read-only) ───────────────
+    // Read from booking.passengerSeatAssignments[i].seatNumber and
+    // booking.passengerExtras[i].{baggage, meal, assistance}.
+    // Display ABOVE the passenger form — provides verification before data entry.
+    const summaryDiv = document.createElement("div");
+    summaryDiv.className = "pax-summary-section";
+    summaryDiv.id = `paxSummary_${i}`;
+
+    const summaryTitle = document.createElement("h4");
+    summaryTitle.className = "pax-summary-title";
+    summaryTitle.textContent = t.check_out_pax_summary_title || "Assigned Seat & Extras";
+    summaryDiv.appendChild(summaryTitle);
+
+    const summaryGrid = document.createElement("div");
+    summaryGrid.className = "pax-summary-grid";
+
+    // Helper: create one summary row (label + value)
+    const mkSummaryRow = (labelKey, valueHTML) => {
+        const row = document.createElement("div");
+        row.className = "pax-summary-row";
+        const lbl = document.createElement("span");
+        lbl.className = "pax-summary-label";
+        lbl.textContent = t[labelKey] || labelKey;
+        const val = document.createElement("strong");
+        val.className = "pax-summary-value";
+        val.innerHTML = valueHTML;
+        row.appendChild(lbl);
+        row.appendChild(val);
+        return row;
+    };
+
+    // Seat — read from booking.passengerSeatAssignments[i].seatNumber
+    let seatVal = "—";
+    if (Array.isArray(booking.passengerSeatAssignments) && booking.passengerSeatAssignments[i]) {
+        seatVal = booking.passengerSeatAssignments[i].seatNumber || "—";
+    }
+    summaryGrid.appendChild(mkSummaryRow("check_out_seat_label", seatVal));
+
+    // Baggage — read from booking.passengerExtras[i].baggage (single object, not array)
+    let baggageVal = "—";
+    if (Array.isArray(booking.passengerExtras) && booking.passengerExtras[i]?.baggage) {
+        const bag = booking.passengerExtras[i].baggage;
+        // baggage is stored as a single object: { id, title, price, quantity }
+        if (bag && typeof bag === 'object' && Number(bag.price) > 0) {
+            const title = resolveExtraTitle(bag) || bag.title || "—";
+            const qty   = bag.quantity && bag.quantity > 1 ? ` ×${bag.quantity}` : "";
+            baggageVal = title + qty;
+        }
+    }
+    summaryGrid.appendChild(mkSummaryRow("check_out_baggage_label", baggageVal));
+
+    // Meal — read from booking.passengerExtras[i].meal
+    let mealVal = "—";
+    if (Array.isArray(booking.passengerExtras) && booking.passengerExtras[i]?.meal) {
+        const m = booking.passengerExtras[i].meal;
+        if (m && typeof m === 'object') {
+            mealVal = resolveExtraTitle(m) || m.title || "—";
+        }
+    }
+    summaryGrid.appendChild(mkSummaryRow("check_out_meal_label", mealVal));
+
+    // Assistance — read from booking.passengerExtras[i].assistance
+    let assistVal = "—";
+    if (Array.isArray(booking.passengerExtras) && booking.passengerExtras[i]?.assistance) {
+        const a = booking.passengerExtras[i].assistance;
+        if (a && typeof a === 'object') {
+            assistVal = resolveExtraTitle(a) || a.title || "—";
+        }
+    }
+    summaryGrid.appendChild(mkSummaryRow("check_out_assistance_label", assistVal));
+
+    summaryDiv.appendChild(summaryGrid);
+    card.appendChild(summaryDiv);
+
+    const grid = document.createElement("div");
+    grid.className = "pax-fields-grid";
+
+    // mkField creates the wrapper, label, and an error <p>.
+    // setPaxErr/clearPaxErr write to the <p> — identical to register.js setFieldError.
+    const mkField = (id, labelKey, hidden) => {
+        const wrap = document.createElement("div");
+        wrap.className = "pax-field" + (hidden ? " pax-field-hidden" : "");
+        const lbl = document.createElement("label");
+        lbl.htmlFor = id; lbl.textContent = t[labelKey] || labelKey;
+        wrap.appendChild(lbl);
+        const errP = document.createElement("p");
+        errP.id = `pax_err_${id}`; errP.className = "";
+        wrap.appendChild(errP);
+        grid.appendChild(wrap);
+        return wrap;
+    };
+    const setPaxErr = (id, msg) => {
+        const p = card.querySelector(`#pax_err_${id}`);
+        if (p) { p.textContent = msg; p.className = msg ? "pax-inline-error" : ""; }
+        document.getElementById(id)?.classList.toggle("field-error", !!msg);
+    };
+    const clearPaxErr = (id) => setPaxErr(id, "");
+    const tr = () => window.translations || {};
+
+    // firstName — letters only (register-identical)
+    { const w = mkField(`pax_firstName_${i}`,"check_out_pax_first_name");
+      const el = document.createElement("input"); el.type="text"; el.id=`pax_firstName_${i}`;
+      if (prefill?.[`pax_firstName_${i}`]) el.value=prefill[`pax_firstName_${i}`];
+      el.addEventListener("input",()=>{
+          const val=el.value;
+          const cleaned=val.replace(/[^a-zA-ZƏəÖöÜüĞğÇçŞşİı\s]/g,"");
+          if(val!==cleaned) el.value=cleaned;
+          if(!cleaned.trim()||!PAX_NAME_RE.test(cleaned.trim()))
+              setPaxErr(`pax_firstName_${i}`, tr().error_name_letters_only||"Only letters are allowed.");
+          else clearPaxErr(`pax_firstName_${i}`);
+      });
+      w.appendChild(el); }
+
+    // lastName — letters only (register-identical)
+    { const w = mkField(`pax_lastName_${i}`,"check_out_pax_last_name");
+      const el = document.createElement("input"); el.type="text"; el.id=`pax_lastName_${i}`;
+      if (prefill?.[`pax_lastName_${i}`]) el.value=prefill[`pax_lastName_${i}`];
+      el.addEventListener("input",()=>{
+          const val=el.value;
+          const cleaned=val.replace(/[^a-zA-ZƏəÖöÜüĞğÇçŞşİı\s]/g,"");
+          if(val!==cleaned) el.value=cleaned;
+          if(!cleaned.trim()||!PAX_NAME_RE.test(cleaned.trim()))
+              setPaxErr(`pax_lastName_${i}`, tr().error_name_letters_only||"Only letters are allowed.");
+          else clearPaxErr(`pax_lastName_${i}`);
+      });
+      w.appendChild(el); }
+
+    // dob — 18+ local date (register-identical)
+    { const w = mkField(`pax_dob_${i}`,"check_out_pax_dob");
+      const el = document.createElement("input"); el.type="date"; el.id=`pax_dob_${i}`;
+      if (prefill?.[`pax_dob_${i}`]) el.value=prefill[`pax_dob_${i}`];
+      el.addEventListener("change",()=>{
+          if(!el.value){setPaxErr(`pax_dob_${i}`,tr().error_age_minimum||"You must be at least 18 years old.");return;}
+          const [dy,dm,dd]=el.value.split("-").map(Number);
+          const now=new Date(); const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+          const dob=new Date(dy,dm-1,dd); const age18=new Date(dy+18,dm-1,dd);
+          if(dob>=today||today<age18) setPaxErr(`pax_dob_${i}`,tr().error_age_minimum||"You must be at least 18 years old.");
+          else clearPaxErr(`pax_dob_${i}`);
+      });
+      w.appendChild(el); }
+
+    // gender
+    { const w = mkField(`pax_gender_${i}`,"check_out_pax_gender");
+      const sel = document.createElement("select"); sel.id=`pax_gender_${i}`;
+      const ph = document.createElement("option"); ph.value=""; ph.disabled=true; ph.selected=true;
+      ph.textContent = t.check_out_pax_gender||"—"; sel.appendChild(ph);
+      [["male","check_out_pax_gender_male"],["female","check_out_pax_gender_female"]].forEach(([v,k])=>{
+          const o=document.createElement("option"); o.value=v; o.textContent=t[k]||v;
+          if (prefill?.[`pax_gender_${i}`]===v) o.selected=true; sel.appendChild(o);
+      });
+      sel.addEventListener("change",()=>{ if(sel.value) clearPaxErr(`pax_gender_${i}`); });
+      w.appendChild(sel); }
+
+    // nationality — gate: docType disabled until nationality chosen
+    { const w   = mkField(`pax_nationality_${i}`,"check_out_pax_nationality");
+      const sel = buildCountrySelect(`pax_nationality_${i}`, t, prefill?.[`pax_nationality_${i}`]||"");
+      sel.addEventListener("change", () => {
+          clearPaxErr(`pax_nationality_${i}`);
+          // Enable and rebuild docType once nationality is known
+          const docTypeSel = document.getElementById(`pax_docType_${i}`);
+          if (docTypeSel) {
+              docTypeSel.disabled = false;
+          }
+          rebuildDocTypeSelect(i, sel.value, rules, t);
+          updatePaxDocFields(i, sel.value, "", rules, "");
+      });
+      w.appendChild(sel); }
+
+    // docType — disabled until nationality chosen (register-identical guard)
+    { const w   = mkField(`pax_docType_${i}`,"check_out_pax_doc_type");
+      const sel = buildDocTypeSelect(`pax_docType_${i}`, prefill?.[`pax_nationality_${i}`]||"", rules, t, prefill?.[`pax_docType_${i}`]||"");
+      // If prefill has no nationality, ensure disabled; nationality listener enables it
+      if (!prefill?.[`pax_nationality_${i}`]) sel.disabled = true;
+      // Guard: if user somehow clicks before selecting nationality
+      sel.addEventListener("mousedown", (e) => {
+          if (!document.getElementById(`pax_nationality_${i}`)?.value) {
+              e.preventDefault();
+              setPaxErr(`pax_docType_${i}`, tr().error_select_citizenship_first||"Please select your nationality first.");
+              document.getElementById(`pax_nationality_${i}`)?.focus();
+              setTimeout(() => clearPaxErr(`pax_docType_${i}`), 3000);
+          }
+      });
+      sel.addEventListener("change", () => {
+          clearPaxErr(`pax_docType_${i}`);
+          const nat=(document.getElementById(`pax_nationality_${i}`)?.value||"").toUpperCase();
+          updatePaxDocFields(i, nat, sel.value, rules, "");
+          ["pax_docNumber_","pax_fin_","pax_serial_"].forEach(p=>{
+              const el=document.getElementById(p+i); if(el) el.value="";
+          });
+          // Update docNumber placeholder from doc_input_rules for this nationality+docType
+          const docNumEl=document.getElementById(`pax_docNumber_${i}`);
+          if(docNumEl){
+              const natCode=document.getElementById(`pax_nationality_${i}`)?.value||"";
+              const rule=getPaxDocInputRule(natCode, sel.value);
+              if(rule?.placeholder) docNumEl.placeholder=rule.placeholder;
+              else docNumEl.placeholder="";
+          }
+      });
+      w.appendChild(sel); }
+
+    // idCardSubtype (AZ new/old) — hidden by default
+    { const w   = mkField(`pax_idCardSubtype_${i}`,"check_out_pax_id_card_subtype",true);
+      const sel = document.createElement("select"); sel.id=`pax_idCardSubtype_${i}`;
+      const ph  = document.createElement("option"); ph.value=""; ph.disabled=true; ph.selected=true;
+      ph.textContent = t.check_out_pax_id_card_subtype||t.id_card_type||"ID card type";
+      sel.appendChild(ph);
+      sel.addEventListener("change", () => {
+          clearPaxErr(`pax_idCardSubtype_${i}`);
+          const nat=(document.getElementById(`pax_nationality_${i}`)?.value||"").toUpperCase();
+          const dt=document.getElementById(`pax_docType_${i}`)?.value||"";
+          const finEl=document.getElementById(`pax_fin_${i}`);
+          const serEl=document.getElementById(`pax_serial_${i}`);
+          if(finEl) finEl.value=""; if(serEl) serEl.value="";
+          updatePaxDocFields(i, nat, dt, rules, sel.value);
+      });
+      w.appendChild(sel); }
+
+    // fin (AZ new id_card) — hidden by default
+    { const w  = mkField(`pax_fin_${i}`,"check_out_pax_fin",true);
+      const el = document.createElement("input"); el.type="text"; el.id=`pax_fin_${i}`;
+      // Localized placeholder: try fin_code (auth.json) then check_out_pax_fin, then English fallback
+      el.placeholder = tr().fin_code || tr().check_out_pax_fin || "FIN Code"; el.maxLength=7;
+      if (prefill?.[`pax_fin_${i}`]) el.value=prefill[`pax_fin_${i}`];
+      el.addEventListener("input",()=>{
+          const cursor=el.selectionStart;
+          const cleaned=el.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,7);
+          if(el.value!==cleaned){el.value=cleaned;el.setSelectionRange(Math.min(cursor,cleaned.length),Math.min(cursor,cleaned.length));}
+          if(cleaned.length===7){
+              if(!PAX_FIN_RE.test(cleaned)) setPaxErr(`pax_fin_${i}`,tr().error_fin_format||"FIN must be 7 uppercase letters/numbers.");
+              else clearPaxErr(`pax_fin_${i}`);
+          } else { clearPaxErr(`pax_fin_${i}`); }
+      });
+      w.appendChild(el); }
+
+    // serial (AZ old id_card) — hidden by default (single combined field AA1234567)
+    // The first two characters are ALWAYS "AA" — mandatory, enforced on every keystroke.
+    { const w  = mkField(`pax_serial_${i}`,"check_out_pax_serial",true);
+      const el = document.createElement("input"); el.type="text"; el.id=`pax_serial_${i}`;
+      el.placeholder=tr().serial_number||"AA1234567"; el.maxLength=9;
+      if (prefill?.[`pax_serial_${i}`]) el.value=prefill[`pax_serial_${i}`];
+      el.addEventListener("input",()=>{
+          const cursor=el.selectionStart;
+          // Step 1: force uppercase
+          let raw=el.value.toUpperCase();
+          // Step 2: enforce AA prefix — first two chars must always be "A"
+          // Build allowed: "AA" + up to 7 digits
+          let cleaned="AA";
+          for(let k=0;k<raw.length&&cleaned.length<9;k++){
+              const ch=raw[k];
+              if(cleaned.length<2) continue; // skip (already forced "AA")
+              if(/[0-9]/.test(ch)) cleaned+=ch;
+          }
+          // Preserve the "AA" prefix even if user types letters or tries to delete it
+          if(!raw.startsWith("AA")) cleaned="AA"+cleaned.slice(2);
+          // Cap at 9
+          cleaned=cleaned.slice(0,9);
+          if(el.value!==cleaned){
+              el.value=cleaned;
+              // Keep cursor after the AA prefix at minimum
+              const pos=Math.max(2,Math.min(cursor,cleaned.length));
+              el.setSelectionRange(pos,pos);
+          }
+          if(cleaned.length===9){
+              if(!PAX_SERIAL_RE.test(cleaned)) setPaxErr(`pax_serial_${i}`,tr().error_serial_format||"Format: AA1234567 (2 letters + 7 digits).");
+              else clearPaxErr(`pax_serial_${i}`);
+          } else { clearPaxErr(`pax_serial_${i}`); }
+      });
+      // On focus: place cursor after "AA" if it's at position 0 or 1
+      el.addEventListener("focus",()=>{
+          if(!el.value) el.value="AA";
+          if(el.selectionStart<2) el.setSelectionRange(2,2);
+      });
+      // Prevent backspace/delete from removing the mandatory "AA" prefix
+      el.addEventListener("keydown",(e)=>{
+          if((e.key==="Backspace"||e.key==="Delete")&&el.selectionStart<=2&&el.selectionEnd<=2){
+              e.preventDefault();
+          }
+      });
+      w.appendChild(el); }
+
+    // docNumber (all other types) — hidden by default; sanitized + validated live
+    // Placeholder is set from doc_input_rules at build time and updated when docType changes.
+    { const w  = mkField(`pax_docNumber_${i}`,"check_out_pax_doc_number",true);
+      const el = document.createElement("input"); el.type="text"; el.id=`pax_docNumber_${i}`;
+      if (prefill?.[`pax_docNumber_${i}`]) el.value=prefill[`pax_docNumber_${i}`];
+      // Set placeholder from rule at build time (e.g. AZ passport → P12345678)
+      const initRule=getPaxDocInputRule(prefill?.[`pax_nationality_${i}`]||"", prefill?.[`pax_docType_${i}`]||"");
+      if(initRule?.placeholder) el.placeholder=initRule.placeholder;
+      el.addEventListener("input",()=>{
+          const natCode=document.getElementById(`pax_nationality_${i}`)?.value||"";
+          const dtCode=document.getElementById(`pax_docType_${i}`)?.value||"";
+          const rule=getPaxDocInputRule(natCode,dtCode);
+          // Update placeholder from rule on first keystroke (covers late docType selection)
+          if(rule?.placeholder) el.placeholder=rule.placeholder;
+          if(!rule){
+              if(!el.value.trim()) setPaxErr(`pax_docNumber_${i}`,tr().error_docnum_required||"Document number is required.");
+              else clearPaxErr(`pax_docNumber_${i}`);
+              return;
+          }
+          const cursor=el.selectionStart;
+          let val=rule.autoUppercase?el.value.toUpperCase():el.value;
+          const keepRe=new RegExp(rule.keepPattern);
+          let filtered=val.split("").filter(ch=>keepRe.test(ch)).join("").slice(0,rule.maxLength);
+          if(rule.prefixPattern&&filtered.length>0){
+              const prefixRe=new RegExp(rule.prefixPattern);
+              while(filtered.length>0&&!prefixRe.test(filtered))filtered=filtered.slice(0,-1);
+          }
+          if(el.value!==filtered){el.value=filtered;el.setSelectionRange(Math.min(cursor,filtered.length),Math.min(cursor,filtered.length));}
+          if(filtered.length>=(rule.minLength||1)&&rule.exactPattern){
+              if(!new RegExp(rule.exactPattern).test(filtered)){
+                  const errKey=rule.errorExactKey||"error_docnum_format";
+                  setPaxErr(`pax_docNumber_${i}`,tr()[errKey]||"Invalid document number format.");
+              } else { clearPaxErr(`pax_docNumber_${i}`); }
+          } else { clearPaxErr(`pax_docNumber_${i}`); }
+      });
+      w.appendChild(el); }
+
+    // docExpiry — hidden by default; 6-month validation (register-identical)
+    { const w  = mkField(`pax_docExpiry_${i}`,"check_out_pax_doc_expiry",true);
+      const el = document.createElement("input"); el.type="date"; el.id=`pax_docExpiry_${i}`;
+      if (prefill?.[`pax_docExpiry_${i}`]) el.value=prefill[`pax_docExpiry_${i}`];
+      el.addEventListener("change",()=>{
+          if(!el.value){setPaxErr(`pax_docExpiry_${i}`,tr().error_expiry_required||"Expiry date is required.");return;}
+          const [ey,em,ed]=el.value.split("-").map(Number);
+          const expDate=new Date(ey,em-1,ed);
+          const now=new Date();
+          const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+          const minValid=new Date(now.getFullYear(),now.getMonth()+6,now.getDate());
+          if(expDate<=today||expDate<minValid)
+              setPaxErr(`pax_docExpiry_${i}`,tr().error_expiry_6months||"The document must be valid for at least 6 months.");
+          else clearPaxErr(`pax_docExpiry_${i}`);
+      });
+      w.appendChild(el); }
+
+
+    // ── Phone: 3-step chain exactly like register.js ──────────────────
+    // Step 1: Country code select (stores ISO code, shows "+NNN - Country")
+    { const wCode = mkField(`pax_phoneCountry_${i}`,"check_out_pax_phone_country");
+      const codeEl = document.createElement("select");
+      codeEl.id = `pax_phoneCountry_${i}`;
+      const codePh = document.createElement("option");
+      codePh.value=""; codePh.disabled=true; codePh.selected=true;
+      codePh.textContent = t.check_out_pax_phone_country_placeholder||"Country code";
+      codeEl.appendChild(codePh);
+      // Populate from countries.json exactly like register.js loadPhoneCountryCodes()
+      // Option value = ISO code; display = "+NNN - CountryName"
+      fetch("../../data/config/countries.json")
+          .then(r=>r.json())
+          .then(codes=>{
+              const lang=localStorage.getItem("lang")||"en";
+              const files={az:"countries_az.json",en:"countries_en.json",ru:"countries_ru.json"};
+              fetch(`../../data/config/${files[lang]}`)
+                  .then(r2=>r2.json())
+                  .then(names=>{
+                      const sorted=Object.entries(names)
+                          .map(([iso,name])=>{
+                              const entry=codes.find(c=>c.code===iso);
+                              return entry?{iso,name,phone:entry.phone_code}:null;
+                          })
+                          .filter(Boolean)
+                          .sort((a,b)=>a.name.localeCompare(b.name,lang));
+                      sorted.forEach(({iso,name,phone})=>{
+                          const o=document.createElement("option");
+                          o.value=iso; o.dataset.callingCode=phone;
+                          o.textContent=`${phone} - ${name}`;
+                          // Match prefill by ISO code
+                          if(prefill?.[`pax_phoneCountry_${i}`]===iso)o.selected=true;
+                          codeEl.appendChild(o);
+                      });
+                  });
+          })
+          .catch(()=>{});
+      codeEl.addEventListener("change",()=>{
+          clearPaxErr(`pax_phoneCountry_${i}`);
+          const rule=paxGetPhoneRule(codeEl.value);
+          // Reset downstream fields
+          const prefixEl=document.getElementById(`pax_phonePrefix_${i}`);
+          const phoneEl=document.getElementById(`pax_phone_${i}`);
+          if(prefixEl) prefixEl.value="";
+          if(phoneEl)  { phoneEl.value=""; clearPaxErr(`pax_phone_${i}`); }
+          // Step 2: show/hide prefix selector (register.js updatePrefixSelector)
+          const prefixWrap=prefixEl?.closest(".pax-field");
+          if(rule.prefixRequired&&rule.prefixes?.length){
+              if(prefixEl){
+                  prefixEl.innerHTML="";
+                  const ph=document.createElement("option"); ph.value=""; ph.disabled=true; ph.selected=true;
+                  ph.textContent=tr().phone_prefix||"Phone prefix"; prefixEl.appendChild(ph);
+                  rule.prefixes.forEach(p=>{
+                      const o=document.createElement("option"); o.value=p; o.textContent=p;
+                      prefixEl.appendChild(o);
+                  });
+              }
+              if(prefixWrap) prefixWrap.classList.remove("pax-field-hidden");
+              // Phone input stays hidden until prefix chosen
+              phoneEl?.closest(".pax-field")?.classList.add("pax-field-hidden");
+          } else {
+              if(prefixWrap) prefixWrap.classList.add("pax-field-hidden");
+              // No prefix required — show phone input directly
+              const phoneWrap=phoneEl?.closest(".pax-field");
+              if(phoneWrap) phoneWrap.classList.toggle("pax-field-hidden",!codeEl.value);
+              paxUpdatePhonePlaceholder(codeEl.value, phoneEl, "");
+          }
+      });
+      wCode.appendChild(codeEl); }
+
+    // Step 2: Prefix selector (hidden by default; shown when country requires it)
+    { const hasPrefillCountry=!!prefill?.[`pax_phoneCountry_${i}`];
+      const prefillRule=hasPrefillCountry?paxGetPhoneRule(prefill[`pax_phoneCountry_${i}`]):{prefixRequired:false};
+      const wPrefix=mkField(`pax_phonePrefix_${i}`,"check_out_pax_phone_prefix",
+          !(hasPrefillCountry&&prefillRule.prefixRequired));
+      const prefixEl=document.createElement("select"); prefixEl.id=`pax_phonePrefix_${i}`;
+      const prefixPh=document.createElement("option"); prefixPh.value=""; prefixPh.disabled=true; prefixPh.selected=true;
+      prefixPh.textContent=t.check_out_pax_phone_prefix||tr().phone_prefix||"Phone prefix";
+      prefixEl.appendChild(prefixPh);
+      if(hasPrefillCountry&&prefillRule.prefixRequired&&prefillRule.prefixes){
+          prefillRule.prefixes.forEach(p=>{
+              const o=document.createElement("option"); o.value=p; o.textContent=p;
+              if(prefill?.[`pax_phonePrefix_${i}`]===p) o.selected=true;
+              prefixEl.appendChild(o);
+          });
+      }
+      prefixEl.addEventListener("change",()=>{
+          clearPaxErr(`pax_phonePrefix_${i}`);
+          const phoneEl=document.getElementById(`pax_phone_${i}`);
+          if(phoneEl) phoneEl.value="";
+          clearPaxErr(`pax_phone_${i}`);
+          const phoneWrap=phoneEl?.closest(".pax-field");
+          if(phoneWrap) phoneWrap.classList.toggle("pax-field-hidden",!prefixEl.value);
+          const iso=document.getElementById(`pax_phoneCountry_${i}`)?.value||"";
+          paxUpdatePhonePlaceholder(iso,phoneEl,prefixEl.value);
+      });
+      wPrefix.appendChild(prefixEl); }
+
+    // Step 3: Phone number input (hidden until country or prefix chosen)
+    { const hasPrefillPhone=!!prefill?.[`pax_phoneCountry_${i}`];
+      const wPhone=mkField(`pax_phone_${i}`,"check_out_pax_phone",!hasPrefillPhone);
+      const phoneEl=document.createElement("input");
+      phoneEl.type="tel"; phoneEl.id=`pax_phone_${i}`;
+      phoneEl.placeholder=t.check_out_pax_phone_placeholder||"Phone number";
+      if(prefill?.[`pax_phone_${i}`]) phoneEl.value=prefill[`pax_phone_${i}`];
+      phoneEl.addEventListener("input",()=>{
+          const iso=document.getElementById(`pax_phoneCountry_${i}`)?.value||"";
+          paxFormatPhone(iso,phoneEl);
+          const prefixVal=document.getElementById(`pax_phonePrefix_${i}`)?.value||"";
+          const errKey=paxValidatePhone(iso,phoneEl.value,prefixVal);
+          if(errKey) setPaxErr(`pax_phone_${i}`,tr()[errKey]||tr().error_phone_format||"Invalid phone number.");
+          else clearPaxErr(`pax_phone_${i}`);
+      });
+      phoneEl.addEventListener("blur",()=>{
+          const iso=document.getElementById(`pax_phoneCountry_${i}`)?.value||"";
+          const prefixVal=document.getElementById(`pax_phonePrefix_${i}`)?.value||"";
+          if(!phoneEl.value.trim()) return;
+          const errKey=paxValidatePhone(iso,phoneEl.value,prefixVal);
+          if(errKey) setPaxErr(`pax_phone_${i}`,tr()[errKey]||tr().error_phone_format||"Invalid phone number.");
+          else clearPaxErr(`pax_phone_${i}`);
+      });
+      // Guard: phone requires country code — identical to register.js
+      ["focus","mousedown","click"].forEach(evt=>phoneEl.addEventListener(evt,(e)=>{
+          const iso=document.getElementById(`pax_phoneCountry_${i}`)?.value||"";
+          if(!iso){
+              e.preventDefault&&e.preventDefault();
+              setPaxErr(`pax_phone_${i}`,tr().error_select_phone_code_first||"Please select a country calling code first.");
+              document.getElementById(`pax_phoneCountry_${i}`)?.focus();
+              setTimeout(()=>clearPaxErr(`pax_phone_${i}`),3000);
+              return;
+          }
+          const rule=paxGetPhoneRule(iso);
+          const prefixVal=document.getElementById(`pax_phonePrefix_${i}`)?.value||"";
+          if(rule.prefixRequired&&!prefixVal){
+              e.preventDefault&&e.preventDefault();
+              setPaxErr(`pax_phonePrefix_${i}`,tr().error_phone_prefix_required||"Please select a phone prefix.");
+              document.getElementById(`pax_phonePrefix_${i}`)?.focus();
+          }
+      }));
+      wPhone.appendChild(phoneEl); }
+
+    card.appendChild(grid);
+
+    // Restore doc section visibility from prefill (all passengers use full chain)
+    if (prefill?.[`pax_docType_${i}`]) {
+        updatePaxDocFields(i, prefill[`pax_nationality_${i}`]||"",
+            prefill[`pax_docType_${i}`], rules, prefill[`pax_idCardSubtype_${i}`]||"");
+    }
+    // Restore phone placeholder from prefill
+    if (prefill?.[`pax_phoneCountry_${i}`]) {
+        const pEl = document.getElementById(`pax_phone_${i}`);
+        paxUpdatePhonePlaceholder(prefill[`pax_phoneCountry_${i}`], pEl, prefill[`pax_phonePrefix_${i}`]||"");
+    }
+
+    // Re-apply lock when "This is me" was active for any passenger
+    if (prefill?._thisIsMe) { setTimeout(() => lockPassengerForm(i), 0); }
+
+    // ── Owner auto-detection (ALL passengers) ────────────────────────
+    // Runs for every passenger card (i = 0, 1, 2, …).
+    // The moment any unique identity field matches the authenticated
+    // user's profile, "This Passenger Is Me" is enabled, the profile
+    // is loaded into Passenger 0, and this card is cleared (so the
+    // owner always ends up as Passenger 1).
+    //
+    // Profile fetch uses a module-level shared Promise so all cards
+    // share one network request regardless of how many are open.
+    {
+        let _detectTimer = null;
+
+        /**
+         * Normalise any phone representation to a pure digit string:
+         *   calling-code-digits + subscriber-digits
+         *
+         * Uses paxGetPhoneRule(isoCode) — the same function that drives all
+         * phone formatting and validation in the passenger form — as the single
+         * source of truth.  When phone_validation.json is updated, both the
+         * form-side and profile-side normalisations automatically inherit the
+         * new rules with no additional changes required.
+         *
+         * @param {string} isoCode       ISO-3166 country code (e.g. "AZ")
+         * @param {string} callingCode   E.164 calling code (e.g. "+994")
+         * @param {string} nationalNumber  Full national number digits already
+         *                               assembled (prefix + subscriber for
+         *                               prefixRequired countries, or just
+         *                               subscriber for others).
+         */
+        const normalizePhoneDigits = (isoCode, callingCode, nationalNumber) => {
+            if (!callingCode || !nationalNumber) return "";
+            // paxGetPhoneRule is the single source of truth (phone_validation.json).
+            // Called for consistency — rule-based length gating is intentionally
+            // omitted here; it is handled by paxValidatePhone in the input handler.
+            if (isoCode) paxGetPhoneRule(isoCode);
+            const ccDigits  = callingCode.replace(/\D/g, "");
+            const natDigits = nationalNumber.replace(/\D/g, "");
+            if (!ccDigits || !natDigits) return "";
+            return ccDigits + natDigits;
+        };
+
+        /**
+         * Build the normalised phone string from the current passenger card fields.
+         * Reads: phone country select (ISO code + data-callingCode),
+         *        phone prefix select, phone number input.
+         */
+        const buildFormPhone = (cardIndex) => {
+            const isoEl = document.getElementById(`pax_phoneCountry_${cardIndex}`);
+            const iso   = isoEl?.value || "";
+            if (!iso) return "";
+            const callingCode = isoEl?.selectedOptions?.[0]?.dataset?.callingCode || "";
+            if (!callingCode) return "";
+            const pfx = document.getElementById(`pax_phonePrefix_${cardIndex}`)?.value || "";
+            const ph  = (document.getElementById(`pax_phone_${cardIndex}`)?.value || "").replace(/\D/g, "");
+            if (!ph) return "";
+            // Assemble national number exactly as Register does via buildFullPhoneNumber():
+            // prefix + subscriber (empty prefix for non-prefixRequired countries).
+            const national = pfx + ph;
+            return normalizePhoneDigits(iso, callingCode, national);
+        };
+
+        /**
+         * Build the normalised phone string from the authenticated profile.
+         * profile.callingCode is "+NNN" (always set by GetCurrentUserAsync);
+         * profile.subscriberPhone is the full national number (prefix+subscriber).
+         * profile.phoneCountryCode is the ISO code — may be empty for legacy users,
+         * so we treat it as optional rather than a hard gate.
+         */
+        const buildProfilePhone = (profile) => {
+            const callingCode = profile.callingCode   || "";
+            const national    = profile.subscriberPhone || "";
+            if (!callingCode || !national) return "";
+            const iso = profile.phoneCountryCode || "";   // optional — used only for rule lookup
+            return normalizePhoneDigits(iso, callingCode, national);
+        };
+
+        const runOwnerDetect = async () => {
+            // Check if any passenger already has "This is me" selected
+            const count = parseInt(booking.passengers) || 1;
+            for (let j = 0; j < count; j++) {
+                const cbJ = document.getElementById(`paxThisIsMe_${j}`);
+                if (cbJ?.checked) return; // Owner already assigned, don't override
+            }
+
+            const profile = await _getOwnerProfile();
+            if (!profile) return;
+
+            // ── Stored identity (FIN, serial, or passport number) ─────
+            const storedDoc  = (profile.documentNumber || "").trim().toUpperCase();
+
+            // ── Read the active doc fields for this card ──────────────
+            // Use the `i`-indexed IDs (not hardcoded 0) to read from the
+            // correct card regardless of which passenger is being edited.
+            const finVal    = (document.getElementById(`pax_fin_${i}`)?.value    || "").trim().toUpperCase();
+            const serialVal = (document.getElementById(`pax_serial_${i}`)?.value || "").trim().toUpperCase();
+            const docNumVal = (document.getElementById(`pax_docNumber_${i}`)?.value || "").trim().toUpperCase();
+
+            // ── Phone comparison ──────────────────────────────────────
+            const formPhone    = buildFormPhone(i);
+            const profilePhone = buildProfilePhone(profile);
+
+            // ── Match on ANY single unique value ──────────────────────
+            const matched =
+                (storedDoc && finVal    && finVal    === storedDoc) ||
+                (storedDoc && serialVal && serialVal === storedDoc) ||
+                (storedDoc && docNumVal && docNumVal === storedDoc) ||
+                (formPhone && profilePhone && formPhone.length > 3 && formPhone === profilePhone);
+
+            if (!matched) return;
+
+            // ── Activate owner on the DETECTED passenger (i) ──────────
+            // Use the unified owner assignment function - same as manual selection
+            const cbI = document.getElementById(`paxThisIsMe_${i}`);
+            if (cbI) {
+                cbI.checked = true;
+                // Use the same handler as manual checkbox click
+                // This ensures identical behavior: card moves to top, others hide, etc.
+                handleThisIsMeToggle(i, true);
+            }
+        };
+
+        const scheduleOwnerDetect = () => {
+            clearTimeout(_detectTimer);
+            _detectTimer = setTimeout(runOwnerDetect, 30);
+        };
+
+        // Use card.querySelector — card is not yet in the document at this
+        // point so document.getElementById would return null.
+        [`pax_fin_${i}`, `pax_serial_${i}`, `pax_docNumber_${i}`].forEach(fid => {
+            const el = card.querySelector(`#${fid}`);
+            if (el) {
+                el.addEventListener("input", scheduleOwnerDetect);
+                el.addEventListener("blur",  runOwnerDetect);
+            }
+        });
+        const phoneElI = card.querySelector(`#pax_phone_${i}`);
+        if (phoneElI) {
+            phoneElI.addEventListener("input", scheduleOwnerDetect);
+            phoneElI.addEventListener("blur",  runOwnerDetect);
+        }
+    }
+
+    // ── Duplicate identity detection (all passengers) ─────────────────
+    // When a passenger enters a document number or phone, check that no
+    // other passenger in the same booking already holds the same value.
+    // Fires live on input AND on blur — instantly, without waiting for submit.
+    // Uses card.querySelector so listeners attach correctly before the card
+    // is appended to the document.
+    const attachDuplicateCheck = (fieldId, getComparableValue) => {
+        const el = card.querySelector(`#${fieldId}`);
+        if (!el) return;
+        const check = () => {
+            const myVal = getComparableValue();
+            if (!myVal) return;
+            const count = parseInt(booking.passengers) || 1;
+            for (let j = 0; j < count; j++) {
+                if (j === i) continue;
+                const otherVal = getComparableValue(j);
+                if (otherVal && myVal === otherVal) {
+                    setPaxErr(fieldId, tr().error_doc_duplicate || "This identity information is already used by another passenger.");
+                    return;
+                }
+            }
+            clearPaxErr(fieldId);
+        };
+        el.addEventListener("input", check);
+        el.addEventListener("blur",  check);
+    };
+
+    const getDocVal = (idx = i) => {
+        const nat = (document.getElementById(`pax_nationality_${idx}`)?.value || "").toUpperCase();
+        const dt  = document.getElementById(`pax_docType_${idx}`)?.value || "";
+        const sub = document.getElementById(`pax_idCardSubtype_${idx}`)?.value || "";
+        if (nat === "AZ" && dt === "id_card") {
+            if (sub === "new") return (document.getElementById(`pax_fin_${idx}`)?.value || "").trim().toUpperCase();
+            if (sub === "old") return (document.getElementById(`pax_serial_${idx}`)?.value || "").trim().toUpperCase();
+        }
+        return (document.getElementById(`pax_docNumber_${idx}`)?.value || "").trim().toUpperCase();
+    };
+
+    const getPhoneVal = (idx = i) => {
+        const iso = document.getElementById(`pax_phoneCountry_${idx}`)?.value || "";
+        const pfx = document.getElementById(`pax_phonePrefix_${idx}`)?.value || "";
+        const ph  = (document.getElementById(`pax_phone_${idx}`)?.value || "").replace(/\D/g,"");
+        return iso + pfx + ph;
+    };
+
+    // Attach duplicate check on document number fields
+    ["pax_fin_", "pax_serial_", "pax_docNumber_"].forEach(prefix => {
+        attachDuplicateCheck(`${prefix}${i}`, (idx) => getDocVal(idx ?? i));
+    });
+    // Attach duplicate check on phone
+    attachDuplicateCheck(`pax_phone_${i}`, (idx) => getPhoneVal(idx ?? i));
+
+    return card;
+}
+
+/**
+ * Fill ALL profile fields for passenger paxIndex from the authenticated user.
+ * Called when "This passenger is me" is checked, or when the auto-detect
+ * logic recognises the entered document number as belonging to this account.
+ *
+ * Fills: firstName, lastName, DOB, gender, nationality, docType, doc fields
+ *        (AZ id_card → FIN or serial; all others → docNumber), docExpiry,
+ *        phone country code, phone number.
+ *
+ * After filling, every field is locked read-only and the state is persisted.
+ */
+async function applyUserToForm(paxIndex) {
+    const result = await AuthAPI.getMe();
+    if (!result.ok || !result.data) return;
+
+    const p = result.data;
+
+    // Helper: set a field value only when the value is non-empty.
+    const set = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== null && val !== undefined && val !== "") el.value = val;
+    };
+
+    // ── Personal fields ───────────────────────────────────────────────
+    set(`pax_firstName_${paxIndex}`, p.firstName);
+    set(`pax_lastName_${paxIndex}`,  p.lastName);
+    set(`pax_dob_${paxIndex}`,       p.birthDate);      // yyyy-MM-dd from backend
+    set(`pax_gender_${paxIndex}`,    p.gender);          // "male" | "female" (lowercase)
+
+    // ── Nationality → rebuild doc-type select ─────────────────────────
+    const natEl = document.getElementById(`pax_nationality_${paxIndex}`);
+    if (natEl && p.citizenshipCountryCode) {
+        natEl.value = p.citizenshipCountryCode;
+        const rules = await loadDocRulesForCheckout();
+        rebuildDocTypeSelect(paxIndex, p.citizenshipCountryCode, rules, window.translations || {});
+    }
+
+    // ── Document type + document fields ───────────────────────────────
+    const docTypeMap = { Passport: "passport", IdCard: "id_card" };
+    const docTypeVal = docTypeMap[p.documentType] || "passport";
+    set(`pax_docType_${paxIndex}`, docTypeVal);
+
+    const rules      = await loadDocRulesForCheckout();
+    const natCode    = p.citizenshipCountryCode || "";
+    const isAzIdCard = natCode.toUpperCase() === "AZ" && docTypeVal === "id_card";
+
+    if (isAzIdCard && p.documentNumber) {
+        // Detect AZ id_card sub-type from the document number format:
+        //   FIN  → 7 uppercase alphanumeric chars with ≥1 letter + ≥1 digit
+        //   Serial → AA1234567 (2 letters + 7 digits)
+        const num     = p.documentNumber.trim().toUpperCase();
+        const isNew   = PAX_FIN_RE.test(num);
+        const subType = isNew ? "new" : "old";
+        updatePaxDocFields(paxIndex, natCode, docTypeVal, rules, subType);
+        set(isNew ? `pax_fin_${paxIndex}` : `pax_serial_${paxIndex}`, num);
+        // Also set the idCardSubtype selector
+        const subSel = document.getElementById(`pax_idCardSubtype_${paxIndex}`);
+        if (subSel) subSel.value = subType;
+    } else {
+        updatePaxDocFields(paxIndex, natCode, docTypeVal, rules, "");
+        set(`pax_docNumber_${paxIndex}`, p.documentNumber);
+    }
+
+    set(`pax_docExpiry_${paxIndex}`, p.expiryDate);     // yyyy-MM-dd from backend
+
+    // ── Phone country code + subscriber number ────────────────────────
+    // p.phoneCountryCode: ISO-3166 code (e.g. "AZ") — stored in AppUser.PhoneCountryCode
+    // p.callingCode: "+994" fallback for legacy rows where PhoneCountryCode is empty
+    // The phone country <select> stores option values as ISO codes.
+    const phoneIsoCode = p.phoneCountryCode || "";
+    const phoneFallbackCode = p.callingCode || "";
+
+    if (phoneIsoCode || phoneFallbackCode) {
+        const codeEl = document.getElementById(`pax_phoneCountry_${paxIndex}`);
+        if (codeEl) {
+            const trySet = (attempt) => {
+                // Match by ISO code first (accurate); fallback to calling code (data-calling-code attr)
+                let matched = false;
+                if (phoneIsoCode) {
+                    matched = Array.from(codeEl.options).some(o => o.value === phoneIsoCode);
+                }
+                if (!matched && phoneFallbackCode) {
+                    // Find option whose data-callingCode matches "+994"
+                    matched = Array.from(codeEl.options).some(o => o.dataset.callingCode === phoneFallbackCode);
+                    if (matched) {
+                        const opt = Array.from(codeEl.options).find(o => o.dataset.callingCode === phoneFallbackCode);
+                        if (opt) {
+                            codeEl.value = opt.value;
+                            matched = true;
+                        }
+                    }
+                }
+
+                if (matched && phoneIsoCode) {
+                    codeEl.value = phoneIsoCode;
+                }
+
+                if (codeEl.value) {
+                    // Fire change event to rebuild prefix + phone visibility
+                    codeEl.dispatchEvent(new Event("change", { bubbles: true }));
+
+                    const isoForRule = codeEl.value;
+                    const rule = paxGetPhoneRule(isoForRule);
+
+                    if (rule.prefixRequired && rule.prefixLength && p.subscriberPhone) {
+                        const prefix     = p.subscriberPhone.slice(0, rule.prefixLength);
+                        const subscriber = p.subscriberPhone.slice(rule.prefixLength);
+                        setTimeout(() => {
+                            const prefixEl = document.getElementById(`pax_phonePrefix_${paxIndex}`);
+                            if (prefixEl && rule.prefixes?.includes(prefix)) {
+                                prefixEl.value = prefix;
+                                prefixEl.dispatchEvent(new Event("change", { bubbles: true }));
+                                setTimeout(() => {
+                                    const phoneEl = document.getElementById(`pax_phone_${paxIndex}`);
+                                    if (phoneEl) {
+                                        phoneEl.value = subscriber;
+                                        paxFormatPhone(isoForRule, phoneEl);
+                                    }
+                                }, 30);
+                            } else {
+                                // Prefix not in list — put full subscriber in phone field
+                                const phoneEl = document.getElementById(`pax_phone_${paxIndex}`);
+                                if (phoneEl) {
+                                    const phoneWrap = phoneEl.closest(".pax-field");
+                                    if (phoneWrap) phoneWrap.classList.remove("pax-field-hidden");
+                                    phoneEl.value = p.subscriberPhone;
+                                    paxFormatPhone(isoForRule, phoneEl);
+                                }
+                            }
+                        }, 50);
+                    } else if (p.subscriberPhone) {
+                        setTimeout(() => {
+                            const phoneWrap = document.getElementById(`pax_phone_${paxIndex}`)?.closest(".pax-field");
+                            if (phoneWrap) phoneWrap.classList.remove("pax-field-hidden");
+                            const phoneEl = document.getElementById(`pax_phone_${paxIndex}`);
+                            if (phoneEl) {
+                                phoneEl.value = p.subscriberPhone;
+                                paxFormatPhone(isoForRule, phoneEl);
+                            }
+                        }, 50);
+                    }
+                } else if (attempt < 25) {
+                    setTimeout(() => trySet(attempt + 1), 150);
+                }
+            };
+            trySet(0);
+        }
+    }
+
+    // Lock all fields — every profile field must be read-only while checked
+    lockPassengerForm(paxIndex);
+    // Persist the filled + locked state so it survives navigation
+    savePassengerFormData();
+}
+
+/** Clear all fields for one passenger card and remove the read-only lock. */
+function clearPassengerForm(paxIndex) {
+    getPaxFieldIds(paxIndex).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+    });
+    // Hide all doc section fields (reset to blank state)
+    updatePaxDocFields(paxIndex, "", "", DOC_RULES_CHECKOUT || {}, "");
+    unlockPassengerForm(paxIndex);
+    savePassengerFormData();
+}
+
+/** Collect current form values into a plain array (one object per passenger). */
+function collectPassengerFormData() {
+    const count   = parseInt(booking.passengers) || 1;
+    const results = [];
+    for (let i = 0; i < count; i++) {
+        const get = id => document.getElementById(id)?.value || "";
+        const cb  = document.getElementById(`paxThisIsMe_${i}`);
+        results.push({
+            _thisIsMe:                      cb?.checked || false,
+            [`pax_firstName_${i}`]:         get(`pax_firstName_${i}`),
+            [`pax_lastName_${i}`]:          get(`pax_lastName_${i}`),
+            [`pax_dob_${i}`]:               get(`pax_dob_${i}`),
+            [`pax_gender_${i}`]:            get(`pax_gender_${i}`),
+            [`pax_nationality_${i}`]:       get(`pax_nationality_${i}`),
+            [`pax_docType_${i}`]:           get(`pax_docType_${i}`),
+            [`pax_idCardSubtype_${i}`]:     get(`pax_idCardSubtype_${i}`),
+            [`pax_fin_${i}`]:               get(`pax_fin_${i}`),
+            [`pax_serial_${i}`]:            get(`pax_serial_${i}`),
+            [`pax_docNumber_${i}`]:         get(`pax_docNumber_${i}`),
+            [`pax_docExpiry_${i}`]:         get(`pax_docExpiry_${i}`),
+            [`pax_phoneCountry_${i}`]:      get(`pax_phoneCountry_${i}`),
+            [`pax_phonePrefix_${i}`]:       get(`pax_phonePrefix_${i}`),
+            [`pax_phone_${i}`]:             get(`pax_phone_${i}`)
+        });
+    }
+    return results;
+}
+
+/**
+ * Validate all passenger forms.
+ * Returns an array of passenger data objects when valid, or null when invalid.
+ * Also validates seats count == passenger count.
+ */
+function validatePassengerForms() {
+    const t        = window.translations || {};
+    const count    = parseInt(booking.passengers) || 1;
+    const errEl    = document.getElementById("paxSectionError");
+    let   allValid = true;
+
+    const seatCount = booking.selectedSeats?.length ?? 0;
+    if (seatCount !== count) {
+        if (errEl) {
+            errEl.textContent = t.check_out_pax_error_seats ||
+                "Number of selected seats must match passenger count.";
+            errEl.classList.add("visible");
+        }
+        return null;
+    }
+
+    const passengerResults = [];
+
+    for (let i = 0; i < count; i++) {
+        const get = id => (document.getElementById(id)?.value || "").trim();
+
+        if (lockedPassengers.has(i)) {
+            // Locked — data from auth profile, guaranteed valid.
+            // Only check non-empty presence for every field that could be set.
+            const required = [
+                `pax_firstName_${i}`, `pax_lastName_${i}`,
+                `pax_dob_${i}`,       `pax_gender_${i}`,
+                `pax_nationality_${i}`, `pax_docType_${i}`,
+                `pax_docExpiry_${i}`
+            ];
+            // Also check the doc number field that is currently visible
+            const natI = get(`pax_nationality_${i}`).toUpperCase();
+            const dtI  = get(`pax_docType_${i}`);
+            if (natI === "AZ" && dtI === "id_card") {
+                const subI = get(`pax_idCardSubtype_${i}`);
+                required.push(`pax_idCardSubtype_${i}`);
+                if (subI === "new")       required.push(`pax_fin_${i}`);
+                else if (subI === "old")  required.push(`pax_serial_${i}`);
+            } else {
+                required.push(`pax_docNumber_${i}`);
+            }
+            let cardValid = true;
+            required.forEach(id => {
+                const el  = document.getElementById(id);
+                const val = (el?.value || "").trim();
+                if (!val) { el?.classList.add("field-error"); cardValid = false; }
+                else       { el?.classList.remove("field-error"); }
+            });
+            if (!cardValid) allValid = false;
+        } else {
+            if (!validatePassengerCard(i)) allValid = false;
+        }
+
+        // Resolve the actual document number that was entered
+        const natCode    = get(`pax_nationality_${i}`).toUpperCase();
+        const dtCode     = get(`pax_docType_${i}`);
+        const subCode    = get(`pax_idCardSubtype_${i}`);
+        const isAzIdCard = natCode === "AZ" && dtCode === "id_card";
+        let   docNumber;
+        if (isAzIdCard && subCode === "new")      docNumber = get(`pax_fin_${i}`);
+        else if (isAzIdCard && subCode === "old") docNumber = get(`pax_serial_${i}`);
+        else                                      docNumber = get(`pax_docNumber_${i}`);
+
+        passengerResults.push({
+            firstName:        get(`pax_firstName_${i}`),
+            lastName:         get(`pax_lastName_${i}`),
+            dateOfBirth:      get(`pax_dob_${i}`),
+            gender:           get(`pax_gender_${i}`),
+            nationality:      get(`pax_nationality_${i}`),
+            documentType:     dtCode,
+            documentNumber:   docNumber,
+            expiryDate:       get(`pax_docExpiry_${i}`),
+            phoneCountryCode: get(`pax_phoneCountry_${i}`),
+            phonePrefix:      get(`pax_phonePrefix_${i}`),
+            phone:            get(`pax_phone_${i}`),
+            seatCode:         booking.selectedSeats?.[i] || null
+        });
+    }
+
+    if (!allValid) {
+        if (errEl) {
+            errEl.textContent = t.check_out_pax_error_required ||
+                "Please complete all passenger fields.";
+            errEl.classList.add("visible");
+        }
+        document.querySelector(".pax-field input.field-error, .pax-field select.field-error")
+            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return null;
+    }
+
+    if (errEl) errEl.classList.remove("visible");
+    return passengerResults;
+}
+
+
+/* =========================
    PAYMENT BUTTON
 ========================= */
 payButton.addEventListener("click", () => {
+    const passengers = validatePassengerForms();
+    if (!passengers) return;           // validation failed — forms show errors
+
+    if (!validatePaymentFields()) return;   // payment fields invalid — errors shown inline
+
+    // Payment interaction — reset inactivity clock
+    if (window.BookingSession) BookingSession.resetActivity();
+
+    // ── Build per-passenger extras payload for the backend ────────────
+    // Maps booking.passengerExtras (extras.js shape) →
+    // CreateBookingRequest.PassengerExtras (backend DTO shape).
+    const passengerExtrasPayload = Array.isArray(booking.passengerExtras)
+        ? booking.passengerExtras.map(pax => ({
+              passengerIndex:    pax.passengerIndex,
+              baggageOptionIds:  pax.baggage.map(o => o.id),
+              mealOptionId:      pax.meal?.id       ?? null,
+              assistanceOptionId: pax.assistance?.id ?? null
+          }))
+        : [];
+
+    // Persist passenger form data + extras payload into selectedBooking
+    booking.passengers_data          = passengers;
+    booking.passengerExtrasPayload   = passengerExtrasPayload;
+    localStorage.setItem("selectedBooking", JSON.stringify(booking));
+
+    // Payment confirmed — the booking session is complete; stop the timer.
+    if (window.BookingSession) BookingSession.stop();
+
     showSuccessCard();
 });
 
@@ -604,14 +2945,22 @@ window.addEventListener("currencyChanged", () => {
 ========================= */
 window.updateBookingSummary = () => {
     loadFlight();
-    loadExtras();
     loadPrices();
 };
 
 document.addEventListener("languageChanged", () => {
     loadFlight();
-    loadExtras();
     loadPrices();
+    buildPassengerForms();   // rebuilds forms with new translation strings
+
+    // Re-apply locale-aware uppercase to the flight subheadings after the
+    // language system has set their textContent via data-lang.
+    // CSS text-transform:uppercase was removed from these elements because it
+    // cannot produce locale-correct casing (e.g. AZ: i → İ, not I).
+    document.querySelectorAll(".checkout-flight-subheading").forEach(el => {
+        if (el.textContent) el.textContent = localeUpperCase(el.textContent);
+    });
+
     // Rebuild success card if it is currently showing
     const existing = document.getElementById("bookingSuccessOverlay");
     if (existing) {
@@ -627,8 +2976,25 @@ document.addEventListener("languageChanged", () => {
 async function initCheckout() {
     await loadPassenger();   // async — fetches profile from /api/auth/me
     loadFlight();
-    loadExtras();
     loadPrices();
+    await buildPassengerForms();  // async — loads document_rules.json
+
+    // Delegated listener on the section covers all dynamically built fields.
+    const formsSection = document.getElementById("passengerFormsSection");
+    if (formsSection) {
+        // ── Fix 1: Persist form state on every change ─────────────────
+        // savePassengerFormData writes to booking.passengers_data in localStorage
+        // so state survives back/forward navigation without touching any other
+        // booking fields (session, seats, extras, pricing are untouched).
+        formsSection.addEventListener("input",  savePassengerFormData);
+        formsSection.addEventListener("change", savePassengerFormData);
+
+        // ── Reset inactivity timer on any passenger form interaction ──
+        if (window.BookingSession) {
+            formsSection.addEventListener("input",  () => BookingSession.resetActivity());
+            formsSection.addEventListener("change", () => BookingSession.resetActivity());
+        }
+    }
 }
 
 initCheckout();

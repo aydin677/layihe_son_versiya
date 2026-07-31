@@ -87,55 +87,6 @@ body{
 }
 
 /* =========================
-   BACK BUTTON
-========================= */
-
-.back-button{
-
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
-
-    padding:10px 20px;
-
-    background:#E8C905;
-    color:#FFFFFF;
-
-    border-radius:10px;
-
-    text-decoration:none;
-    font-weight:700;
-    font-size:14px;
-
-    width:max-content;
-
-    transition:.2s;
-
-    margin-bottom:28px;
-
-}
-
-.back-button:hover{
-
-    color: #0A2342;
-    transform:translateY(-2px);
-
-}
-
-.back-button span:first-child{
-
-    transition:transform .2s;
-
-}
-
-.back-button:hover span:first-child{
-
-    transform:translateX(-3px);
-
-}
-
-/* =========================
    TITLE
 ========================= */
 
@@ -960,5 +911,141 @@ body{
     
     .auth-modal-card p {
         font-size: 14px;
+    }
+}
+
+/* =========================
+   FLIGHT CARD — STRUCTURED SECTIONS
+   Added for round-trip / one-way card layout.
+   No existing rules changed.
+========================= */
+
+/* Airline + flight number line above the leg sections */
+.flight-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    color: #0A2342;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+/* "DEPARTURE FLIGHT:" / "RETURN FLIGHT:" heading */
+.flight-section-heading {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #0A2342;
+    padding: 6px 0 4px;
+    border-bottom: 1px solid rgba(10, 35, 66, 0.18);
+    margin-bottom: 6px;
+}
+
+/* Thin divider between the two sections on round-trip cards */
+.flight-section-divider {
+    height: 1px;
+    background: rgba(10, 35, 66, 0.12);
+    margin: 10px 0;
+}
+
+/* One leg block (contains departure row + arrival row) */
+.flight-leg {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+/* One row inside a leg: label · airport · date · time */
+.flight-leg-row {
+    display: grid;
+    grid-template-columns: 90px 1fr auto auto;
+    align-items: baseline;
+    gap: 8px 14px;
+    font-size: 14px;
+    color: #0A2342;
+    line-height: 1.5;
+}
+
+/* "Departure" / "Arrival" sub-label */
+.leg-label {
+    font-weight: 600;
+    font-size: 13px;
+    color: #0A2342;
+    white-space: nowrap;
+}
+
+/* Airport display: "Baku (GYD)" */
+.leg-airport {
+    font-weight: 600;
+    color: #0A2342;
+}
+
+/* Date: "08/20/2026" */
+.leg-date {
+    color: #0A2342;
+    white-space: nowrap;
+}
+
+/* Time: "09:00 (UTC+4 • Baku Time)" */
+.leg-time {
+    font-weight: 700;
+    color: #0A2342;
+    white-space: nowrap;
+}
+
+/* Responsive: stack the leg-row columns below 600 px */
+@media (max-width: 600px) {
+    .flight-leg-row {
+        grid-template-columns: 80px 1fr;
+        row-gap: 2px;
+    }
+
+    .leg-date,
+    .leg-time {
+        grid-column: 2;
+    }
+}
+
+/* =========================
+   PAGE HEADER NAV
+   Wraps Back + Forward buttons in a flex row.
+   No existing rules changed.
+========================= */
+
+.page-header-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Forward button — same visual language as back-button / select-flight */
+.forward-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #0A2342;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    width: max-content;
+    transition: .2s;
+}
+
+.forward-button:hover {
+    background: #1A3D6B;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 576px) {
+    .page-header-nav {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }

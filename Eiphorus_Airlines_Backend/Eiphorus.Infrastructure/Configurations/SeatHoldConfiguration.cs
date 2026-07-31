@@ -14,6 +14,11 @@ public class SeatHoldConfiguration : IEntityTypeConfiguration<SeatHold>
                .IsRequired()
                .HasMaxLength(10);
 
+        builder.Property(h => h.CabinClass)
+               .IsRequired()
+               .HasMaxLength(50)
+               .HasDefaultValue("Economy");
+
         builder.Property(h => h.UserId)
                .IsRequired()
                .HasMaxLength(450);
@@ -36,5 +41,14 @@ public class SeatHoldConfiguration : IEntityTypeConfiguration<SeatHold>
         // Index for fast expiry cleanup queries
         builder.HasIndex(h => new { h.FlightId, h.ExpiresAtUtc });
         builder.HasIndex(h => h.ConnectionId);
+
+        // Unique constraint: only one active (unconfirmed) hold per seat per flight.
+        // This is the database-level safety net that prevents duplicate holds even
+        // if the application-layer SemaphoreSlim is bypassed (multi-instance, restart).
+        // Filtered to !IsConfirmed so confirmed (post-payment) records don't interfere.
+        builder.HasIndex(h => new { h.FlightId, h.SeatId })
+               .IsUnique()
+               .HasFilter("[IsConfirmed] = 0")
+               .HasDatabaseName("IX_SeatHolds_FlightId_SeatId_Active");
     }
 }

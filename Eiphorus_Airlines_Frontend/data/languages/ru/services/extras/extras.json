@@ -32,6 +32,10 @@
   "extras_continue": "Продолжить",
   "extras_none": "Нет",
   "extras_free": "Бесплатно",
+  "extras_passenger_heading": "Пассажир",
+  "extras_passenger_seat_label": "Место",
+  "extras_clear_all": "Сбросить всё",
+  "extras_baggage_quantity": "Количество",
 
   "extras_bag_0_title": "Без дополнительного багажа",
   "extras_bag_0_desc": "Путешествуйте со стандартной нормой провоза багажа.",

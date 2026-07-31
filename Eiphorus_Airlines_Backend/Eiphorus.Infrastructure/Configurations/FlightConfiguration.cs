@@ -71,6 +71,19 @@ public class FlightConfiguration : IEntityTypeConfiguration<Flight>
             .HasForeignKey(f => f.ArrivalAirportId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // Return leg airports — nullable FKs, no cascade to avoid multiple cascade paths
+        builder.HasOne(f => f.ReturnDepartureAirport)
+            .WithMany()
+            .HasForeignKey(f => f.ReturnDepartureAirportId)
+            .OnDelete(DeleteBehavior.NoAction)
+            .IsRequired(false);
+
+        builder.HasOne(f => f.ReturnArrivalAirport)
+            .WithMany()
+            .HasForeignKey(f => f.ReturnArrivalAirportId)
+            .OnDelete(DeleteBehavior.NoAction)
+            .IsRequired(false);
+
         builder.HasOne(f => f.FlightSchedule)
             .WithMany(s => s.GeneratedFlights)
             .HasForeignKey(f => f.FlightScheduleId)

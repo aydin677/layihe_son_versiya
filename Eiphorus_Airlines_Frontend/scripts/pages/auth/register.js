@@ -806,16 +806,14 @@ function initRealtimeValidation() {
         validateExpiryDate("errorExpiry");
     });
 
-    // ── First Name - letters only (Latin + Azerbaijani)
+    // ── First Name - Unicode letters + spaces (any language)
     const firstNameInp = document.getElementById("firstName");
     firstNameInp?.addEventListener("input", () => {
-        const val = firstNameInp.value;
-        // Explicit allowlist: Latin a-z A-Z, Azerbaijani special chars, spaces
-        // Ə ə  Ö ö  Ü ü  Ğ ğ  Ç ç  Ş ş  İ i  ı (dotless-i)
-        const allowed = /^[a-zA-ZƏəÖöÜüĞğÇçŞşİı\s]*$/;
+        const val     = firstNameInp.value;
+        const cleaned = val.replace(/[^\p{L}\s]/gu, "");
 
-        if (val && !allowed.test(val)) {
-            firstNameInp.value = val.replace(/[^a-zA-ZƏəÖöÜüĞğÇçŞşİı\s]/g, "");
+        if (cleaned !== val) {
+            firstNameInp.value = cleaned;
             setFieldError("errorFirstName", t("error_name_letters_only", "Only letters are allowed."));
             markInput("firstName", false);
         } else {
@@ -824,14 +822,14 @@ function initRealtimeValidation() {
         }
     });
 
-    // ── Last Name - letters only (Latin + Azerbaijani)
+    // ── Last Name - Unicode letters + spaces (any language)
     const lastNameInp = document.getElementById("lastName");
     lastNameInp?.addEventListener("input", () => {
-        const val = lastNameInp.value;
-        const allowed = /^[a-zA-ZƏəÖöÜüĞğÇçŞşİı\s]*$/;
+        const val     = lastNameInp.value;
+        const cleaned = val.replace(/[^\p{L}\s]/gu, "");
 
-        if (val && !allowed.test(val)) {
-            lastNameInp.value = val.replace(/[^a-zA-ZƏəÖöÜüĞğÇçŞşİı\s]/g, "");
+        if (cleaned !== val) {
+            lastNameInp.value = cleaned;
             setFieldError("errorLastName", t("error_name_letters_only", "Only letters are allowed."));
             markInput("lastName", false);
         } else {

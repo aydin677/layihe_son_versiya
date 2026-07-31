@@ -10,6 +10,14 @@ public class BookingExtraConfiguration : IEntityTypeConfiguration<BookingExtra>
     {
         builder.HasKey(be => be.Id);
 
+        builder.Property(be => be.PassengerIndex)
+            .IsRequired()
+            .HasDefaultValue(0);
+
+        builder.Property(be => be.Quantity)
+            .IsRequired()
+            .HasDefaultValue(1);
+
         builder.Property(be => be.PriceSnapshot)
             .HasPrecision(10, 2);
 

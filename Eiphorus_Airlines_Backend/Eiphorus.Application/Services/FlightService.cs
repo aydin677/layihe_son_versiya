@@ -41,16 +41,22 @@ public class FlightService : IFlightService
                 out var cabinClass))
             throw new ArgumentException($"Invalid travel class: {request.TravelClass}");
 
-        _logger.LogInformation(
-            "SEARCH: fromCode={From} toCode={To} date={Date} class={Class} passengers={Pax}",
-            request.FromCode, request.ToCode, request.DepartureDate, cabinClass, request.Passengers);
+        // Parse trip type — "round-trip" → RoundTrip, anything else → OneWay
+        var tripType = string.Equals(request.TripType, "round-trip", StringComparison.OrdinalIgnoreCase)
+            ? TripType.RoundTrip
+            : TripType.OneWay;
 
-        // Search flights - repository filters by status (Scheduled/Delayed) and cabin price
+        _logger.LogInformation(
+            "SEARCH: fromCode={From} toCode={To} date={Date} class={Class} passengers={Pax} tripType={TripType}",
+            request.FromCode, request.ToCode, request.DepartureDate, cabinClass, request.Passengers, tripType);
+
+        // Search flights — repository filters by status, route, date, cabin price, AND trip type
         var flights = await _flightRepository.SearchFlightsAsync(
             request.FromCode,
             request.ToCode,
             request.DepartureDate,
             cabinClass,
+            tripType,
             cancellationToken);
 
         var flightList = flights.ToList();

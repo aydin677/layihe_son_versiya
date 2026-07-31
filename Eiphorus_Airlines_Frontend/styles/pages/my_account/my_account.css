@@ -1,0 +1,390 @@
+/* =========================
+   MY ACCOUNT PAGE
+   Uses existing Eiphorus Airlines design system
+========================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0A2342 0%, #1a3a5c 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* =========================
+   BACK BUTTON
+========================= */
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: max-content;
+    padding: 10px 20px;
+    background: #E8C905;
+    color: #FFFFFF;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: .2s;
+    border: none;
+    cursor: pointer;
+}
+
+.back-button:hover {
+    transform: translateY(-2px);
+    color: #0A2342;
+}
+
+.back-button span:first-child {
+    transition: transform .2s;
+}
+
+.back-button:hover span:first-child {
+    transform: translateX(-3px);
+}
+
+/* =========================
+   CONTAINER
+========================= */
+
+.account-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* =========================
+   PAGE HEADER
+========================= */
+
+.page-header {
+    margin-bottom: 40px;
+}
+
+.page-header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 20px 0 10px;
+}
+
+.page-header p {
+    font-size: 16px;
+    color: #B8C5D6;
+    margin-bottom: 0;
+}
+
+/* =========================
+   DASHBOARD GRID
+========================= */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 30px;
+}
+
+/* =========================
+   ACCOUNT CARDS
+========================= */
+
+.account-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    padding: 32px;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.account-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+.active-card {
+    border-color: #E8C905;
+}
+
+.active-card:hover {
+    border-color: #0A2342;
+}
+
+/* =========================
+   CARD ICON
+========================= */
+
+.card-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    line-height: 1;
+}
+
+/* =========================
+   CARD CONTENT
+========================= */
+
+.account-card h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0A2342;
+    margin-bottom: 12px;
+}
+
+.account-card p {
+    font-size: 14px;
+    color: #64748B;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+/* =========================
+   CARD BUTTONS
+========================= */
+
+.card-button {
+    width: 100%;
+    padding: 12px 24px;
+    background: #E8C905;
+    color: #0A2342;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.card-button:hover {
+    background: #0A2342;
+    color: #FFFFFF;
+    transform: scale(1.02);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .page-header h1 {
+        font-size: 24px;
+    }
+
+    .account-card {
+        padding: 24px;
+    }
+
+    .card-icon {
+        font-size: 40px;
+    }
+}
+
+/* =========================
+   MODAL OVERLAY
+========================= */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 35, 66, 0.8);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+    display: flex;
+    opacity: 1;
+}
+
+/* =========================
+   MODAL CARD
+========================= */
+
+.modal-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+}
+
+.modal-card.active {
+    display: flex;
+    transform: scale(1);
+}
+
+/* =========================
+   MODAL HEADER
+========================= */
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 32px;
+    border-bottom: 2px solid #E8C905;
+    background: linear-gradient(135deg, #0A2342 0%, #1a3a5c 100%);
+}
+
+.modal-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0;
+}
+
+.modal-close {
+    background: transparent;
+    border: none;
+    font-size: 28px;
+    color: #FFFFFF;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.modal-close:hover {
+    background: rgba(232, 201, 5, 0.2);
+    color: #E8C905;
+    transform: rotate(90deg);
+}
+
+/* =========================
+   MODAL BODY
+========================= */
+
+.modal-body {
+    padding: 32px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+/* =========================
+   RESERVATIONS
+========================= */
+
+.reservations-empty {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.reservations-empty p {
+    font-size: 18px;
+    color: #64748B;
+    margin: 0;
+}
+
+.reservations-list {
+    display: grid;
+    gap: 20px;
+}
+
+/* Reservation cards will be styled here when implemented */
+
+/* =========================
+   COMING SOON
+========================= */
+
+.coming-soon {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.coming-soon-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+}
+
+.coming-soon h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0A2342;
+    margin-bottom: 12px;
+}
+
+.coming-soon p {
+    font-size: 16px;
+    color: #64748B;
+    margin: 0;
+}
+
+/* =========================
+   MODAL RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+    .modal-overlay {
+        padding: 10px;
+    }
+
+    .modal-card {
+        max-height: 95vh;
+    }
+
+    .modal-header {
+        padding: 20px 24px;
+    }
+
+    .modal-header h2 {
+        font-size: 20px;
+    }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .coming-soon {
+        padding: 40px 20px;
+    }
+
+    .coming-soon-icon,
+    .empty-icon {
+        font-size: 48px;
+    }
+
+    .coming-soon h3 {
+        font-size: 20px;
+    }
+}

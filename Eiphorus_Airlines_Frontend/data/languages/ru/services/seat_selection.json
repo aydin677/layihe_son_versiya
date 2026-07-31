@@ -25,12 +25,24 @@
 
   "seat_selection_continue": "Продолжить",
 
+  "seat_selection_passenger": "Пассажир",
+  "seat_selection_seat_not_selected": "Место не выбрано",
+  "seat_selection_all_assigned": "Все пассажиры получили места",
+
   "seat_selection_cabin_not_found": "Класс салона не найден.",
   "seat_selection_aircraft_not_loaded": "Не удалось загрузить схему самолёта.",
   "seat_selection_select_seat_warning": "Пожалуйста, сначала выберите место.",
   "seat_selection_select_seats_required": "Пожалуйста, выберите {required} место(а).",
   "seat_selection_max_seats_warning": "Можно выбрать только {required} место(а).",
   "seat_selection_seats_selected_count": "{selected} / {required} мест выбрано",
+  "seat_selection_capacity_exceeded": "В классе {cabin} осталось только {available} место(а). Уменьшите количество пассажиров или выберите другой класс.",
+  "seat_selection_departure_timezone": "Часовой пояс вылета",
+  "seat_selection_arrival_timezone": "Часовой пояс прилёта",
+  "seat_selection_departure_date": "Дата вылета",
+  "seat_selection_departure_time": "Время вылета",
+  "seat_selection_arrival_date": "Дата прибытия",
+  "seat_selection_arrival_time": "Время прибытия",
+  "seat_selection_return_date": "Дата возврата",
 
 
   "seat_selection_price_summary": "Сводка Стоимости:",
@@ -38,7 +50,21 @@
   "seat_selection_seat_fee": "Доплата за место:",
   "seat_selection_total_price": "Итоговая стоимость:",
 
+  "flight_results_departure_flight": "Рейс отправления",
+  "flight_results_return_flight": "Обратный рейс",
+  "flight_card_dep_heading": "Отправление",
+  "flight_card_arr_heading": "Прибытие",
+
   "currency_azn": "AZN",
   "currency_usd": "USD",
-  "currency_eur": "EUR"
+  "currency_eur": "EUR",
+
+  "tz_Asia/Baku":        "Время Баку",
+  "tz_Europe/Istanbul":  "Время Стамбула",
+  "tz_Asia/Dubai":       "Время Дубая",
+  "tz_Asia/Abu_Dhabi":   "Время Абу-Даби",
+  "tz_Europe/London":    "Время Лондона",
+  "tz_America/New_York": "Время Нью-Йорка",
+  "tz_Europe/Berlin":    "Время Франкфурта",
+  "tz_Asia/Qatar":       "Время Дохи"
 }

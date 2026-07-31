@@ -2273,9 +2273,17 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Property<int>("ExtraOptionId")
                         .HasColumnType("int");
 
+                    b.Property<int>("PassengerIndex")
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<decimal>("PriceSnapshot")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.HasKey("Id");
 
@@ -2728,6 +2736,24 @@ namespace Eiphorus.Infrastructure.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
+                    b.Property<int?>("ReturnArrivalAirportId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly?>("ReturnArrivalTime")
+                        .HasColumnType("time");
+
+                    b.Property<int?>("ReturnDepartureAirportId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly?>("ReturnDepartureTime")
+                        .HasColumnType("time");
+
+                    b.Property<int?>("ReturnDurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly?>("ReturnFlightDate")
+                        .HasColumnType("date");
+
                     b.Property<string>("RouteFrom")
                         .IsRequired()
                         .HasMaxLength(3)
@@ -2770,6 +2796,10 @@ namespace Eiphorus.Infrastructure.Migrations
 
                     b.HasIndex("FlightScheduleId");
 
+                    b.HasIndex("ReturnArrivalAirportId");
+
+                    b.HasIndex("ReturnDepartureAirportId");
+
                     b.HasIndex("FlightDate", "Status");
 
                     b.ToTable("Flights");
@@ -2783,11 +2813,11 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 2,
                             ArrivalTime = new TimeOnly(11, 30, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5012),
+                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 1,
                             DepartureTime = new TimeOnly(9, 0, 0),
-                            DurationMinutes = 150,
+                            DurationMinutes = 210,
                             FlightDate = new DateOnly(2026, 8, 20),
                             FlightNumber = "EA101",
                             OperationEndDate = new DateOnly(1, 1, 1),
@@ -2805,16 +2835,49 @@ namespace Eiphorus.Infrastructure.Migrations
                         new
                         {
                             Id = 2,
+                            AircraftId = 1,
+                            Airline = "Eiphorus Airlines",
+                            ArrivalAirportId = 2,
+                            ArrivalTime = new TimeOnly(10, 30, 0),
+                            AvailableSeats = 0,
+                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
+                            DaysOfWeekJson = "",
+                            DepartureAirportId = 1,
+                            DepartureTime = new TimeOnly(9, 0, 0),
+                            DurationMinutes = 150,
+                            FlightDate = new DateOnly(2026, 8, 20),
+                            FlightNumber = "EA102",
+                            OperationEndDate = new DateOnly(1, 1, 1),
+                            OperationStartDate = new DateOnly(1, 1, 1),
+                            PriceBusiness = 370m,
+                            PriceCurrency = "USD",
+                            PriceEconomy = 130m,
+                            RouteFrom = "GYD",
+                            RouteTo = "IST",
+                            Status = 0,
+                            Stops = 0,
+                            TotalSeats = 0,
+                            TripType = 1,
+                            ReturnFlightDate = new DateOnly(2026, 8, 27),
+                            ReturnDepartureTime = new TimeOnly(13, 0, 0),
+                            ReturnArrivalTime = new TimeOnly(16, 30, 0),
+                            ReturnDurationMinutes = 150,
+                            ReturnDepartureAirportId = 2,
+                            ReturnArrivalAirportId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
                             AircraftId = 5,
                             Airline = "Eiphorus Airlines",
                             ArrivalAirportId = 10,
-                            ArrivalTime = new TimeOnly(7, 0, 0),
+                            ArrivalTime = new TimeOnly(13, 15, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5177),
+                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 4,
-                            DepartureTime = new TimeOnly(2, 30, 0),
-                            DurationMinutes = 450,
+                            DepartureTime = new TimeOnly(8, 30, 0),
+                            DurationMinutes = 465,
                             FlightDate = new DateOnly(2026, 8, 25),
                             FlightNumber = "EA201",
                             OperationEndDate = new DateOnly(1, 1, 1),
@@ -2828,35 +2891,13 @@ namespace Eiphorus.Infrastructure.Migrations
                             Status = 0,
                             Stops = 0,
                             TotalSeats = 0,
-                            TripType = 1
-                        },
-                        new
-                        {
-                            Id = 3,
-                            AircraftId = 5,
-                            Airline = "Eiphorus Airlines",
-                            ArrivalAirportId = 4,
-                            ArrivalTime = new TimeOnly(23, 30, 0),
-                            AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5189),
-                            DaysOfWeekJson = "",
-                            DepartureAirportId = 10,
-                            DepartureTime = new TimeOnly(14, 0, 0),
-                            DurationMinutes = 450,
-                            FlightDate = new DateOnly(2026, 9, 1),
-                            FlightNumber = "EA201R",
-                            OperationEndDate = new DateOnly(1, 1, 1),
-                            OperationStartDate = new DateOnly(1, 1, 1),
-                            PriceBusiness = 1200m,
-                            PriceCurrency = "USD",
-                            PriceEconomy = 450m,
-                            PriceFirst = 2500m,
-                            RouteFrom = "LHR",
-                            RouteTo = "DXB",
-                            Status = 0,
-                            Stops = 0,
-                            TotalSeats = 0,
-                            TripType = 1
+                            TripType = 1,
+                            ReturnFlightDate = new DateOnly(2026, 9, 1),
+                            ReturnDepartureTime = new TimeOnly(10, 0, 0),
+                            ReturnArrivalTime = new TimeOnly(20, 45, 0),
+                            ReturnDurationMinutes = 465,
+                            ReturnDepartureAirportId = 10,
+                            ReturnArrivalAirportId = 4
                         },
                         new
                         {
@@ -2864,13 +2905,13 @@ namespace Eiphorus.Infrastructure.Migrations
                             AircraftId = 13,
                             Airline = "Eiphorus Airlines",
                             ArrivalAirportId = 5,
-                            ArrivalTime = new TimeOnly(10, 50, 0),
+                            ArrivalTime = new TimeOnly(11, 10, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5198),
+                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 4,
                             DepartureTime = new TimeOnly(10, 0, 0),
-                            DurationMinutes = 50,
+                            DurationMinutes = 70,
                             FlightDate = new DateOnly(2026, 8, 28),
                             FlightNumber = "EA301",
                             OperationEndDate = new DateOnly(1, 1, 1),
@@ -2891,13 +2932,13 @@ namespace Eiphorus.Infrastructure.Migrations
                             AircraftId = 7,
                             Airline = "Eiphorus Airlines",
                             ArrivalAirportId = 15,
-                            ArrivalTime = new TimeOnly(15, 30, 0),
+                            ArrivalTime = new TimeOnly(13, 20, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5205),
+                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 2,
-                            DepartureTime = new TimeOnly(11, 30, 0),
-                            DurationMinutes = 660,
+                            DepartureTime = new TimeOnly(9, 30, 0),
+                            DurationMinutes = 650,
                             FlightDate = new DateOnly(2026, 9, 5),
                             FlightNumber = "EA401",
                             OperationEndDate = new DateOnly(1, 1, 1),
@@ -2919,12 +2960,12 @@ namespace Eiphorus.Infrastructure.Migrations
                             AircraftId = 2,
                             Airline = "Eiphorus Airlines",
                             ArrivalAirportId = 7,
-                            ArrivalTime = new TimeOnly(10, 45, 0),
+                            ArrivalTime = new TimeOnly(12, 15, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 26, 11, 17, 12, 707, DateTimeKind.Utc).AddTicks(5213),
+                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 10,
-                            DepartureTime = new TimeOnly(8, 15, 0),
+                            DepartureTime = new TimeOnly(9, 45, 0),
                             DurationMinutes = 90,
                             FlightDate = new DateOnly(2026, 9, 10),
                             FlightNumber = "EA501",
@@ -3478,6 +3519,16 @@ namespace Eiphorus.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Eiphorus.Domain.Entities.Airport", "ReturnArrivalAirport")
+                        .WithMany()
+                        .HasForeignKey("ReturnArrivalAirportId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Eiphorus.Domain.Entities.Airport", "ReturnDepartureAirport")
+                        .WithMany()
+                        .HasForeignKey("ReturnDepartureAirportId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Eiphorus.Domain.Entities.FlightSchedule", "FlightSchedule")
                         .WithMany("GeneratedFlights")
                         .HasForeignKey("FlightScheduleId")
@@ -3490,6 +3541,10 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Navigation("DepartureAirport");
 
                     b.Navigation("FlightSchedule");
+
+                    b.Navigation("ReturnArrivalAirport");
+
+                    b.Navigation("ReturnDepartureAirport");
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.FlightSchedule", b =>

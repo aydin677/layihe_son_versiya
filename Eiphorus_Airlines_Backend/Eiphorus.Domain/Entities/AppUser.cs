@@ -37,8 +37,15 @@ public class AppUser : IdentityUser
     public string       DocumentNumber { get; set; } = string.Empty;
     public DateOnly     ExpiryDate     { get; set; }
 
-    /// <summary>Vatandaşlık — ISO 3166-1 alpha-2 ülke kodu. Örn: AZ</summary>
+    /// <summary>VatandaşlıkVatandaşlık — ISO 3166-1 alpha-2 ülke kodu. Örn: AZ</summary>
     public string CitizenshipCountryCode { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Phone country ISO-3166-1 alpha-2 code (e.g. "AZ").
+    /// Stored separately so the backend can reconstruct the calling code
+    /// and subscriber number when returning the profile to checkout.
+    /// </summary>
+    public string PhoneCountryCode { get; set; } = string.Empty;
 
     public int?    CountryId { get; set; }
     public Country? Country  { get; set; }

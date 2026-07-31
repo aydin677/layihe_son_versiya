@@ -25,12 +25,24 @@
 
   "seat_selection_continue": "Davam et",
 
+  "seat_selection_passenger": "Sərnişin",
+  "seat_selection_seat_not_selected": "Oturacaq seçilməyib",
+  "seat_selection_all_assigned": "Bütün sərnişinlərə oturacaq təyin edilib",
+
   "seat_selection_cabin_not_found": "Kabin sinfi tapılmadı.",
   "seat_selection_aircraft_not_loaded": "Təyyarə sxemi yüklənə bilmədi.",
   "seat_selection_select_seat_warning": "Zəhmət olmasa, əvvəlcə bir oturacaq seçin.",
   "seat_selection_select_seats_required": "{required} oturacaq seçin.",
   "seat_selection_max_seats_warning": "Yalnız {required} oturacaq seçə bilərsiniz.",
   "seat_selection_seats_selected_count": "{selected} / {required} oturacaq seçildi",
+  "seat_selection_capacity_exceeded": "{cabin} sinfində yalnız {available} boş oturacaq qalıb. Sərnişin sayını azaldın və ya fərqli kabin seçin.",
+  "seat_selection_departure_timezone": "Gediş vaxt zonası",
+  "seat_selection_arrival_timezone": "Gəliş vaxt zonası",
+  "seat_selection_departure_date": "Gediş tarixi",
+  "seat_selection_departure_time": "Gediş saatı",
+  "seat_selection_arrival_date": "Çatma tarixi",
+  "seat_selection_arrival_time": "Çatma saatı",
+  "seat_selection_return_date": "Qayıdış tarixi",
 
 
   "seat_selection_price_summary": "Qiymət Xülasəsi:",
@@ -38,7 +50,21 @@
   "seat_selection_seat_fee": "Oturacaq əlavəsi:",
   "seat_selection_total_price": "Yekun qiymət:",
 
+  "flight_results_departure_flight": "Gediş uçuşu",
+  "flight_results_return_flight": "Gəliş uçuşu",
+  "flight_card_dep_heading": "Gediş",
+  "flight_card_arr_heading": "Çatma",
+
   "currency_azn": "AZN",
   "currency_usd": "USD",
-  "currency_eur": "EUR"
+  "currency_eur": "EUR",
+
+  "tz_Asia/Baku":        "Bakı vaxtı",
+  "tz_Europe/Istanbul":  "İstanbul vaxtı",
+  "tz_Asia/Dubai":       "Dubay vaxtı",
+  "tz_Asia/Abu_Dhabi":   "Əbu-Dabi vaxtı",
+  "tz_Europe/London":    "London vaxtı",
+  "tz_America/New_York": "Nyu-York vaxtı",
+  "tz_Europe/Berlin":    "Frankfurt vaxtı",
+  "tz_Asia/Qatar":       "Doha vaxtı"
 }

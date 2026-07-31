@@ -465,6 +465,98 @@ body {
 
 
 /* =========================
+   PASSENGER COUNT ROW
+   Shown inside a selected option card.
+   White text + compact number input — matches the gold selected state.
+========================= */
+
+.pax-count-row {
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    margin-top: 12px;
+    padding-top: 10px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+
+}
+
+.pax-count-row label {
+
+    color: #FFFFFF;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+}
+
+.pax-count-input {
+
+    width: 64px;
+
+    padding: 5px 10px;
+
+    border: 2px solid #FFFFFF;
+    border-radius: 8px;
+
+    background: rgba(255, 255, 255, 0.15);
+
+    color: #FFFFFF;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    text-align: center;
+
+    outline: none;
+
+    transition: .2s;
+
+}
+
+.pax-count-input:focus {
+
+    border-color: #0A2342;
+    background: rgba(255, 255, 255, 0.25);
+
+}
+
+/* Remove native number spinner arrows */
+.pax-count-input::-webkit-outer-spin-button,
+.pax-count-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.pax-count-input[type=number] {
+    -moz-appearance: textfield;
+}
+
+.pax-count-error {
+
+    color: #FFFFFF;
+
+    font-size: 12px;
+
+    margin-top: 4px;
+
+    display: none;
+
+}
+
+.pax-count-error.visible {
+
+    display: block;
+
+}
+
+
+/* =========================
    CONTINUE
 ========================= */
 
@@ -590,6 +682,231 @@ body::-webkit-scrollbar-track,
 .clear-service-button:active {
 
     transform: scale(0.97);
+
+}
+
+
+/* =========================
+   PER-PASSENGER PANELS
+   Each passenger gets a full .extra-service section rendered by JS.
+   The passenger heading card sits above the three category groups.
+========================= */
+
+/* Full-width heading strip above the three category rows for each passenger */
+.passenger-heading-row {
+
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 16px 28px;
+
+    background: #0A2342;
+
+}
+
+/* Groups the heading + three category sections for one passenger */
+.passenger-block {
+
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    border-bottom: 3px solid #E8C905;
+
+    margin-bottom: 0;
+
+}
+
+.passenger-panel-heading {
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 16px 22px;
+
+    background: #0A2342;
+    border-radius: 14px;
+
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 700;
+
+}
+
+.passenger-panel-heading .pax-seat {
+
+    background: #E8C905;
+    color: #0A2342;
+
+    padding: 4px 12px;
+
+    border-radius: 999px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+}
+
+.category-heading {
+
+    color: #0A2342;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+
+    margin-top: 6px;
+    margin-bottom: 4px;
+
+    padding-bottom: 6px;
+    border-bottom: 2px solid #E8C905;
+
+}
+
+/* Radio options (Meal, Assistance) selected state:
+   Intentionally not overridden — all cards (Baggage, Meal, Assistance)
+   share the same gold selected appearance from .service-option.selected. */
+
+/* Clear-all button — placed at the bottom of each passenger panel */
+.clear-passenger-button {
+
+    display: block;
+
+    width: max-content;
+
+    margin: 18px auto 0;
+
+    padding: 0 24px;
+
+    height: 40px;
+
+    border-radius: 10px;
+
+    border: 1px solid #0A2342;
+
+    background: transparent;
+
+    color: #0A2342;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: .2s;
+
+}
+
+.clear-passenger-button:hover {
+
+    background: #0A2342;
+    color: #FFFFFF;
+
+}
+
+
+/* =========================
+   BAGGAGE QUANTITY STEPPER
+   Shown inside the selected baggage card.
+   Inherits the gold (.service-option.selected) background.
+========================= */
+
+.baggage-qty-row {
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-top: 14px;
+    padding-top: 12px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+
+}
+
+.baggage-qty-label {
+
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+
+}
+
+.baggage-qty-controls {
+
+    display: flex;
+    align-items: center;
+    gap: 0;
+
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+    overflow: hidden;
+
+    margin-left: auto;
+
+}
+
+.baggage-qty-btn {
+
+    width: 34px;
+    height: 34px;
+
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: #FFFFFF;
+
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: background .15s;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+}
+
+.baggage-qty-btn:hover:not(:disabled) {
+
+    background: rgba(255, 255, 255, 0.30);
+
+}
+
+.baggage-qty-btn:disabled {
+
+    opacity: 0.35;
+    cursor: not-allowed;
+
+}
+
+.baggage-qty-value {
+
+    min-width: 34px;
+
+    text-align: center;
+
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+
+    padding: 0 6px;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    /* Keep it vertically centred with the buttons */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
 
 }
 

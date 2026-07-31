@@ -17,6 +17,14 @@ C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure\obj\Debu
 C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure\obj\Debug\net8.0\Eiphorus.Infrastructure.pdb
 C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure\obj\Debug\net8.0\Eiphorus.Infrastructure.genruntimeconfig.cache
 C:\Users\User\Desktop\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure\obj\Debug\net8.0\ref\Eiphorus.Infrastructure.dll
+c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Release2\net8.0\Eiphorus.Infrastructure.deps.json
+c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Release2\net8.0\Eiphorus.Infrastructure.runtimeconfig.json
+c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Release2\net8.0\Eiphorus.Infrastructure.dll
+c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Release2\net8.0\Eiphorus.Infrastructure.pdb
+c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8.0\Eiphorus.Infrastructure.deps.json
+c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8.0\Eiphorus.Infrastructure.runtimeconfig.json
+c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8.0\Eiphorus.Infrastructure.dll
+c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8.0\Eiphorus.Infrastructure.pdb
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure\bin\Debug\net8.0\Eiphorus.Infrastructure.deps.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure\bin\Debug\net8.0\Eiphorus.Infrastructure.runtimeconfig.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure\bin\Debug\net8.0\Eiphorus.Infrastructure.dll
@@ -37,11 +45,3 @@ C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\Eiphorus.Infra
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure\obj\Debug\net8.0\Eiphorus.Infrastructure.pdb
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure\obj\Debug\net8.0\Eiphorus.Infrastructure.genruntimeconfig.cache
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\Eiphorus.Infrastructure\obj\Debug\net8.0\ref\Eiphorus.Infrastructure.dll
-c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Release2\net8.0\Eiphorus.Infrastructure.deps.json
-c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Release2\net8.0\Eiphorus.Infrastructure.runtimeconfig.json
-c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Release2\net8.0\Eiphorus.Infrastructure.dll
-c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Release2\net8.0\Eiphorus.Infrastructure.pdb
-c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8.0\Eiphorus.Infrastructure.deps.json
-c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8.0\Eiphorus.Infrastructure.runtimeconfig.json
-c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8.0\Eiphorus.Infrastructure.dll
-c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8.0\Eiphorus.Infrastructure.pdb

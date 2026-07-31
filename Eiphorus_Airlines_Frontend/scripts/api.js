@@ -91,12 +91,16 @@ async function apiFetch(endpoint, options = {}) {
     let res = await fetch(url, { ...options, headers });
 
     // Token süresi dolmuşsa refresh dene
+    console.log("[TRACE-B] apiFetch", url.replace(API_BASE_URL, ""), "→ HTTP", res.status);
     if (res.status === 401 && Auth.getRefreshToken()) {
+        console.log("[TRACE-C] 401 received — calling tryRefreshToken()");
         const refreshed = await tryRefreshToken();
+        console.log("[TRACE-C] tryRefreshToken returned:", refreshed);
         if (refreshed) {
             headers["Authorization"] = `Bearer ${Auth.getToken()}`;
             res = await fetch(url, { ...options, headers });
         } else {
+            console.log("[TRACE-D] tryRefreshToken FAILED → Auth.logout() + redirectToLogin()");
             Auth.logout();
             redirectToLogin();
             return null;

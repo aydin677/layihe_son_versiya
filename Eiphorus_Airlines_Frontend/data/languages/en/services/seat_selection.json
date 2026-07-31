@@ -25,12 +25,24 @@
 
   "seat_selection_continue": "Continue",
 
+  "seat_selection_passenger": "Passenger",
+  "seat_selection_seat_not_selected": "Seat not selected",
+  "seat_selection_all_assigned": "All passengers have been assigned a seat",
+
   "seat_selection_cabin_not_found": "Cabin class not found.",
   "seat_selection_aircraft_not_loaded": "Unable to load aircraft layout.",
   "seat_selection_select_seat_warning": "Please, select a seat first.",
   "seat_selection_select_seats_required": "Please select {required} seat(s) to continue.",
   "seat_selection_max_seats_warning": "You can only select {required} seat(s).",
   "seat_selection_seats_selected_count": "{selected} / {required} seats selected",
+  "seat_selection_capacity_exceeded": "Only {available} seat(s) remaining in {cabin}. Please reduce your passenger count or choose a different cabin.",
+  "seat_selection_departure_timezone": "Departure Timezone",
+  "seat_selection_arrival_timezone": "Arrival Timezone",
+  "seat_selection_departure_date": "Departure Date",
+  "seat_selection_departure_time": "Departure Time",
+  "seat_selection_arrival_date": "Arrival Date",
+  "seat_selection_arrival_time": "Arrival Time",
+  "seat_selection_return_date": "Return Date",
 
 
   "seat_selection_price_summary": "Price Summary:",
@@ -38,7 +50,21 @@
   "seat_selection_seat_fee": "Seat fee:",
   "seat_selection_total_price": "Total price:",
 
+  "flight_results_departure_flight": "Departure Flight",
+  "flight_results_return_flight": "Return Flight",
+  "flight_card_dep_heading": "Departure",
+  "flight_card_arr_heading": "Arrival",
+
   "currency_azn": "AZN",
   "currency_usd": "USD",
-  "currency_eur": "EUR"
+  "currency_eur": "EUR",
+
+  "tz_Asia/Baku":        "Baku Time",
+  "tz_Europe/Istanbul":  "Istanbul Time",
+  "tz_Asia/Dubai":       "Dubai Time",
+  "tz_Asia/Abu_Dhabi":   "Abu Dhabi Time",
+  "tz_Europe/London":    "London Time",
+  "tz_America/New_York": "New York Time",
+  "tz_Europe/Berlin":    "Frankfurt Time",
+  "tz_Asia/Qatar":       "Doha Time"
 }

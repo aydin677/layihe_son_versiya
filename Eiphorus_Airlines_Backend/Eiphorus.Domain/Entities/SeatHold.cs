@@ -26,6 +26,13 @@ public class SeatHold
     /// <summary>Seat code captured at hold time (e.g. "28D").</summary>
     public string SeatCode { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Cabin class the seat belongs to (e.g. "Economy", "Business").
+    /// Stored so hold queries can be scoped to a specific cabin without
+    /// joining back to the Seat entity.
+    /// </summary>
+    public string CabinClass { get; set; } = string.Empty;
+
     // ── User ──────────────────────────────────────────────────────────
     /// <summary>ASP.NET Identity user ID of the holder.</summary>
     public string UserId { get; set; } = string.Empty;

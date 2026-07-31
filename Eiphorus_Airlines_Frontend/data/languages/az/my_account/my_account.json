@@ -1,0 +1,23 @@
+{
+  "my_account_back": "Geri",
+  "my_account_title": "Hesabım",
+  "my_account_subtitle": "Hesab parametrlərini idarə edin və rezervasiyalarınızı yoxlayın",
+
+  "my_account_bookings_title": "Rezervasiyalarım",
+  "my_account_bookings_description": "Uçuşlarınızı idarə edin",
+  
+  "my_account_profile_title": "Profil məlumatları",
+  "my_account_profile_description": "Şəxsi məlumatlarınızı redaktə edin",
+  
+  "my_account_security_title": "Şifrə və təhlükəsizlik",
+  "my_account_security_description": "Hesab təhlükəsizliyini idarə edin",
+  
+  "my_account_delete_title": "Hesabımı sil",
+  "my_account_delete_description": "Hesabınızı birdəfəlik silin",
+  
+  "my_account_open_button": "Aç",
+  "my_account_coming_soon": "Tezliklə",
+  "my_account_coming_soon_title": "Tezliklə",
+  "my_account_coming_soon_description": "Bu xüsusiyyət hazırda hazırlanır və tezliklə əlavə ediləcək",
+  "my_account_no_reservations": "Hələ heç bir rezervasiyanız yoxdur"
+}

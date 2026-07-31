@@ -2504,6 +2504,192 @@
         }
       }
     },
+    "/api/Seats/flight/{flightId}/remaining-capacity": {
+      "get": {
+        "tags": [
+          "Seats"
+        ],
+        "parameters": [
+          {
+            "name": "flightId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cabinClass",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "Economy"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": { }
+              },
+              "application/json": {
+                "schema": { }
+              },
+              "text/json": {
+                "schema": { }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Seats/flight/{flightId}/passenger-reservation": {
+      "post": {
+        "tags": [
+          "Seats"
+        ],
+        "parameters": [
+          {
+            "name": "flightId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PassengerReservationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PassengerReservationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PassengerReservationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": { }
+              },
+              "application/json": {
+                "schema": { }
+              },
+              "text/json": {
+                "schema": { }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Seats"
+        ],
+        "parameters": [
+          {
+            "name": "flightId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cabinClass",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "Economy"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/Seats/flight/{flightId}/available-count": {
+      "get": {
+        "tags": [
+          "Seats"
+        ],
+        "parameters": [
+          {
+            "name": "flightId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "cabinClass",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "Economy"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": { }
+              },
+              "application/json": {
+                "schema": { }
+              },
+              "text/json": {
+                "schema": { }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Seats/flight/{flightId}/hold": {
       "post": {
         "tags": [
@@ -2598,6 +2784,14 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "cabinClass",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "Economy"
             }
           }
         ],
@@ -2768,6 +2962,14 @@
           "country": {
             "type": "string",
             "nullable": true
+          },
+          "timeZoneId": {
+            "type": "string",
+            "nullable": true
+          },
+          "utcOffsetHours": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false
@@ -2885,6 +3087,13 @@
           },
           "selectedSeatType": {
             "type": "string",
+            "nullable": true
+          },
+          "passengerExtras": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PassengerExtrasResponse"
+            },
             "nullable": true
           },
           "baggage": {
@@ -3103,6 +3312,13 @@
             "type": "string",
             "nullable": true
           },
+          "passengerExtras": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PassengerExtrasRequest"
+            },
+            "nullable": true
+          },
           "baggageOptionId": {
             "type": "integer",
             "format": "int32",
@@ -3231,6 +3447,10 @@
             "type": "string",
             "nullable": true
           },
+          "arrivalDate": {
+            "type": "string",
+            "nullable": true
+          },
           "route": {
             "$ref": "#/components/schemas/FlightRouteDto"
           },
@@ -3263,6 +3483,27 @@
           "totalSeats": {
             "type": "integer",
             "format": "int32"
+          },
+          "departureUtcOffset": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "arrivalUtcOffset": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "departureTimeZoneId": {
+            "type": "string",
+            "nullable": true
+          },
+          "arrivalTimeZoneId": {
+            "type": "string",
+            "nullable": true
+          },
+          "returnLeg": {
+            "$ref": "#/components/schemas/ReturnLegDto"
           }
         },
         "additionalProperties": false
@@ -3489,6 +3730,10 @@
             "type": "string",
             "nullable": true
           },
+          "cabinClass": {
+            "type": "string",
+            "nullable": true
+          },
           "connectionId": {
             "type": "string",
             "nullable": true
@@ -3522,6 +3767,75 @@
           },
           "data": {
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PassengerExtrasRequest": {
+        "type": "object",
+        "properties": {
+          "passengerIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "baggageOptionIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "mealOptionId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "assistanceOptionId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PassengerExtrasResponse": {
+        "type": "object",
+        "properties": {
+          "passengerIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "baggage": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingExtraDto"
+            },
+            "nullable": true
+          },
+          "meal": {
+            "$ref": "#/components/schemas/BookingExtraDto"
+          },
+          "assistance": {
+            "$ref": "#/components/schemas/BookingExtraDto"
+          },
+          "passengerExtrasTotal": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PassengerReservationRequest": {
+        "type": "object",
+        "properties": {
+          "cabinClass": {
+            "type": "string",
+            "nullable": true
+          },
+          "passengerCount": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -3681,6 +3995,58 @@
             "nullable": true
           },
           "confirmNewPassword": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReturnLegDto": {
+        "type": "object",
+        "properties": {
+          "flightDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "arrivalDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "from": {
+            "type": "string",
+            "nullable": true
+          },
+          "to": {
+            "type": "string",
+            "nullable": true
+          },
+          "departureTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "arrivalTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "departureUtcOffset": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "arrivalUtcOffset": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "departureTimeZoneId": {
+            "type": "string",
+            "nullable": true
+          },
+          "arrivalTimeZoneId": {
             "type": "string",
             "nullable": true
           }
@@ -3882,6 +4248,42 @@
             "nullable": true
           },
           "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "citizenshipCountryCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "documentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "documentNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiryDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "phoneCountryCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "callingCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "subscriberPhone": {
             "type": "string",
             "nullable": true
           }

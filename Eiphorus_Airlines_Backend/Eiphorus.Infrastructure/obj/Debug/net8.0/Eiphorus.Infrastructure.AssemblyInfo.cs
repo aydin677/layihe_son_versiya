@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Eiphorus.Infrastructure")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e02a161280a33c9a922fa868c24daa09cbf29a81")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9e2c5e72f5d68ad1385c6ddbb6ae40503f665eb4")]
 [assembly: System.Reflection.AssemblyProductAttribute("Eiphorus.Infrastructure")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Eiphorus.Infrastructure")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

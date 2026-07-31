@@ -9,14 +9,16 @@ namespace Eiphorus.Domain.Interfaces;
 public interface IFlightRepository : IRepository<Flight>
 {
     /// <summary>
-    /// Kalkış kodu, varış kodu, tarih ve kabin sınıfına göre uygun uçuşları döndürür.
+    /// Kalkış kodu, varış kodu, tarih, kabin sınıfı ve sefer türüne göre uygun uçuşları döndürür.
     /// Only returns flights with status Scheduled or Delayed.
+    /// TripType filter ensures one-way searches never return round-trip products and vice versa.
     /// </summary>
     Task<IEnumerable<Flight>> SearchFlightsAsync(
         string fromCode,
         string toCode,
         DateOnly departureDate,
         CabinClass cabinClass,
+        TripType tripType,
         CancellationToken cancellationToken = default);
 
     Task<Flight?> GetByFlightNumberAsync(

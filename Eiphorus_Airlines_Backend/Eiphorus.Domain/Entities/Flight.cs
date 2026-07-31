@@ -70,6 +70,22 @@ public class Flight
     public int ArrivalAirportId { get; set; }
     public Airport ArrivalAirport { get; set; } = null!;
 
+    // ── Return leg (Round Trip only — null for One Way) ──────────────
+    // Stores the return flight data on the same row so EA102 and EA201
+    // are single products, not split into separate EA102R / EA201R rows.
+    // All fields nullable: when null the flight is treated as One Way.
+
+    public DateOnly? ReturnFlightDate      { get; set; }
+    public TimeOnly? ReturnDepartureTime   { get; set; }
+    public TimeOnly? ReturnArrivalTime     { get; set; }
+    public int?      ReturnDurationMinutes { get; set; }
+
+    public int?     ReturnDepartureAirportId { get; set; }
+    public Airport? ReturnDepartureAirport   { get; set; }
+
+    public int?     ReturnArrivalAirportId { get; set; }
+    public Airport? ReturnArrivalAirport   { get; set; }
+
     // ── Audit ────────────────────────────────────────────────
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }

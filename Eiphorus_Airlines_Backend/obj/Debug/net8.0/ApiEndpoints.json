@@ -1407,6 +1407,37 @@
   },
   {
     "ContainingType": "Eiphorus_Airlines.Controllers.SeatsController",
+    "Method": "GetAvailableCount",
+    "RelativePath": "api/Seats/flight/{flightId}/available-count",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "flightId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "cabinClass",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Object",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "Eiphorus_Airlines.Controllers.SeatsController",
     "Method": "HoldSeat",
     "RelativePath": "api/Seats/flight/{flightId}/hold",
     "HttpMethod": "POST",
@@ -1462,6 +1493,11 @@
         "Name": "seatCode",
         "Type": "System.String",
         "IsRequired": true
+      },
+      {
+        "Name": "cabinClass",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": [
@@ -1494,6 +1530,104 @@
     "ReturnTypes": [
       {
         "Type": "System.Collections.Generic.IEnumerable\u00601[[Eiphorus.Application.Interfaces.SeatStatusDto, Eiphorus.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "Eiphorus_Airlines.Controllers.SeatsController",
+    "Method": "ReservePassengers",
+    "RelativePath": "api/Seats/flight/{flightId}/passenger-reservation",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "flightId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "request",
+        "Type": "Eiphorus_Airlines.Controllers.PassengerReservationRequest",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Object",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      },
+      {
+        "Type": "Microsoft.AspNetCore.Mvc.ProblemDetails",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 409
+      }
+    ]
+  },
+  {
+    "ContainingType": "Eiphorus_Airlines.Controllers.SeatsController",
+    "Method": "ReleasePassengerReservation",
+    "RelativePath": "api/Seats/flight/{flightId}/passenger-reservation",
+    "HttpMethod": "DELETE",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "flightId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "cabinClass",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Void",
+        "MediaTypes": [],
+        "StatusCode": 204
+      }
+    ]
+  },
+  {
+    "ContainingType": "Eiphorus_Airlines.Controllers.SeatsController",
+    "Method": "GetRemainingCapacity",
+    "RelativePath": "api/Seats/flight/{flightId}/remaining-capacity",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "flightId",
+        "Type": "System.Int32",
+        "IsRequired": true
+      },
+      {
+        "Name": "cabinClass",
+        "Type": "System.String",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "System.Object",
         "MediaTypes": [
           "text/plain",
           "application/json",

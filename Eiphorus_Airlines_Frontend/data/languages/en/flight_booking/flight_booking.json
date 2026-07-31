@@ -1,5 +1,4 @@
 {
-  "flight_results_back": "Back",
   "flight_results_title": "Flight Booking",
   "flight_results_subtitle": "Review your travel details below and choose the flight that best suits your journey.",
 
@@ -46,8 +45,11 @@
   "flight_results_departure_date": "Departure date",
   "flight_results_departure_time": "Departure time",
   "flight_results_arrival_time": "Arrival Time",
+  "flight_results_arrival_date": "Arrival Date",
+  "flight_results_departure_timezone": "Departure Timezone",
+  "flight_results_arrival_timezone": "Arrival Timezone",
+  "flight_results_return_date": "Return Date",
 
-  "flight_results_return_date": "Return date",
   "flight_results_return_time": "Return time",
 
   "flight_results_duration": "Duration",
@@ -66,6 +68,11 @@
   "flight_results_passenger_multiplier": "×",
 
   "flight_results_select_flight": "Select flight",
+  "flight_results_forward": "Continue to Seat Selection",
+  "flight_results_capacity_exceeded": "1) Only {available} seat(s) remaining in {cabin}. Please reduce passenger count or choose another cabin. 2) Try clicking the button again.",
+  "flight_results_not_enough_seats": "Not enough available seats for {passengers} passengers on this flight.",
+  "flight_results_excess_seats_warning": "You have {excess} seat(s) selected beyond your new passenger count. Please deselect {excess} seat(s) before continuing.",
+  "flight_results_hold_release_warning": "Some seat hold release requests could not be completed in time. They will expire automatically.",
 
   "auth_modal_title": "Authentication Required",
   "auth_modal_message": "You must sign in to your account before selecting a flight and continuing the booking process. If you don't have an account, please register first.",
@@ -73,7 +80,25 @@
   "auth_modal_register": "Register",
   "auth_modal_close": "Close",
 
+  "flight_results_departure_flight": "Departure Flight",
+  "flight_results_return_flight": "Return Flight",
+  "flight_card_dep_heading": "Departure",
+  "flight_card_arr_heading": "Arrival",
+
   "currency_azn": "AZN",
   "currency_usd": "USD",
-  "currency_eur": "EUR"
+  "currency_eur": "EUR",
+
+  "tz_Asia/Baku":        "Baku Time",
+  "tz_Europe/Istanbul":  "Istanbul Time",
+  "tz_Asia/Dubai":       "Dubai Time",
+  "tz_Asia/Abu_Dhabi":   "Abu Dhabi Time",
+  "tz_Europe/London":    "London Time",
+  "tz_America/New_York": "New York Time",
+  "tz_Europe/Berlin":    "Frankfurt Time",
+  "tz_Asia/Qatar":       "Doha Time",
+
+  "session_timeout_title":   "Booking Session Expired",
+  "session_timeout_message": "Your booking session expired because no activity was detected for 5 minutes. Your temporary seat selections, extras and booking information have been removed. Please select your flight again.",
+  "session_timeout_ok":      "OK"
 }

@@ -15,8 +15,9 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<Aircraft>         Aircrafts         { get; set; }
     public DbSet<AircraftCabin>    AircraftCabins    { get; set; }
     public DbSet<Seat>             Seats             { get; set; }
-    public DbSet<SeatHold>         SeatHolds         { get; set; }
-    public DbSet<SeatReservation>  SeatReservations  { get; set; }
+    public DbSet<SeatHold>                    SeatHolds                    { get; set; }
+    public DbSet<SeatReservation>             SeatReservations             { get; set; }
+    public DbSet<CabinPassengerReservation>   CabinPassengerReservations   { get; set; }
     public DbSet<ExtraOption>      ExtraOptions      { get; set; }
     public DbSet<Booking>          Bookings          { get; set; }
     public DbSet<BookingExtra>     BookingExtras     { get; set; }

@@ -1,0 +1,23 @@
+{
+  "my_account_back": "Назад",
+  "my_account_title": "Мой аккаунт",
+  "my_account_subtitle": "Управляйте настройками учетной записи и просматривайте бронирования",
+
+  "my_account_bookings_title": "Мои бронирования",
+  "my_account_bookings_description": "Управляйте своими рейсами",
+  
+  "my_account_profile_title": "Информация профиля",
+  "my_account_profile_description": "Редактируйте личные данные",
+  
+  "my_account_security_title": "Пароль и безопасность",
+  "my_account_security_description": "Управление безопасностью аккаунта",
+  
+  "my_account_delete_title": "Удалить мой аккаунт",
+  "my_account_delete_description": "Безвозвратно удалить учетную запись",
+  
+  "my_account_open_button": "Открыть",
+  "my_account_coming_soon": "Скоро",
+  "my_account_coming_soon_title": "Скоро",
+  "my_account_coming_soon_description": "Эта функция в настоящее время находится в разработке и скоро будет доступна",
+  "my_account_no_reservations": "У вас пока нет бронирований"
+}

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account | Eiphorus Airlines</title>
+
+    <link rel="stylesheet" href="../../styles/pages/my_account/my_account.css">
+    <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
+
+</head>
+
+<body>
+
+    <!-- LANGUAGE -->
+    <div class="lang-switch">
+        <button type="button" data-lang-btn="az">
+            <img src="../../assets/images/flags/az.png" alt="AZ">
+            <span>AZ</span>
+        </button>
+        <button type="button" data-lang-btn="en">
+            <img src="../../assets/images/flags/en.svg" alt="EN">
+            <span>EN</span>
+        </button>
+        <button type="button" data-lang-btn="ru">
+            <img src="../../assets/images/flags/ru.png" alt="RU">
+            <span>RU</span>
+        </button>
+    </div>
+
+    <main class="account-container">
+
+        <!-- HEADER -->
+        <div class="page-header">
+            <a href="../home/home.html" class="back-button">
+                <span>←</span>
+                <span data-lang="my_account_back"></span>
+            </a>
+            <h1 data-lang="my_account_title"></h1>
+            <p data-lang="my_account_subtitle"></p>
+        </div>
+
+        <!-- DASHBOARD CARDS -->
+        <div class="dashboard-grid">
+
+            <!-- ACTIVE CARD: Rezervasiyalarım -->
+            <div class="account-card active-card">
+                <div class="card-icon">✈</div>
+                <h2 data-lang="my_account_bookings_title"></h2>
+                <p data-lang="my_account_bookings_description"></p>
+                <button class="card-button" id="openBookingsBtn" data-lang="my_account_open_button"></button>
+            </div>
+
+            <!-- CARD: Profil -->
+            <div class="account-card">
+                <div class="card-icon">👤</div>
+                <h2 data-lang="my_account_profile_title"></h2>
+                <p data-lang="my_account_profile_description"></p>
+                <button class="card-button" id="openProfileBtn" data-lang="my_account_open_button"></button>
+            </div>
+
+            <!-- CARD: Təhlükəsizlik -->
+            <div class="account-card">
+                <div class="card-icon">🔒</div>
+                <h2 data-lang="my_account_security_title"></h2>
+                <p data-lang="my_account_security_description"></p>
+                <button class="card-button" id="openSecurityBtn" data-lang="my_account_open_button"></button>
+            </div>
+
+            <!-- CARD: Hesabı sil -->
+            <div class="account-card">
+                <div class="card-icon">🗑</div>
+                <h2 data-lang="my_account_delete_title"></h2>
+                <p data-lang="my_account_delete_description"></p>
+                <button class="card-button" id="openDeleteBtn" data-lang="my_account_open_button"></button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- MODAL OVERLAY -->
+    <div class="modal-overlay" id="modalOverlay">
+        
+        <!-- RESERVATIONS MODAL -->
+        <div class="modal-card" id="reservationsModal">
+            <div class="modal-header">
+                <h2 data-lang="my_account_bookings_title"></h2>
+                <button class="modal-close" id="closeReservations" aria-label="Close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="reservations-empty">
+                    <div class="empty-icon">📋</div>
+                    <p data-lang="my_account_no_reservations"></p>
+                </div>
+                <!-- Reservation cards will be loaded here dynamically -->
+                <div class="reservations-list" id="reservationsList"></div>
+            </div>
+        </div>
+
+        <!-- PROFILE MODAL -->
+        <div class="modal-card" id="profileModal">
+            <div class="modal-header">
+                <h2 data-lang="my_account_profile_title"></h2>
+                <button class="modal-close" id="closeProfile" aria-label="Close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="coming-soon">
+                    <div class="coming-soon-icon">🚧</div>
+                    <h3 data-lang="my_account_coming_soon_title"></h3>
+                    <p data-lang="my_account_coming_soon_description"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECURITY MODAL -->
+        <div class="modal-card" id="securityModal">
+            <div class="modal-header">
+                <h2 data-lang="my_account_security_title"></h2>
+                <button class="modal-close" id="closeSecurity" aria-label="Close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="coming-soon">
+                    <div class="coming-soon-icon">🚧</div>
+                    <h3 data-lang="my_account_coming_soon_title"></h3>
+                    <p data-lang="my_account_coming_soon_description"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DELETE ACCOUNT MODAL -->
+        <div class="modal-card" id="deleteModal">
+            <div class="modal-header">
+                <h2 data-lang="my_account_delete_title"></h2>
+                <button class="modal-close" id="closeDelete" aria-label="Close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="coming-soon">
+                    <div class="coming-soon-icon">🚧</div>
+                    <h3 data-lang="my_account_coming_soon_title"></h3>
+                    <p data-lang="my_account_coming_soon_description"></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="../../scripts/api.js"></script>
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/pages/my_account/my_account.js"></script>
+
+</body>
+</html>

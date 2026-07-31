@@ -32,6 +32,10 @@
   "extras_continue": "Continue",
   "extras_none": "None",
   "extras_free": "FREE",
+  "extras_passenger_heading": "Passenger",
+  "extras_passenger_seat_label": "Seat",
+  "extras_clear_all": "Clear All",
+  "extras_baggage_quantity": "Quantity",
 
   "extras_bag_0_title": "No extra baggage",
   "extras_bag_0_desc": "Travel with your standard baggage allowance.",

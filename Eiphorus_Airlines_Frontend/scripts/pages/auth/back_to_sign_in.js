@@ -125,14 +125,82 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ─── Real-time validation ─────────────────────────────────
-// login.js ile aynı — participant number ve şifre boş kontrolü
-document.getElementById("participantNumber")?.addEventListener("input", function () {
-    if (this.value.trim()) clearFieldError("participantNumber");
-});
-
 password?.addEventListener("input", function () {
     if (this.value) clearFieldError("password");
 });
+
+/* =========================
+   PARTICIPANT NUMBER — LIVE FORMAT ENFORCEMENT
+   Format: EP-########  (exactly 11 chars: "EP-" + 8 digits)
+   Identical to the handler in login.js — single behaviour across both pages.
+========================= */
+(function attachParticipantNumberHandler() {
+    const inp = document.getElementById("participantNumber");
+    if (!inp) return;
+
+    const VALID_RE = /^EP-\d{8}$/;
+
+    function normalise(raw) {
+        const up = raw.toUpperCase();
+        if (VALID_RE.test(up)) return up;
+
+        const alphanumeric = up.replace(/[^A-Z0-9]/g, "");
+        let prefix = "";
+        let digits = "";
+        let idx    = 0;
+
+        if (idx < alphanumeric.length) {
+            if (alphanumeric[idx] === "E") { prefix += "E"; idx++; }
+            else if (/\d/.test(alphanumeric[idx])) { /* discard digit before prefix */ }
+            else { idx++; }
+        }
+
+        if (prefix === "E" && idx < alphanumeric.length) {
+            if (alphanumeric[idx] === "P") { prefix += "P"; idx++; }
+            else { idx++; }
+        }
+
+        while (idx < alphanumeric.length && digits.length < 8) {
+            if (/\d/.test(alphanumeric[idx])) digits += alphanumeric[idx];
+            idx++;
+        }
+
+        if (prefix.length < 2) return prefix;
+        return "EP-" + digits;
+    }
+
+    inp.addEventListener("input", () => {
+        const before = inp.value;
+        const fixed  = normalise(before);
+
+        if (fixed !== before) {
+            inp.value = fixed;
+            // Always place the cursor at the end of the normalised value.
+            // See login.js for the full explanation.
+            inp.setSelectionRange(fixed.length, fixed.length);
+        }
+
+        if (fixed && !VALID_RE.test(fixed)) {
+            const msg = window.translations?.error_participant_number_format
+                     || "Participant number must be in the format EP-XXXXXXXX.";
+            showFieldError("participantNumber", msg);
+        } else {
+            clearFieldError("participantNumber");
+        }
+    });
+
+    inp.addEventListener("blur", () => {
+        const val = inp.value.trim();
+        if (!val) { clearFieldError("participantNumber"); return; }
+        if (!VALID_RE.test(val)) {
+            const msg = window.translations?.error_participant_number_format
+                     || "Participant number must be in the format EP-XXXXXXXX.";
+            showFieldError("participantNumber", msg);
+        } else {
+            clearFieldError("participantNumber");
+        }
+    });
+}());
 
 // ─── Form submit — login.js ile birebir aynı API akışı ────
 if (form) {

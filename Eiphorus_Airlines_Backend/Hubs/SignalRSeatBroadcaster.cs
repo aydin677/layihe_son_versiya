@@ -17,10 +17,10 @@ public sealed class SignalRSeatBroadcaster : ISeatBroadcaster
     }
 
     public Task BroadcastSeatStatusAsync(
-        int flightId, string seatCode, string status,
+        int flightId, string cabinClass, string seatCode, string status,
         CancellationToken ct = default)
         => _hub.Clients
-               .Group($"flight-{flightId}")
+               .Group($"flight-{flightId}-{cabinClass.ToLowerInvariant()}")
                .SendAsync("SeatStatusChanged",
-                   new { flightId, seatCode, status }, ct);
+                   new { flightId, cabinClass, seatCode, status }, ct);
 }

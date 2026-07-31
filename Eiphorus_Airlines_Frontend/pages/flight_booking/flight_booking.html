@@ -84,13 +84,12 @@
 
                 <header class="page-header">
 
-                    <a href="#" id="backButton" class="back-button">
+                    <div class="page-header-nav">
 
-                        <span>←</span>
+                        <button type="button" id="forwardButton" class="forward-button"
+                            data-lang="flight_results_forward" style="display:none;"></button>
 
-                        <span data-lang="flight_results_back"></span>
-
-                    </a>
+                    </div>
 
                     <div class="page-title">
 
@@ -151,7 +150,7 @@
 
                         </div>
 
-                        <div class="summary-item">
+                        <div class="summary-item" id="summaryReturnItem">
 
                             <span class="summary-label" data-lang="flight_results_return"></span>
 
@@ -278,6 +277,24 @@
             </div>
         </div>
 
+        <!-- SESSION TIMEOUT MODAL
+             Shown when the inactivity timer expires.
+             Displayed AFTER redirect to this page — must remain visible
+             until the user explicitly clicks OK.
+             No close (×) button — must be acknowledged via OK only.
+        -->
+        <div id="sessionTimeoutModal" class="auth-modal-overlay">
+            <div class="auth-modal-card">
+                <h2 data-lang="session_timeout_title"></h2>
+                <p data-lang="session_timeout_message"></p>
+                <div class="auth-modal-actions">
+                    <button type="button" id="sessionTimeoutOk"
+                        class="auth-modal-btn auth-modal-signin"
+                        data-lang="session_timeout_ok"></button>
+                </div>
+            </div>
+        </div>
+
     </main>
 
 
@@ -286,6 +303,7 @@
     <script src="../../scripts/languages/language.js"></script>
     <script src="../../scripts/api.js"></script>
     <script src="../../scripts/services/airportService.js"></script>
+    <script src="../../scripts/services/bookingSession.js"></script>
     <script src="../../scripts/services/currencyService.js"></script>
     <script src="../../scripts/services/flightService.js"></script>
     <script src="../../scripts/components/currencySelector.js"></script>

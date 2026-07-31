@@ -52,6 +52,13 @@ function getLanguageFile() {
         };
 
 
+    if (path.includes("/pages/my_account/"))
+        return {
+            folder: "my_account",
+            file: "my_account"
+        };
+
+
     if (path.includes("/pages/services/")) {
 
 
@@ -357,5 +364,32 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
     });
+
+});
+
+/* =========================
+   BACK / FORWARD CACHE (bfcache) RESTORE
+   ─────────────────────────────────────────────────────────────────────
+   When the browser restores a page from the back-forward cache,
+   DOMContentLoaded does NOT fire again — the page wakes up exactly as
+   it was frozen.  If the user changed language on a later page, the
+   restored page still renders the old language.
+
+   pageshow fires on EVERY page display, including bfcache restores.
+   event.persisted is true only for a cached restore (not a fresh load).
+   On a fresh load DOMContentLoaded already handled initialisation, so
+   we only act when persisted === true.
+
+   We re-read "lang" from localStorage so the restored page always
+   reflects whatever the user last selected, regardless of which page
+   they were on when they made the change.
+========================= */
+
+window.addEventListener("pageshow", (event) => {
+
+    if (!event.persisted) return;   // fresh load — DOMContentLoaded already ran
+
+    const latestLang = localStorage.getItem("lang") || "az";
+    loadLanguage(latestLang);
 
 });

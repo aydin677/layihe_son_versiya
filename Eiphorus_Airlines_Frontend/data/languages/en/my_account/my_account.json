@@ -1,0 +1,23 @@
+{
+  "my_account_back": "Back",
+  "my_account_title": "My Account",
+  "my_account_subtitle": "Manage your account settings and view your reservations",
+
+  "my_account_bookings_title": "My Reservations",
+  "my_account_bookings_description": "Manage your flights",
+  
+  "my_account_profile_title": "Profile Information",
+  "my_account_profile_description": "Edit your personal details",
+  
+  "my_account_security_title": "Password & Security",
+  "my_account_security_description": "Manage account security",
+  
+  "my_account_delete_title": "Delete My Account",
+  "my_account_delete_description": "Permanently delete your account",
+  
+  "my_account_open_button": "Open",
+  "my_account_coming_soon": "Coming Soon",
+  "my_account_coming_soon_title": "Coming Soon",
+  "my_account_coming_soon_description": "This feature is currently under development and will be available soon",
+  "my_account_no_reservations": "You don't have any reservations yet"
+}

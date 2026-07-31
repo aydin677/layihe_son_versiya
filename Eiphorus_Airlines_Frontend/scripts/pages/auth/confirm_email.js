@@ -71,12 +71,16 @@ async function verifyEmail() {
 
     // Read context BEFORE the API call so we can pass fromSelectFlight to backend.
     // The backend only returns JWT tokens when FromSelectFlight=true.
-    const verificationContext = localStorage.getItem("verificationContext");
+    // Check both verificationContext (legacy) and registrationContext (always set).
+    const verificationContext  = localStorage.getItem("verificationContext");
+    const registrationContext  = localStorage.getItem("registrationContext");
     let fromSelectFlight = false;
     try {
-        const ctx = verificationContext ? JSON.parse(verificationContext) : null;
-        fromSelectFlight = !!(ctx?.fromSelectFlight);
-    } catch { /* ignore */ }
+        const vCtx = verificationContext ? JSON.parse(verificationContext) : null;
+        const rCtx = registrationContext ? JSON.parse(registrationContext) : null;
+        // Either source confirming fromSelectFlight is sufficient
+        fromSelectFlight = !!(vCtx?.fromSelectFlight) || !!(rCtx?.fromSelectFlight);
+    } catch { /* ignore parse errors */ }
 
     try {
         const res  = await fetch(`${API_BASE}/auth/confirm-email`, {

@@ -33,96 +33,10 @@
     <main class="extras-container">
 
         <!-- ========================
-             BAGGAGE
+             PER-PASSENGER PANELS
+             JS renders one .extra-service section per passenger.
         ========================= -->
-        <section class="extra-service">
-
-            <div class="service-image">
-                <div class="image-container">
-                    <img src="../../../assets/images/services/baggage_services.jpeg" alt="Baggage Services">
-                </div>
-            </div>
-
-            <div class="service-content">
-
-                <a href="#" id="backButton" class="back-button">
-                    <span>←</span>
-                    <span data-lang="extras_back"></span>
-                </a>
-
-                <span class="service-badge" data-lang="extras_baggage_badge"></span>
-
-                <h2 data-lang="extras_baggage_title"></h2>
-
-                <p data-lang="extras_baggage_subtitle"></p>
-
-                <div id="baggageSection" class="service-options">
-                    <!-- JS renders -->
-                </div>
-
-                <button class="clear-service-button" data-group="baggage" data-lang="extras_clear_selection"></button>
-
-            </div>
-
-        </section>
-
-        <!-- ========================
-             MEALS
-        ========================= -->
-        <section class="extra-service">
-
-            <div class="service-image">
-                <div class="image-container">
-                    <img src="../../../assets/images/services/in_flight_meals.jpeg" alt="Meals">
-                </div>
-            </div>
-
-            <div class="service-content">
-
-                <span class="service-badge" data-lang="extras_meal_badge"></span>
-
-                <h2 data-lang="extras_meal_title"></h2>
-
-                <p data-lang="extras_meal_subtitle"></p>
-
-                <div id="mealSection" class="service-options">
-                    <!-- JS renders -->
-                </div>
-
-                <button class="clear-service-button" data-group="meal" data-lang="extras_clear_selection"></button>
-
-            </div>
-
-        </section>
-
-        <!-- ========================
-             ASSISTANCE
-        ========================= -->
-        <section class="extra-service">
-
-            <div class="service-image">
-                <div class="image-container">
-                    <img src="../../../assets/images/services/special_assistance.jpeg" alt="Special Assistance">
-                </div>
-            </div>
-
-            <div class="service-content">
-
-                <span class="service-badge" data-lang="extras_assistance_badge"></span>
-
-                <h2 data-lang="extras_assistance_title"></h2>
-
-                <p data-lang="extras_assistance_subtitle"></p>
-
-                <div id="assistanceSection" class="service-options">
-                    <!-- JS renders -->
-                </div>
-
-                <button class="clear-service-button" data-group="assistance" data-lang="extras_clear_selection"></button>
-
-            </div>
-
-        </section>
+        <div id="passengerPanels"></div>
 
         <!-- ========================
              SUMMARY
@@ -136,6 +50,11 @@
             </div>
 
             <div class="service-content">
+
+                <a href="#" id="backButton" class="back-button">
+                    <span>←</span>
+                    <span data-lang="extras_back"></span>
+                </a>
 
                 <span class="service-badge" data-lang="extras_summary_badge"></span>
 
@@ -171,21 +90,8 @@
                         <strong id="seatPrice">—</strong>
                     </div>
 
-                    <!-- Selected extras breakdown -->
-                    <div class="summary-card">
-                        <span data-lang="extras_baggage_label"></span>
-                        <strong id="summaryBaggage">—</strong>
-                    </div>
-
-                    <div class="summary-card">
-                        <span data-lang="extras_meal_label"></span>
-                        <strong id="summaryMeal">—</strong>
-                    </div>
-
-                    <div class="summary-card">
-                        <span data-lang="extras_assistance_label"></span>
-                        <strong id="summaryAssistance">—</strong>
-                    </div>
+                    <!-- Per-passenger extras breakdown — rendered dynamically by JS -->
+                    <div id="extrasBreakdownRows"></div>
 
                     <div class="summary-divider"></div>
 
@@ -215,6 +121,7 @@
     <script src="../../../scripts/api.js"></script>
     <script src="../../../scripts/services/currencyService.js"></script>
     <script src="../../../scripts/components/currencySelector.js"></script>
+    <script src="../../../scripts/services/bookingSession.js"></script>
     <script src="../../../scripts/pages/services/extras/extras.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", async () => {

@@ -1,5 +1,4 @@
 {
-  "flight_results_back": "Назад",
   "flight_results_title": "Бронирование Рейсов",
   "flight_results_subtitle": "Просмотрите информацию о поездке и выберите рейс, который лучше всего подходит для вашего путешествия.",
 
@@ -46,6 +45,9 @@
   "flight_results_departure_date": "Дата вылета",
   "flight_results_departure_time": "Время вылета",
   "flight_results_arrival_time": "Время прибытия",
+  "flight_results_arrival_date": "Дата прибытия",
+  "flight_results_departure_timezone": "Часовой пояс вылета",
+  "flight_results_arrival_timezone": "Часовой пояс прилёта",
 
   "flight_results_return_date": "Дата возвращения",
   "flight_results_return_time": "Время возвращения",
@@ -66,6 +68,11 @@
   "flight_results_passenger_multiplier": "×",
 
   "flight_results_select_flight": "Выбрать рейс",
+  "flight_results_forward": "Продолжить Выбор Mест",
+  "flight_results_capacity_exceeded": "1) В классе {cabin} осталось только {available} место(а). Уменьшите количество пассажиров или выберите другой класс. 2) Попробуйте нажать кнопку еще раз.",
+  "flight_results_not_enough_seats": "Недостаточно свободных мест для {passengers} пассажиров на этом рейсе.",
+  "flight_results_excess_seats_warning": "Вы выбрали на {excess} место(а) больше нового количества пассажиров. Пожалуйста, снимите выбор с {excess} места(а) перед продолжением.",
+  "flight_results_hold_release_warning": "Некоторые запросы на освобождение мест не были завершены вовремя. Они будут автоматически освобождены после истечения срока действия.",
 
   "auth_modal_title": "Требуется Аутентификация",
   "auth_modal_message": "Вы должны войти в свою учетную запись, прежде чем выбирать рейс и продолжать процесс бронирования. Если у вас нет учетной записи, сначала зарегистрируйтесь.",
@@ -73,7 +80,25 @@
   "auth_modal_register": "Регистрация",
   "auth_modal_close": "Закрыть",
 
+  "flight_results_departure_flight": "Рейс отправления",
+  "flight_results_return_flight": "Обратный рейс",
+  "flight_card_dep_heading": "Отправление",
+  "flight_card_arr_heading": "Прибытие",
+
   "currency_azn": "AZN",
   "currency_usd": "USD",
-  "currency_eur": "EUR"
+  "currency_eur": "EUR",
+
+  "tz_Asia/Baku":        "Время Баку",
+  "tz_Europe/Istanbul":  "Время Стамбула",
+  "tz_Asia/Dubai":       "Время Дубая",
+  "tz_Asia/Abu_Dhabi":   "Время Абу-Даби",
+  "tz_Europe/London":    "Время Лондона",
+  "tz_America/New_York": "Время Нью-Йорка",
+  "tz_Europe/Berlin":    "Время Франкфурта",
+  "tz_Asia/Qatar":       "Время Дохи",
+
+  "session_timeout_title":   "Сессия Бронирования Истекла",
+  "session_timeout_message": "Ваша сессия бронирования завершилась, так как в течение 5 минут не было активности. Временные выборы мест, дополнительные услуги и данные бронирования были удалены. Пожалуйста, выберите рейс снова.",
+  "session_timeout_ok":      "ОК"
 }

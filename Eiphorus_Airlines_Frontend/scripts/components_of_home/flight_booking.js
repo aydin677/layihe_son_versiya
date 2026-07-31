@@ -83,6 +83,64 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Load airports on page load
     await loadAirports();
 
+    // ── Restore previous search values after Back / Modify Search ─────
+    // bookingData is written to sessionStorage on every "Find Flights"
+    // submission and intentionally preserved by flight_booking.js when
+    // the user navigates back.  Re-apply it here so the form looks exactly
+    // as the user left it before clicking "Find Flights".
+    //
+    // Only the search form fields are restored — seat locks, extras,
+    // checkout data, and the booking session are separate concerns and
+    // are NOT touched here.
+    (function restoreSearchForm() {
+        let saved;
+        try {
+            saved = JSON.parse(sessionStorage.getItem("bookingData") || "null");
+        } catch {
+            return;
+        }
+        if (!saved) return;
+
+        // Trip type (round-trip / one-way) — restore before dates so
+        // updateReturnDateConstraints() below sees the correct value.
+        if (saved.tripType && tripType) {
+            tripType.value = saved.tripType;
+        }
+
+        // Airports — populateAirports() has already built the <option> list
+        // so setting .value here is enough to select the right entry.
+        if (saved.departure?.code && departureCity) {
+            departureCity.value = saved.departure.code;
+        }
+        if (saved.destination?.code && destinationCity) {
+            destinationCity.value = saved.destination.code;
+        }
+
+        // Dates
+        if (saved.departureDate && departureDate) {
+            departureDate.value = saved.departureDate;
+        }
+        if (saved.returnDate && returnDate) {
+            returnDate.value = saved.returnDate;
+        }
+
+        // Passengers (numeric select 1–9)
+        if (saved.passengers && passengers) {
+            passengers.value = String(saved.passengers);
+        }
+
+        // Cabin class
+        if (saved.travelClass && travelClass) {
+            travelClass.value = saved.travelClass;
+        }
+
+        // Re-run constraint helpers so the return-date field is enabled /
+        // disabled correctly for the restored trip type + departure date,
+        // and cross-airport disable logic is applied.
+        updateReturnDateConstraints();
+        updateCityOptions();
+    })();
+
     // Make loadAirports available globally for language switching
     window.loadBookingAirports = loadAirports;
 

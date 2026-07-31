@@ -228,6 +228,24 @@ if (accountToggle && accountDropdown) {
 
 }
 
+/* ── Make user name clickable (navigate to My Account) ───── */
+
+if (accountFullName) {
+    accountFullName.style.cursor = "pointer";
+    accountFullName.addEventListener("click", function (e) {
+        e.stopPropagation();
+        window.location.href = "../my_account/my_account.html";
+    });
+}
+
+if (mobileAccountBtn) {
+    mobileAccountBtn.style.cursor = "pointer";
+    mobileAccountBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        window.location.href = "../my_account/my_account.html";
+    });
+}
+
 /* ── Close account dropdown on outside click ─────────────── */
 
 document.addEventListener("click", function (e) {
