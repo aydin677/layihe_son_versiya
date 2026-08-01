@@ -86,4 +86,66 @@ public class BookingsController : ControllerBase
         await _bookingService.CancelBookingAsync(reference, userId, cancellationToken);
         return Ok(new { message = $"Booking {reference} has been cancelled." });
     }
+
+    /// <summary>
+    /// Permanently deletes a cancelled booking from the database.
+    /// Only Cancelled bookings may be deleted. Only the owner may delete their booking.
+    /// DELETE /api/bookings/{reference}/delete
+    /// </summary>
+    [HttpDelete("{reference}/delete")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Delete(string reference, CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        await _bookingService.DeleteBookingAsync(reference, userId, cancellationToken);
+        return Ok(new { message = $"Booking {reference} has been permanently deleted." });
+    }
+
+    /// <summary>
+    /// Performs online check-in for a confirmed booking.
+    /// Sets booking status to CheckedIn and marks all seat reservations as checked in.
+    /// Only the booking owner may check in. Only Confirmed bookings may be checked in.
+    /// POST /api/bookings/{reference}/checkin
+    /// </summary>
+    [HttpPost("{reference}/checkin")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> CheckIn(string reference, CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        await _bookingService.CheckInBookingAsync(reference, userId, cancellationToken);
+        return Ok(new { message = $"Booking {reference} has been checked in successfully." });
+    }
+
+    /// <summary>
+    /// Returns cancellation eligibility and refund amount for a booking.
+    /// Uses time remaining until departure to determine the applicable refund tier.
+    /// GET /api/bookings/{reference}/cancellation-eligibility
+    /// </summary>
+    [HttpGet("{reference}/cancellation-eligibility")]
+    [ProducesResponseType(typeof(CancellationEligibilityResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetCancellationEligibility(
+        string reference, CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var result = await _bookingService.GetCancellationEligibilityAsync(
+            reference, userId, cancellationToken);
+        return Ok(result);
+    }
 }

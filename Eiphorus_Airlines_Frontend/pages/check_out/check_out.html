@@ -200,20 +200,38 @@
 
                 <div class="payment-form">
                     <label data-lang="check_out_cardholder_name_label"></label>
-                    <input type="text" id="cardholderName" autocomplete="cc-name" data-lang-placeholder="check_out_cardholder_name_placeholder">
+                    <input type="text" id="cardholderName" autocomplete="cc-name"
+                           data-lang-placeholder="check_out_cardholder_name_placeholder">
                     <p class="payment-field-error" id="errorCardholderName"></p>
 
                     <label data-lang="check_out_card_number_label"></label>
-                    <input type="text" id="cardNumber" inputmode="numeric" autocomplete="cc-number" data-lang-placeholder="check_out_card_number_placeholder">
+                    <div class="card-number-wrapper">
+                        <img id="cardBrandLogo" class="card-brand-logo" src="" alt="" aria-hidden="true">
+                        <input type="text" id="cardNumber" inputmode="numeric"
+                               autocomplete="cc-number" maxlength="19"
+                               data-lang-placeholder="check_out_card_number_placeholder">
+                    </div>
                     <p class="payment-field-error" id="errorCardNumber"></p>
 
-                    <label data-lang="check_out_expiry_label"></label>
-                    <input type="text" id="cardExpiry" inputmode="numeric" autocomplete="cc-exp" data-lang-placeholder="check_out_expiry_placeholder">
-                    <p class="payment-field-error" id="errorCardExpiry"></p>
+                    <div class="payment-form-row">
+                        <div class="payment-form-col">
+                            <label data-lang="check_out_expiry_label"></label>
+                            <input type="text" id="cardExpiry" inputmode="numeric"
+                                   autocomplete="cc-exp" maxlength="5"
+                                   data-lang-placeholder="check_out_expiry_placeholder">
+                            <p class="payment-field-error" id="errorCardExpiry"></p>
+                        </div>
+                        <div class="payment-form-col">
+                            <label data-lang="check_out_cvv_label"></label>
+                            <input type="text" id="cardCvv" inputmode="numeric"
+                                   autocomplete="cc-csc" maxlength="3"
+                                   data-lang-placeholder="check_out_cvv_placeholder">
+                            <p class="payment-field-error" id="errorCardCvv"></p>
+                        </div>
+                    </div>
 
-                    <label data-lang="check_out_cvv_label"></label>
-                    <input type="text" id="cardCvv" inputmode="numeric" autocomplete="cc-csc" data-lang-placeholder="check_out_cvv_placeholder">
-                    <p class="payment-field-error" id="errorCardCvv"></p>
+                    <!-- General payment error (shown below card fields) -->
+                    <p class="payment-field-error payment-error-general" id="paymentError"></p>
                 </div>
 
                 <button id="payButton" class="pay-button" data-lang="check_out_pay_button"></button>
@@ -224,12 +242,38 @@
 
     </main>
 
+    <!-- Fake 3DS OTP authentication modal -->
+    <div id="fake3dsOverlay" class="fake3ds-overlay" style="display:none;" aria-modal="true" role="dialog">
+        <div class="fake3ds-card">
+            <div class="fake3ds-bank-logo">🏦</div>
+            <h3 class="fake3ds-title" data-lang="check_out_3ds_title">3D Secure Authentication</h3>
+            <p class="fake3ds-message" data-lang="check_out_3ds_message">
+                A verification code has been sent to your registered number.
+            </p>
+            <div class="fake3ds-otp-group">
+                <input id="fake3dsCode" type="text" inputmode="numeric" maxlength="6"
+                       class="fake3ds-otp-input"
+                       data-lang-placeholder="check_out_3ds_code_placeholder">
+                <p class="fake3ds-otp-hint" data-lang="check_out_3ds_code_hint">
+                    Enter code: 123456
+                </p>
+                <p class="payment-field-error" id="fake3dsError" style="display:none;"></p>
+            </div>
+            <div class="fake3ds-actions">
+                <button id="fake3dsSubmit" class="fake3ds-btn fake3ds-btn-approve"
+                        data-lang="check_out_3ds_submit">Verify</button>
+                <button id="fake3dsCancel" class="fake3ds-btn fake3ds-btn-cancel"
+                        data-lang="check_out_3ds_cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <script src="../../scripts/languages/language.js"></script>
     <script src="../../scripts/api.js"></script>
     <script src="../../scripts/services/currencyService.js"></script>
     <script src="../../scripts/components/currencySelector.js"></script>
     <script src="../../scripts/services/bookingSession.js"></script>
-    <script src="../../scripts/pages/check_out/check_out.js"></script>
+    <script src="../../scripts/pages/check_out/check_out.js?v=3"></script>
     <script>
         document.addEventListener("DOMContentLoaded", async () => {
             await CurrencyService.init();

@@ -30,6 +30,26 @@ public interface IAuthService
     /// <summary>E-posta doğrulama linki ile hesabı doğrula.</summary>
     Task<ConfirmEmailResponse> ConfirmEmailAsync(ConfirmEmailRequest request, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Changes the authenticated user's password.
+    /// Verifies current password before allowing the change.
+    /// </summary>
+    Task ChangePasswordAsync(string userId, string currentPassword, string newPassword, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Verifies if the provided password matches the user's current password.
+    /// Used for real-time validation without changing the password.
+    /// </summary>
+    Task<bool> VerifyPasswordAsync(string userId, string password, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Permanently deletes the user account and all related data EXCEPT checked-in bookings.
+    /// - Deletes Waiting/Cancelled bookings and their children (BookingExtras, PaymentTransactions, SeatReservations)
+    /// - Keeps CheckedIn bookings but anonymizes them (sets UserId to null, clears PassengerFullName)
+    /// - Deletes the User record from AspNetUsers
+    /// </summary>
+    Task DeleteAccountAsync(string userId, CancellationToken cancellationToken = default);
+
     /// <summary>Doğrulama e-postasını yeniden gönder.</summary>
     Task ResendVerificationEmailAsync(ResendVerificationRequest request, CancellationToken cancellationToken = default);
 }

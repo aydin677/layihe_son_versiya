@@ -388,3 +388,1286 @@ body {
         font-size: 20px;
     }
 }
+
+/* =========================
+   BOOKING CARDS — reservationsModal
+========================= */
+
+.reservations-loading {
+    text-align: center;
+    font-size: 28px;
+    padding: 32px 0;
+    opacity: .6;
+}
+
+.reservations-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.booking-card {
+    background: #F7F9FC;
+    border: 1.5px solid #E0E8F2;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* ── Header row: reference + status badge ── */
+.booking-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #0A2342;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.booking-ref-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.booking-ref-label {
+    font-size: 11px;
+    color: rgba(255,255,255,.6);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.booking-ref-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #E8C905;
+    letter-spacing: 1px;
+}
+
+.booking-status {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.status-confirmed  { background: #d4edda; color: #155724; }
+.status-pending    { background: #fff3cd; color: #856404; }
+.status-cancelled  { background: #f8d7da; color: #721c24; }
+.status-checkedin  { background: #cce5ff; color: #004085; }
+
+/* ── Body: route + detail grid ── */
+.booking-card-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.booking-route-block {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.booking-flight-number {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0A2342;
+}
+
+.booking-route {
+    font-size: 15px;
+    color: #3A5070;
+    font-weight: 600;
+}
+
+/* 2-column grid for the detail fields */
+.booking-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 16px;
+}
+
+.booking-grid-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.booking-grid-label {
+    font-size: 11px;
+    color: #6B7A90;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.booking-grid-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0A2342;
+}
+
+/* ── Footer: total + action button ── */
+.booking-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    border-top: 1px solid #E0E8F2;
+    background: #FFFFFF;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.booking-total-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.booking-total-label {
+    font-size: 11px;
+    color: #6B7A90;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.booking-total-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0A2342;
+}
+
+.booking-checkin-btn {
+    padding: 8px 18px;
+    background: #E8C905;
+    color: #0A2342;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+    white-space: nowrap;
+}
+
+.booking-checkin-btn:hover {
+    background: #0A2342;
+    color: #E8C905;
+}
+
+.booking-checkedin-badge {
+    font-size: 13px;
+    font-weight: 600;
+    color: #155724;
+    background: #d4edda;
+    padding: 6px 14px;
+    border-radius: 8px;
+}
+
+/* Responsive: single column on small screens */
+@media (max-width: 400px) {
+    .booking-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── Delete-all toolbar ── */
+.delete-all-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+}
+
+.delete-all-btn {
+    background: transparent;
+    border: 1.5px solid #dc3545;
+    color: #dc3545;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.delete-all-btn:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+/* ── Extras list (replaces single-line extras value) ── */
+.booking-extras-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.booking-extras-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.booking-extras-list li {
+    font-size: 13px;
+    color: #0A2342;
+    padding-left: 14px;
+    position: relative;
+}
+
+.booking-extras-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #4CAF50;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+/* ── Redesigned card footer ── */
+.booking-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 12px 16px;
+    border-top: 1px solid #E0E8F2;
+    background: #FFFFFF;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Price breakdown rows */
+.booking-prices {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 160px;
+}
+
+.booking-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.booking-price-label {
+    font-size: 12px;
+    color: #6B7A90;
+}
+
+.booking-price-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0A2342;
+}
+
+.booking-price-row.booking-price-total {
+    border-top: 1px dashed #D0D8E4;
+    margin-top: 4px;
+    padding-top: 6px;
+}
+
+.booking-price-row.booking-price-total .booking-price-label {
+    font-weight: 700;
+    color: #0A2342;
+}
+
+.booking-total-value {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0A2342;
+}
+
+/* Action buttons column */
+.booking-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Delete individual booking button */
+.booking-delete-btn {
+    background: transparent;
+    border: 1px solid #dc3545;
+    color: #dc3545;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+    white-space: nowrap;
+}
+
+.booking-delete-btn:hover {
+    background: #dc3545;
+    color: #fff;
+}
+
+/* ── Currency selector bar inside reservations modal ── */
+.booking-currency-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.booking-currency-btn {
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1.5px solid #D1D5DB;
+    border-radius: 20px;
+    background: transparent;
+    color: #6B7A90;
+    cursor: pointer;
+    transition: .2s;
+    font-family: inherit;
+}
+
+.booking-currency-btn:hover {
+    border-color: #0A2342;
+    color: #0A2342;
+}
+
+.booking-currency-btn.active {
+    background: #0A2342;
+    border-color: #0A2342;
+    color: #E8C905;
+}
+
+/* ── Round-trip indicator in route block ── */
+.booking-trip-type {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6B7A90;
+    background: #EEF2F8;
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+/* ── Round-trip divider arrow in success card ── */
+.success-roundtrip-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 4px 0;
+}
+
+.success-roundtrip-divider::before,
+.success-roundtrip-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(10, 35, 66, .12);
+}
+
+.success-roundtrip-arrow {
+    font-size: 18px;
+    color: #0A2342;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* =========================
+   RESERVATIONS SECTIONS
+   (Checked-in / Waiting / Cancelled grouping)
+========================= */
+
+.reservations-section {
+    margin-bottom: 32px;
+}
+
+.reservations-section:last-child {
+    margin-bottom: 0;
+}
+
+.reservations-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6B7A90;
+    padding: 6px 10px;
+    margin-bottom: 14px;
+    border-left: 3px solid #E8C905;
+    background: #EEF2F8;
+    border-radius: 0 6px 6px 0;
+}
+
+/* Colour-code the section title by group */
+.reservations-section:has(.booking-checkin-btn) .reservations-section-title {
+    border-left-color: #0A2342;
+    color: #0A2342;
+}
+
+/* =========================
+   RESERVATION TABS
+========================= */
+
+.res-tab-bar {
+    display: flex;
+    gap: 6px;
+    padding: 0 0 14px 0;
+    border-bottom: 2px solid #EEF2F8;
+    margin-bottom: 0;
+    flex-wrap: wrap;
+}
+
+.res-tab-btn {
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    border: 2px solid #D1D5DB;
+    border-radius: 24px;
+    background: transparent;
+    color: #6B7A90;
+    cursor: pointer;
+    transition: border-color .18s, background .18s, color .18s;
+    white-space: nowrap;
+}
+
+.res-tab-btn:hover {
+    border-color: #0A2342;
+    color: #0A2342;
+}
+
+.res-tab-btn.active {
+    background: #0A2342;
+    border-color: #0A2342;
+    color: #E8C905;
+}
+
+/* =========================
+   TAB ACTION BAR
+   (Cancel All / Delete All — between tabs and cards)
+========================= */
+
+.tab-action-bar {
+    padding: 12px 0 4px 0;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.tab-action-btn {
+    padding: 7px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .18s, color .18s, transform .12s;
+    white-space: nowrap;
+}
+
+.tab-action-btn--cancel {
+    background: #FFF3CD;
+    color: #856404;
+    border: 1px solid #FFEAA7;
+}
+
+.tab-action-btn--cancel:hover {
+    background: #E8B000;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.tab-action-btn--delete {
+    background: #F8D7DA;
+    color: #721c24;
+    border: 1px solid #F5C6CB;
+}
+
+.tab-action-btn--delete:hover {
+    background: #dc3545;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* =========================
+   TAB PANEL
+========================= */
+
+.res-tab-panel {
+    padding-top: 16px;
+}
+
+.bk-empty-tab {
+    color: #6B7A90;
+    font-size: 14px;
+    text-align: center;
+    padding: 32px 0;
+}
+
+/* =========================
+   FULL-DETAIL BOOKING CARD
+========================= */
+
+/* ── Card header ── */
+.bk-pax-count-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0A2342;
+    background: #EEF2F8;
+    padding: 3px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+    align-self: center;
+}
+
+/* ── Section headings inside card ── */
+.bk-section-heading {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #6B7A90;
+    margin-bottom: 10px;
+}
+
+/* ── Passengers ── */
+.bk-passengers-section {
+    margin-bottom: 14px;
+}
+
+.bk-pax-card {
+    background: #F8FAFC;
+    border: 1px solid #E5EAF2;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+}
+
+.bk-pax-card:last-child {
+    margin-bottom: 0;
+}
+
+.bk-pax-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+}
+
+/* Single "Passenger N – Full Name" label */
+.bk-pax-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0A2342;
+}
+
+.bk-pax-detail {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.bk-pax-extras {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.bk-pax-extra-item {
+    font-size: 12px;
+    color: #374151;
+    display: flex;
+    gap: 5px;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+
+.bk-extra-type {
+    font-weight: 600;
+    color: #0A2342;
+    white-space: nowrap;
+}
+
+/* ── Generic detail row ── */
+.bk-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 13px;
+    border-bottom: 1px solid #F0F4FA;
+}
+
+.bk-row:last-child {
+    border-bottom: none;
+}
+
+.bk-label {
+    color: #6B7A90;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.bk-value {
+    color: #0A2342;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* ── Section divider ── */
+.bk-divider {
+    height: 1px;
+    background: #EEF2F8;
+    margin: 14px 0;
+}
+
+/* ── Flight section ── */
+.bk-flight-section {
+    margin-bottom: 4px;
+}
+
+.bk-flight-heading {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #0A2342;
+    padding: 4px 8px;
+    background: #EEF2F8;
+    border-left: 3px solid #E8C905;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 8px;
+}
+
+/* ── Round-trip divider ── */
+.bk-roundtrip-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.bk-roundtrip-divider::before,
+.bk-roundtrip-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #D1D5DB;
+}
+
+.bk-rt-arrow {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0A2342;
+    flex-shrink: 0;
+}
+
+/* =========================
+   CARD FOOTER — PAYMENT BREAKDOWN
+========================= */
+
+.booking-card-footer {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+    border-top: 1px solid #E0E8F2;
+    background: #FFFFFF;
+    gap: 14px;
+}
+
+.bk-price-breakdown {
+    background: #F8FAFC;
+    border: 1px solid #E5EAF2;
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+.bk-breakdown-section {
+    margin-bottom: 12px;
+}
+
+.bk-breakdown-section:last-child {
+    margin-bottom: 0;
+}
+
+.bk-breakdown-header {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #6B7A90;
+    margin-bottom: 6px;
+}
+
+.bk-breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    color: #374151;
+    padding: 2px 0;
+}
+
+.bk-extra-kind {
+    font-style: normal;
+    font-weight: 600;
+    color: #0A2342;
+}
+
+.bk-breakdown-subtotal {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6B7A90;
+    border-top: 1px solid #E5EAF2;
+    margin-top: 5px;
+    padding-top: 5px;
+}
+
+.bk-price-divider {
+    height: 1px;
+    background: #D1D5DB;
+    margin: 10px 0;
+}
+
+.bk-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0A2342;
+}
+
+.bk-total-row strong {
+    color: #E8C905;
+    font-size: 16px;
+}
+
+/* =========================
+   CARD ACTIONS (per-card buttons)
+========================= */
+
+.bk-card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.bk-btn-checkin,
+.bk-btn-cancel,
+.bk-btn-delete {
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .18s, color .18s, transform .12s;
+    white-space: nowrap;
+}
+
+.bk-btn-checkin {
+    background: #E8C905;
+    color: #0A2342;
+}
+
+.bk-btn-checkin:hover {
+    background: #0A2342;
+    color: #E8C905;
+    transform: translateY(-1px);
+}
+
+.bk-btn-cancel {
+    background: #FFF3CD;
+    color: #856404;
+    border: 1px solid #FFEAA7;
+}
+
+.bk-btn-cancel:hover {
+    background: #E8B000;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.bk-btn-delete {
+    background: #F8D7DA;
+    color: #721c24;
+    border: 1px solid #F5C6CB;
+}
+
+.bk-btn-delete:hover {
+    background: #dc3545;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 520px) {
+    .res-tab-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .bk-pax-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .bk-row,
+    .bk-breakdown-item,
+    .bk-breakdown-subtotal,
+    .bk-total-row {
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .bk-value,
+    .bk-breakdown-item span:last-child,
+    .bk-breakdown-subtotal span:last-child {
+        text-align: left;
+    }
+
+    .bk-card-actions {
+        justify-content: stretch;
+    }
+
+    .bk-btn-checkin,
+    .bk-btn-cancel,
+    .bk-btn-delete {
+        flex: 1;
+        text-align: center;
+    }
+
+    .tab-action-bar {
+        justify-content: stretch;
+    }
+
+    .tab-action-btn {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* =========================
+   CONFIRM OVERLAY
+   Full-screen backdrop above everything (z-index above reservations modal).
+   The dialog card is centered on screen with a blurred/dimmed background.
+========================= */
+
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 19999;                          /* above #modalOverlay (z-index 9999) */
+    display: none;                           /* shown as flex by JS */
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    /* Semi-transparent dimmed backdrop — blurs the page+modal behind it */
+    background: rgba(10, 35, 66, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: confirmFadeIn .18s ease;
+}
+
+@keyframes confirmFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.confirm-dialog {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    max-width: 420px;
+    width: 100%;
+    padding: 36px 32px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    animation: confirmSlideUp .2s ease;
+}
+
+@keyframes confirmSlideUp {
+    from { opacity: 0; transform: translateY(14px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+.confirm-dialog-message {
+    font-size: 16px;
+    font-weight: 500;
+    color: #0A2342;
+    line-height: 1.55;
+    text-align: center;
+    margin: 0;
+}
+
+.confirm-dialog-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.confirm-btn {
+    flex: 1;
+    padding: 11px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+}
+
+.confirm-btn--yes {
+    background: #dc3545;
+    color: #fff;
+}
+
+.confirm-btn--yes:hover {
+    background: #b02a37;
+    transform: translateY(-1px);
+}
+
+.confirm-btn--no {
+    background: #EEF2F8;
+    color: #0A2342;
+}
+
+.confirm-btn--no:hover {
+    background: #D1D5DB;
+    transform: translateY(-1px);
+}
+
+/* =========================
+   RESERVATION NOTICE BANNER
+   Auto-dismissing, non-blocking feedback shown at the top of the modal.
+========================= */
+
+.reservation-notice {
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    text-align: center;
+    animation: noticeSlideIn .2s ease;
+}
+
+.reservation-notice--error {
+    background: #F8D7DA;
+    color: #721c24;
+    border: 1px solid #F5C6CB;
+}
+
+.reservation-notice--success {
+    background: #D4EDDA;
+    color: #155724;
+    border: 1px solid #C3E6CB;
+}
+
+@keyframes noticeSlideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================
+   PAGE-LEVEL NOTIFICATION
+   Slides down from top of page, stays 3s, slides back up.
+   Used for password update success, etc.
+========================= */
+
+.page-notification {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100000;
+    background: #28A745; /* Green success color */
+    color: white;
+    padding: 16px 24px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-100%);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.page-notification.show {
+    transform: translateY(0);
+}
+
+.page-notification.hide {
+    transform: translateY(-100%);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   PROFILE MODAL — READ-ONLY DISPLAY
+   ═══════════════════════════════════════════════════════════════ */
+
+.profile-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    padding: 1rem 0;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.profile-field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-secondary, #666);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.profile-value {
+    font-size: 1rem;
+    color: var(--text-primary, #000);
+    padding: 0.75rem 1rem;
+    background: var(--bg-secondary, #f5f5f5);
+    border-radius: 8px;
+    border: 1px solid var(--border-color, #e0e0e0);
+    min-height: 2.5rem;
+    display: flex;
+    align-items: center;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SECURITY MODAL — CHANGE PASSWORD FORM
+   ═══════════════════════════════════════════════════════════════ */
+
+.security-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1rem 0;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.security-form .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.security-form label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-secondary, #666);
+}
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.security-form input[type="password"],
+.security-form input[type="text"] {
+    flex: 1;
+    padding: 0.75rem 3rem 0.75rem 1rem;
+    font-size: 1rem;
+    border: 1px solid var(--border-color, #e0e0e0);
+    border-radius: 8px;
+    transition: border-color 0.2s;
+}
+
+.security-form input[type="password"]:focus,
+.security-form input[type="text"]:focus {
+    outline: none;
+    border-color: var(--primary-color, #007bff);
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+.toggle-password {
+    position: absolute;
+    right: 0.75rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.toggle-password:hover {
+    opacity: 1;
+}
+
+.toggle-password .eye-icon {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.field-error {
+    color: var(--error-color, #dc3545);
+    font-size: 0.875rem;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    background: rgba(220, 53, 69, 0.1);
+    border-radius: 6px;
+    border-left: 3px solid var(--error-color, #dc3545);
+    display: none;
+}
+
+.field-error.visible {
+    display: block;
+}
+
+/* Password rules checklist */
+.password-rules {
+    list-style: none;
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0 0 0;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border: 1px solid #e0e0e0;
+    font-size: 0.875rem;
+}
+
+.password-rules li {
+    padding: 0.25rem 0;
+    color: #666;
+    transition: color 0.2s;
+}
+
+.password-rules li.rule-pass {
+    color: #28a745;
+    font-weight: 500;
+}
+
+.password-rules li.rule-fail {
+    color: #dc3545;
+}
+
+.security-submit-btn {
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--primary-color, #007bff);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 0.5rem;
+}
+
+.security-submit-btn:hover {
+    background: var(--primary-hover, #0056b3);
+}
+
+.security-submit-btn:active {
+    transform: scale(0.98);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DELETE ACCOUNT MODAL — CONFIRMATION
+   ═══════════════════════════════════════════════════════════════ */
+
+.delete-warning {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2rem;
+    text-align: center;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.delete-warning p {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-secondary, #666);
+}
+
+.delete-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.delete-btn-danger,
+.delete-btn-cancel {
+    padding: 0.875rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.delete-btn-danger {
+    color: #fff;
+    background: var(--error-color, #dc3545);
+}
+
+.delete-btn-danger:hover {
+    background: #c82333;
+    transform: scale(1.02);
+}
+
+.delete-btn-cancel {
+    color: var(--text-primary, #000);
+    background: var(--bg-secondary, #f5f5f5);
+    border: 1px solid var(--border-color, #e0e0e0);
+}
+
+.delete-btn-cancel:hover {
+    background: #e0e0e0;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .profile-info-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .security-form,
+    .delete-warning {
+        padding: 1rem;
+    }
+}

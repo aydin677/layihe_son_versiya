@@ -635,6 +635,64 @@ const BookingsAPI = {
         } catch {
             return { ok: false, error: "Network error." };
         }
+    },
+
+    /**
+     * Permanently delete a cancelled booking.
+     * DELETE /api/bookings/{reference}/delete
+     * Only works on bookings already in Cancelled status.
+     */
+    async hardDelete(reference) {
+        try {
+            const res = await apiFetch(`/bookings/${encodeURIComponent(reference)}/delete`, {
+                method: "DELETE"
+            });
+            if (!res || !res.ok) {
+                // 404 means booking already deleted — treat as success for idempotency
+                if (res?.status === 404) return { ok: true, alreadyDeleted: true };
+                const data = await res?.json().catch(() => ({}));
+                return { ok: false, error: data?.message || "Delete failed." };
+            }
+            return { ok: true };
+        } catch {
+            return { ok: false, error: "Network error." };
+        }
+    },
+
+    /**
+     * Perform online check-in for a confirmed booking.
+     * POST /api/bookings/{reference}/checkin
+     * Sets booking status to CheckedIn.
+     */
+    async checkIn(reference) {
+        try {
+            const res = await apiFetch(`/bookings/${encodeURIComponent(reference)}/checkin`, {
+                method: "POST"
+            });
+            if (!res || !res.ok) {
+                const data = await res?.json();
+                return { ok: false, error: data?.message || "Check-in failed." };
+            }
+            return { ok: true };
+        } catch {
+            return { ok: false, error: "Network error." };
+        }
+    },
+
+    /**
+     * Get cancellation eligibility and refund amount for a booking.
+     * GET /api/bookings/{reference}/cancellation-eligibility
+     */
+    async getCancellationEligibility(reference) {
+        try {
+            const res = await apiFetch(
+                `/bookings/${encodeURIComponent(reference)}/cancellation-eligibility`
+            );
+            if (!res || !res.ok) return null;
+            return await res.json();
+        } catch {
+            return null;
+        }
     }
 };
 
@@ -713,3 +771,71 @@ const ChatAPI = {
 };
 
 window.ChatAPI = ChatAPI;
+
+
+// ══════════════════════════════════════════════════════════════════════════
+// USER ACCOUNT MANAGEMENT
+// ══════════════════════════════════════════════════════════════════════════
+
+window.AccountAPI = {
+    /**
+     * Verify if the provided password matches the user's current password.
+     * POST /api/auth/verify-password
+     * Used for real-time validation without changing the password.
+     */
+    async verifyPassword(password) {
+        try {
+            const res = await apiFetch("/auth/verify-password", {
+                method: "POST",
+                body: JSON.stringify({ password })
+            });
+            if (!res || !res.ok) {
+                return { ok: false, valid: false };
+            }
+            const data = await res.json();
+            return { ok: true, valid: data.valid };
+        } catch {
+            return { ok: false, valid: false };
+        }
+    },
+
+    /**
+     * Change the authenticated user's password.
+     * POST /api/auth/change-password
+     */
+    async changePassword(currentPassword, newPassword) {
+        try {
+            const res = await apiFetch("/auth/change-password", {
+                method: "POST",
+                body: JSON.stringify({ currentPassword, newPassword })
+            });
+            if (!res || !res.ok) {
+                const data = await res?.json().catch(() => ({}));
+                return { ok: false, error: data?.message || "Password change failed." };
+            }
+            return { ok: true };
+        } catch {
+            return { ok: false, error: "Network error." };
+        }
+    },
+
+    /**
+     * Permanently delete the authenticated user's account.
+     * DELETE /api/auth/delete-account
+     * Deletes Waiting/Cancelled bookings; anonymizes CheckedIn bookings.
+     */
+    async deleteAccount() {
+        try {
+            const res = await apiFetch("/auth/delete-account", {
+                method: "DELETE"
+            });
+            if (!res || !res.ok) {
+                const data = await res?.json().catch(() => ({}));
+                return { ok: false, error: data?.message || "Account deletion failed." };
+            }
+            return { ok: true };
+        } catch {
+            return { ok: false, error: "Network error." };
+        }
+    }
+};

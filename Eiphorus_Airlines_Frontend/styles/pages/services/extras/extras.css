@@ -908,6 +908,45 @@ body::-webkit-scrollbar-track,
     justify-content: center;
     height: 34px;
 
+    /* Input-specific styles */
+    border: none;
+    outline: none;
+    -moz-appearance: textfield; /* Remove spinner in Firefox */
+    appearance: textfield;
+
+}
+
+/* Remove spinners in Chrome, Safari, Edge */
+.baggage-qty-value::-webkit-outer-spin-button,
+.baggage-qty-value::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Focus state for input */
+.baggage-qty-value:focus {
+    background: rgba(255, 255, 255, 0.15);
+    outline: 2px solid rgba(255, 255, 255, 0.5);
+    outline-offset: -2px;
+}
+
+/* Invalid input state */
+.baggage-qty-value.invalid {
+    background: rgba(255, 0, 0, 0.15);
+    outline: 2px solid rgba(255, 0, 0, 0.6);
+    outline-offset: -2px;
+}
+
+/* Error message */
+.baggage-qty-error {
+    color: #FF4444;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: rgba(255, 68, 68, 0.1);
+    border-radius: 6px;
+    border: 1px solid rgba(255, 68, 68, 0.3);
 }
 
 

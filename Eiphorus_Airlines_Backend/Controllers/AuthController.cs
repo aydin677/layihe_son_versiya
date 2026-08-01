@@ -200,4 +200,76 @@ public class AuthController : ControllerBase
         await _authService.ResendVerificationEmailAsync(request, cancellationToken);
         return Ok(new { message = "If this email is registered and not verified, a verification link has been sent." });
     }
+
+    // ══════════════════════════════════════════════════════════════════
+    // VERIFY PASSWORD (Real-time validation)
+    // ══════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// Verifies if the provided password matches the user's current password.
+    /// POST /api/auth/verify-password
+    /// </summary>
+    [HttpPost("verify-password")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> VerifyPassword(
+        [FromBody] VerifyPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var isValid = await _authService.VerifyPasswordAsync(userId, request.Password, cancellationToken);
+        return Ok(new { valid = isValid });
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    // CHANGE PASSWORD
+    // ══════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// Change the authenticated user's password.
+    /// POST /api/auth/change-password
+    /// </summary>
+    [HttpPost("change-password")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ChangePassword(
+        [FromBody] ChangePasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        await _authService.ChangePasswordAsync(userId, request.CurrentPassword, request.NewPassword, cancellationToken);
+        return Ok(new { message = "Password changed successfully." });
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    // DELETE ACCOUNT
+    // ══════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// Permanently delete the authenticated user's account.
+    /// Deletes all Waiting/Cancelled bookings; anonymizes CheckedIn bookings.
+    /// DELETE /api/auth/delete-account
+    /// </summary>
+    [HttpDelete("delete-account")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> DeleteAccount(CancellationToken cancellationToken)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        await _authService.DeleteAccountAsync(userId, cancellationToken);
+        return Ok(new { message = "Account deleted successfully." });
+    }
 }

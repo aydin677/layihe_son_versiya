@@ -50,4 +50,27 @@ public class SeatRepository : Repository<Seat>, ISeatRepository
                 cancellationToken
             );
     }
+
+    /// <summary>
+    /// Preferred overload — includes CabinClass to avoid ambiguity when the same
+    /// seat code (e.g. "1D") exists in multiple cabin classes for the same flight.
+    /// </summary>
+    public async Task<Seat?> GetSeatByCodeAsync(
+        int flightId,
+        CabinClass cabinClass,
+        string seatCode,
+        CancellationToken cancellationToken = default)
+    {
+        var row    = int.Parse(seatCode[..^1]);
+        var letter = seatCode[^1..];
+
+        return await _dbSet
+            .FirstOrDefaultAsync(
+                s => s.FlightId   == flightId
+                  && s.CabinClass == cabinClass
+                  && s.Row        == row
+                  && s.Letter     == letter,
+                cancellationToken
+            );
+    }
 }

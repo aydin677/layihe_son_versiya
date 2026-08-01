@@ -42,113 +42,112 @@
 
             <!-- HEADER -->
             <div class="page-header">
-
                 <a href="#" id="backButton" class="back-button">
                     <span>←</span>
                     <span data-lang="check_in_back"></span>
                 </a>
-
                 <h1 data-lang="check_in_title"></h1>
                 <p data-lang="check_in_subtitle"></p>
-
             </div>
 
-            <!-- FORM PANEL -->
-            <div id="formPanel">
+            <!-- ── ERROR PANEL ── -->
+            <div id="errorPanel" class="checkin-state-panel hidden">
+                <p id="errorMessage" class="ci-error-message"></p>
+                <a href="../my_account/my_account.html?section=bookings"
+                   class="ci-back-link" data-lang="check_in_back_to_bookings"></a>
+            </div>
 
+            <!-- ── MAIN PANEL ── -->
+            <div id="mainPanel" class="hidden">
+
+                <!-- Booking reference card — read-only, auto-filled from URL param -->
                 <section class="checkin-card">
-
                     <h2 data-lang="check_in_form_title"></h2>
-
-                    <form id="checkInForm" class="checkin-form" novalidate>
-
-                        <div class="form-field">
-                            <label for="bookingRef" data-lang="check_in_booking_ref_label"></label>
-                            <input
-                                id="bookingRef"
-                                type="text"
-                                data-lang-placeholder="check_in_booking_ref_placeholder"
-                                autocomplete="off"
-                                required>
-                        </div>
-
-                        <div class="form-field">
-                            <label for="lastName" data-lang="check_in_last_name_label"></label>
-                            <input
-                                id="lastName"
-                                type="text"
-                                data-lang-placeholder="check_in_last_name_placeholder"
-                                autocomplete="family-name"
-                                required>
-                        </div>
-
-                        <button type="submit" class="submit-button" data-lang="check_in_submit"></button>
-
-                    </form>
-
+                    <div class="form-field">
+                        <label for="bookingRef" data-lang="check_in_booking_ref_label"></label>
+                        <input
+                            id="bookingRef"
+                            type="text"
+                            autocomplete="off"
+                            readonly>
+                    </div>
                 </section>
 
-                <!-- INFO -->
+                <!-- Cancellation & Refund Policy -->
                 <section class="checkin-info">
 
-                    <h2 data-lang="check_in_info_title"></h2>
+                    <h2 data-lang="check_in_policy_title"></h2>
+                    <p class="policy-intro" data-lang="check_in_policy_intro"></p>
 
-                    <ul class="info-list">
-                        <li data-lang="check_in_info_1"></li>
-                        <li data-lang="check_in_info_2"></li>
-                        <li data-lang="check_in_info_3"></li>
-                        <li data-lang="check_in_info_4"></li>
+                    <h3 class="policy-section-heading" data-lang="check_in_policy_before_heading"></h3>
+
+                    <div class="policy-tier">
+                        <p class="policy-tier-title" data-lang="check_in_policy_tier1_title"></p>
+                        <ul class="policy-tier-list">
+                            <li class="policy-ok" data-lang="check_in_policy_tier1_line1"></li>
+                            <li class="policy-ok" data-lang="check_in_policy_tier1_line2"></li>
+                        </ul>
+                    </div>
+
+                    <div class="policy-tier">
+                        <p class="policy-tier-title" data-lang="check_in_policy_tier2_title"></p>
+                        <ul class="policy-tier-list">
+                            <li class="policy-ok" data-lang="check_in_policy_tier2_line1"></li>
+                            <li class="policy-ok" data-lang="check_in_policy_tier2_line2"></li>
+                        </ul>
+                    </div>
+
+                    <div class="policy-tier">
+                        <p class="policy-tier-title" data-lang="check_in_policy_tier3_title"></p>
+                        <ul class="policy-tier-list">
+                            <li class="policy-ok" data-lang="check_in_policy_tier3_line1"></li>
+                            <li class="policy-ok" data-lang="check_in_policy_tier3_line2"></li>
+                        </ul>
+                    </div>
+
+                    <div class="policy-tier">
+                        <p class="policy-tier-title" data-lang="check_in_policy_tier4_title"></p>
+                        <ul class="policy-tier-list">
+                            <li class="policy-no" data-lang="check_in_policy_tier4_line1"></li>
+                            <li class="policy-no" data-lang="check_in_policy_tier4_line2"></li>
+                        </ul>
+                    </div>
+
+                    <h3 class="policy-section-heading" data-lang="check_in_policy_after_heading"></h3>
+                    <ul class="policy-tier-list">
+                        <li class="policy-no" data-lang="check_in_policy_after_line1"></li>
+                        <li class="policy-no" data-lang="check_in_policy_after_line2"></li>
                     </ul>
 
-                    <p class="window-info" data-lang="check_in_window_info"></p>
+                    <h3 class="policy-section-heading" data-lang="check_in_policy_extra_heading"></h3>
+                    <ul class="policy-tier-list policy-extra-list">
+                        <li data-lang="check_in_policy_extra_line1"></li>
+                        <li data-lang="check_in_policy_extra_line2"></li>
+                        <li data-lang="check_in_policy_extra_line3"></li>
+                        <li data-lang="check_in_policy_extra_line4"></li>
+                    </ul>
 
                 </section>
 
-            </div>
+                <!-- Acceptance checkbox + confirm button -->
+                <section class="checkin-card ci-acceptance-card">
 
-            <!-- STATUS PANEL (JS gösterir) -->
-            <div id="statusPanel" class="status-panel hidden">
+                    <label class="ci-accept-label">
+                        <input type="checkbox" id="ciAcceptCheckbox">
+                        <span data-lang="check_in_accept_label"></span>
+                    </label>
 
-                <div class="status-icon" id="statusIcon">✓</div>
-                <h2 id="statusTitle" data-lang="check_in_status_title"></h2>
-                <p id="statusMessage"></p>
+                    <!-- Inline validation — shown when user clicks without accepting -->
+                    <p id="ciAcceptError" class="ci-inline-error hidden"
+                       data-lang="check_in_accept_required"></p>
 
-                <!-- BOARDING PASS (onaylandıysa gösterilir) -->
-                <div id="boardingPass" class="boarding-pass hidden">
+                    <!-- Submit error (backend errors) -->
+                    <p id="ciSubmitError" class="ci-inline-error hidden"></p>
 
-                    <div class="bp-header">
-                        <img src="../../assets/images/logo/logo.jpeg" alt="Eiphorus Airlines">
-                        <span data-lang="check_in_boarding_pass"></span>
-                    </div>
+                    <button id="ciSubmitBtn" class="submit-button"
+                            data-lang="check_in_submit"></button>
 
-                    <div class="bp-grid">
-                        <div class="bp-item">
-                            <span data-lang="check_in_passenger_label"></span>
-                            <strong id="bpPassenger">—</strong>
-                        </div>
-                        <div class="bp-item">
-                            <span data-lang="check_in_flight_label"></span>
-                            <strong id="bpFlight">—</strong>
-                        </div>
-                        <div class="bp-item">
-                            <span data-lang="check_in_route_label"></span>
-                            <strong id="bpRoute">—</strong>
-                        </div>
-                        <div class="bp-item">
-                            <span data-lang="check_in_date_label"></span>
-                            <strong id="bpDate">—</strong>
-                        </div>
-                        <div class="bp-item">
-                            <span data-lang="check_in_seat_label"></span>
-                            <strong id="bpSeat">—</strong>
-                        </div>
-                        <div class="bp-item">
-                            <span data-lang="check_in_gate_label"></span>
-                            <strong id="bpGate">—</strong>
-                        </div>
-                    </div>
-
-                </div>
+                </section>
 
             </div>
 
@@ -156,6 +155,31 @@
 
     </main>
 
+    <!-- ── SUCCESS MODAL OVERLAY — rendered above everything on successful check-in ── -->
+    <div id="ciSuccessOverlay" class="ci-success-overlay hidden">
+        <div class="ci-success-modal">
+
+            <img class="ci-success-img"
+                 src="../../assets/images/icons/booking-success.png"
+                 alt="Success"
+                 onerror="this.style.display='none'">
+
+            <h2 id="ciSuccessTitle" class="ci-success-modal-title"></h2>
+            <p  id="ciSuccessMsg"   class="ci-success-modal-msg"></p>
+
+            <div class="ci-success-modal-actions">
+                <a id="ciSuccessBtnBookings"
+                   href="../my_account/my_account.html?section=bookings"
+                   class="ci-success-btn-primary"></a>
+                <a id="ciSuccessBtnHome"
+                   href="../home/home.html"
+                   class="ci-success-btn-secondary"></a>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="../../scripts/api.js"></script>
     <script src="../../scripts/languages/language.js"></script>
     <script src="../../scripts/pages/services/check_in.js"></script>
 

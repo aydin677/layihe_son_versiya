@@ -92,13 +92,13 @@ public class BookingService : IBookingService
                         $"(PassengerCount = {request.PassengerCount}).");
 
                 // Meal: max one per passenger
-                if (pax.BaggageOptionIds.Count == 0
+                if ((pax.BaggageOptionIds?.Count ?? 0) == 0
                     && pax.MealOptionId is null
                     && pax.AssistanceOptionId is null)
                     continue;   // passenger has no extras — skip
 
                 // Baggage (multiple allowed)
-                foreach (var bagId in pax.BaggageOptionIds.Distinct())
+                foreach (var bagId in (pax.BaggageOptionIds ?? new List<int>()).Distinct())
                 {
                     var opt = await _extraOptionRepository.GetByIdAsync(bagId, cancellationToken)
                         ?? throw new KeyNotFoundException($"ExtraOption {bagId} not found.");
@@ -173,6 +173,9 @@ public class BookingService : IBookingService
         decimal extrasTotal = extraRows.Sum(e => e.PriceSnapshot * e.Quantity);
 
         // ── Persist booking ────────────────────────────────────────────
+        // Status is intentionally Pending here.
+        // It becomes Confirmed only after payment succeeds (POST /api/payments/confirm).
+        // Seats are reserved separately by POST /api/seats/reserve, also after payment.
         var booking = new Booking
         {
             BookingReference = GenerateReference(),
@@ -186,9 +189,10 @@ public class BookingService : IBookingService
             SelectedSeat     = request.SelectedSeat,
             SelectedSeatType = selectedSeatType,
             TicketPrice      = ticketPrice,
+            SeatExtraTotal   = request.SeatExtraTotal,
             ExtrasTotal      = extrasTotal,
-            GrandTotal       = ticketPrice + extrasTotal,
-            Status           = BookingStatus.Confirmed,
+            GrandTotal       = ticketPrice + request.SeatExtraTotal + extrasTotal,
+            Status           = BookingStatus.Pending,   // ← always Pending until payment
             CreatedAt        = DateTime.UtcNow,
             Extras           = extraRows
         };
@@ -196,22 +200,9 @@ public class BookingService : IBookingService
         await _bookingRepository.AddAsync(booking, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        // ── Reserve selected seat(s) ───────────────────────────────────
-        if (!string.IsNullOrWhiteSpace(request.SelectedSeat))
-        {
-            foreach (var code in request.SelectedSeat.Split(',',
-                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-            {
-                var seat = await _seatRepository.GetSeatByCodeAsync(
-                    flight.Id, code, cancellationToken);
-                if (seat is not null && seat.Status == SeatStatus.Available)
-                {
-                    seat.Status = SeatStatus.Reserved;
-                    _seatRepository.Update(seat);
-                }
-            }
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
-        }
+        // NOTE: seats are NOT reserved here.
+        // Seat reservation happens in SeatService.ReserveSeatAsync,
+        // called by POST /api/seats/reserve AFTER payment confirmation.
 
         return BuildResponse(booking, flight);
     }
@@ -223,6 +214,58 @@ public class BookingService : IBookingService
     {
         var booking = await _bookingRepository.GetByReferenceAsync(bookingReference, cancellationToken);
         return booking is null ? null : BuildResponse(booking, booking.Flight);
+    }
+
+    // ── Get by ID ─────────────────────────────────────────────────────
+    public async Task<BookingResponse?> GetBookingByIdAsync(
+        int               bookingId,
+        CancellationToken cancellationToken = default)
+    {
+        // GetByIdAsync returns the entity without eager-loaded navigation;
+        // use GetByReferenceAsync pattern via a raw lookup for the reference only.
+        var booking = await _bookingRepository.GetByIdAsync(bookingId, cancellationToken);
+        if (booking is null) return null;
+        // Flight navigation may not be loaded — GetByReferenceAsync does full include;
+        // for the payment confirm path we only need BookingReference, so a minimal
+        // response is sufficient.
+        return new BookingResponse
+        {
+            Id               = booking.Id,
+            BookingReference = booking.BookingReference,
+            Status           = booking.Status.ToString(),
+            PassengerCount   = booking.PassengerCount,
+            TicketPrice      = booking.TicketPrice,
+            SeatExtraTotal   = booking.SeatExtraTotal,
+            ExtrasTotal      = booking.ExtrasTotal,
+            GrandTotal       = booking.GrandTotal,
+            DepartureDate    = booking.DepartureDate.ToString("yyyy-MM-dd"),
+            ReturnDate       = booking.ReturnDate?.ToString("yyyy-MM-dd"),
+            CabinClass       = booking.CabinClass.ToString(),
+            TripType         = booking.TripType.ToString(),
+            SelectedSeat     = booking.SelectedSeat,
+            CreatedAt        = booking.CreatedAt
+        };
+    }
+
+    // ── Confirm (post-payment) ────────────────────────────────────────
+    public async Task ConfirmBookingAsync(
+        int               bookingId,
+        CancellationToken cancellationToken = default)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(bookingId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Booking {bookingId} not found.");
+
+        // Idempotent — already confirmed bookings are left unchanged
+        if (booking.Status == BookingStatus.Confirmed) return;
+
+        if (booking.Status == BookingStatus.Cancelled)
+            throw new InvalidOperationException(
+                $"Booking {bookingId} is cancelled and cannot be confirmed.");
+
+        booking.Status    = BookingStatus.Confirmed;
+        booking.UpdatedAt = DateTime.UtcNow;
+        _bookingRepository.Update(booking);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     // ── Get user bookings ────────────────────────────────────────────
@@ -249,6 +292,17 @@ public class BookingService : IBookingService
         if (booking.Status == BookingStatus.Cancelled)
             throw new InvalidOperationException("Booking is already cancelled.");
 
+        // After check-in cancellation is never allowed
+        if (booking.Status == BookingStatus.CheckedIn)
+            throw new InvalidOperationException(
+                "Cancellation is not allowed after online check-in has been completed.");
+
+        // Check time-based cancellation eligibility
+        var eligibility = ComputeCancellationEligibility(booking);
+        if (!eligibility.CanCancel)
+            throw new InvalidOperationException(
+                "Cancellation is not allowed less than 3 hours before departure.");
+
         booking.Status    = BookingStatus.Cancelled;
         booking.UpdatedAt = DateTime.UtcNow;
 
@@ -264,6 +318,189 @@ public class BookingService : IBookingService
                     seat.Status = SeatStatus.Available;
                     _seatRepository.Update(seat);
                 }
+            }
+        }
+
+        _bookingRepository.Update(booking);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    // ── Cancellation Eligibility ──────────────────────────────────────
+    public async Task<CancellationEligibilityResponse> GetCancellationEligibilityAsync(
+        string            bookingReference,
+        string            userId,
+        CancellationToken cancellationToken = default)
+    {
+        var booking = await _bookingRepository.GetByReferenceAsync(bookingReference, cancellationToken)
+            ?? throw new KeyNotFoundException($"Booking {bookingReference} not found.");
+
+        if (booking.UserId != userId)
+            throw new UnauthorizedAccessException("You can only check eligibility for your own bookings.");
+
+        return ComputeCancellationEligibility(booking);
+    }
+
+    /// <summary>
+    /// Pure computation — no DB access. Determines refund tier from time
+    /// remaining until departure. The booking's Flight must be loaded.
+    /// </summary>
+    private static CancellationEligibilityResponse ComputeCancellationEligibility(Booking booking)
+    {
+        // After check-in: never cancellable
+        if (booking.Status == BookingStatus.CheckedIn)
+        {
+            return new CancellationEligibilityResponse
+            {
+                CanCancel             = false,
+                RefundPercent         = 0,
+                RefundAmount          = 0,
+                ReasonKey             = "cancel_reason_after_checkin",
+                DepartureUtc          = DateTime.MinValue,
+                HoursUntilDeparture   = double.NegativeInfinity
+            };
+        }
+
+        // Already cancelled
+        if (booking.Status == BookingStatus.Cancelled)
+        {
+            return new CancellationEligibilityResponse
+            {
+                CanCancel             = false,
+                RefundPercent         = 0,
+                RefundAmount          = 0,
+                ReasonKey             = "cancel_reason_already_cancelled",
+                DepartureUtc          = DateTime.MinValue,
+                HoursUntilDeparture   = double.NegativeInfinity
+            };
+        }
+
+        // Compute departure UTC from the Flight entity when available
+        DateTime departureUtc;
+        if (booking.Flight is not null)
+        {
+            // FlightDate (DateOnly) + DepartureTime (TimeOnly) combined and treated as UTC
+            departureUtc = booking.Flight.FlightDate
+                .ToDateTime(booking.Flight.DepartureTime, DateTimeKind.Utc);
+        }
+        else
+        {
+            // Fallback: use stored DepartureDate at midnight UTC
+            departureUtc = booking.DepartureDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        }
+
+        var now          = DateTime.UtcNow;
+        var hoursLeft    = (departureUtc - now).TotalHours;
+        var ticketPrice  = booking.TicketPrice;
+
+        bool   canCancel;
+        int    refundPercent;
+        string reasonKey;
+
+        if (hoursLeft < 0)
+        {
+            // Flight already departed
+            canCancel     = false;
+            refundPercent = 0;
+            reasonKey     = "cancel_reason_departed";
+        }
+        else if (hoursLeft < 3)
+        {
+            canCancel     = false;
+            refundPercent = 0;
+            reasonKey     = "cancel_reason_under_3h";
+        }
+        else if (hoursLeft < 24)
+        {
+            canCancel     = true;
+            refundPercent = 50;
+            reasonKey     = "cancel_reason_3h_24h";
+        }
+        else if (hoursLeft < 24 * 7)
+        {
+            canCancel     = true;
+            refundPercent = 80;
+            reasonKey     = "cancel_reason_24h_7d";
+        }
+        else
+        {
+            canCancel     = true;
+            refundPercent = 100;
+            reasonKey     = "cancel_reason_over_7d";
+        }
+
+        return new CancellationEligibilityResponse
+        {
+            CanCancel           = canCancel,
+            RefundPercent       = refundPercent,
+            RefundAmount        = canCancel ? Math.Round(ticketPrice * refundPercent / 100m, 2) : 0m,
+            ReasonKey           = reasonKey,
+            DepartureUtc        = departureUtc,
+            HoursUntilDeparture = hoursLeft
+        };
+    }
+
+    // ── Delete (permanent) ───────────────────────────────────────────
+    /// <summary>
+    /// Permanently removes a Cancelled booking from the database.
+    /// Only the owner may delete their own booking.
+    /// Only bookings already in Cancelled status may be deleted.
+    /// </summary>
+    public async Task DeleteBookingAsync(
+        string            bookingReference,
+        string            userId,
+        CancellationToken cancellationToken = default)
+    {
+        var booking = await _bookingRepository.GetByReferenceAsync(bookingReference, cancellationToken)
+            ?? throw new KeyNotFoundException($"Booking {bookingReference} not found.");
+
+        if (booking.UserId != userId)
+            throw new UnauthorizedAccessException("You can only delete your own bookings.");
+
+        if (booking.Status != BookingStatus.Cancelled)
+            throw new InvalidOperationException(
+                "Only cancelled bookings may be permanently deleted. " +
+                "Cancel the booking first, then delete it.");
+
+        _bookingRepository.Remove(booking);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    // ── Check-In ─────────────────────────────────────────────────────
+    /// <summary>
+    /// Marks a Confirmed booking as CheckedIn and sets IsCheckedIn = true
+    /// on all SeatReservation rows belonging to this booking.
+    /// </summary>
+    public async Task CheckInBookingAsync(
+        string            bookingReference,
+        string            userId,
+        CancellationToken cancellationToken = default)
+    {
+        var booking = await _bookingRepository.GetByReferenceAsync(bookingReference, cancellationToken)
+            ?? throw new KeyNotFoundException($"Booking {bookingReference} not found.");
+
+        if (booking.UserId != userId)
+            throw new UnauthorizedAccessException("You can only check in to your own bookings.");
+
+        if (booking.Status == BookingStatus.Cancelled)
+            throw new InvalidOperationException("Cancelled bookings cannot be checked in.");
+
+        if (booking.Status == BookingStatus.CheckedIn)
+            throw new InvalidOperationException("Booking is already checked in.");
+
+        if (booking.Status != BookingStatus.Confirmed)
+            throw new InvalidOperationException(
+                $"Only Confirmed bookings can be checked in. Current status: {booking.Status}.");
+
+        booking.Status    = BookingStatus.CheckedIn;
+        booking.UpdatedAt = DateTime.UtcNow;
+
+        // Mark all associated seat reservations as checked in
+        if (booking.SeatReservations?.Any() == true)
+        {
+            foreach (var sr in booking.SeatReservations)
+            {
+                sr.IsCheckedIn = true;
+                sr.UpdatedAt   = DateTime.UtcNow;
             }
         }
 
@@ -293,12 +530,34 @@ public class BookingService : IBookingService
             .Where(e => e.ExtraOption is not null)
             .ToList();
 
+        // ── Passenger name lookup from SeatReservations ───────────────
+        // SeatReservation.PassengerName is set at seat-reservation time
+        // from the checkout passenger form. Use PassengerIndex (0-based)
+        // derived from the seat's position in the comma-separated SelectedSeat string.
+        var passengerNames = new Dictionary<int, string>();
+        if (booking.SeatReservations?.Any() == true)
+        {
+            // SeatReservations are ordered by CreatedAt; passenger 0 is the
+            // first seat reserved (index 0), passenger 1 is the second, etc.
+            var seatNames = booking.SeatReservations
+                .OrderBy(sr => sr.CreatedAt)
+                .ThenBy(sr => sr.Id)
+                .Where(sr => !string.IsNullOrWhiteSpace(sr.PassengerName))
+                .Select((sr, idx) => (idx, sr.PassengerName!))
+                .ToList();
+            foreach (var (idx, name) in seatNames)
+                passengerNames[idx] = name;
+        }
+
         // ── Per-passenger breakdown ────────────────────────────────────
-        var paxMap = extras
-            .GroupBy(e => e.PassengerIndex)
-            .OrderBy(g => g.Key)
-            .Select(g =>
+        // Build for every passenger index in [0, PassengerCount), not just
+        // those that have extras, so all passengers always appear in the list.
+        var paxMap = Enumerable
+            .Range(0, booking.PassengerCount)
+            .Select(idx =>
             {
+                var g = extras.Where(e => e.PassengerIndex == idx).ToList();
+
                 var baggage = g
                     .Where(e => e.ExtraOption!.Category == ExtraCategory.Baggage)
                     .Select(e => new BookingExtraDto
@@ -333,17 +592,19 @@ public class BookingService : IBookingService
                                  + (meal?.Price ?? 0)
                                  + (assistance?.Price ?? 0);
 
+                passengerNames.TryGetValue(idx, out var paxName);
+
                 return new PassengerExtrasResponse
                 {
-                    PassengerIndex      = g.Key,
-                    Baggage             = baggage,
-                    Meal                = meal,
-                    Assistance          = assistance,
+                    PassengerIndex       = idx,
+                    PassengerName        = paxName,
+                    Baggage              = baggage,
+                    Meal                 = meal,
+                    Assistance           = assistance,
                     PassengerExtrasTotal = paxTotal
                 };
             })
             .ToList();
-
         // ── Legacy single fields (first of each category) ─────────────
         BookingExtraDto? legacyBag  = null;
         BookingExtraDto? legacyMeal = null;
@@ -381,11 +642,72 @@ public class BookingService : IBookingService
             FlightNumber      = flight?.FlightNumber ?? string.Empty,
             From              = flight?.DepartureAirport?.CityEn ?? flight?.RouteFrom ?? string.Empty,
             To                = flight?.ArrivalAirport?.CityEn  ?? flight?.RouteTo   ?? string.Empty,
+            // Localized city names — frontend picks the right language at render time
+            FromAz            = flight?.DepartureAirport?.CityAz ?? flight?.DepartureAirport?.CityEn ?? flight?.RouteFrom ?? string.Empty,
+            FromEn            = flight?.DepartureAirport?.CityEn ?? flight?.RouteFrom ?? string.Empty,
+            FromRu            = flight?.DepartureAirport?.CityRu ?? flight?.DepartureAirport?.CityEn ?? flight?.RouteFrom ?? string.Empty,
+            ToAz              = flight?.ArrivalAirport?.CityAz   ?? flight?.ArrivalAirport?.CityEn   ?? flight?.RouteTo   ?? string.Empty,
+            ToEn              = flight?.ArrivalAirport?.CityEn   ?? flight?.RouteTo   ?? string.Empty,
+            ToRu              = flight?.ArrivalAirport?.CityRu   ?? flight?.ArrivalAirport?.CityEn   ?? flight?.RouteTo   ?? string.Empty,
             Aircraft          = flight?.Aircraft?.Model      ?? string.Empty,
             CabinClass        = booking.CabinClass.ToString(),
             TripType          = booking.TripType.ToString(),
             DepartureDate     = booking.DepartureDate.ToString("yyyy-MM-dd"),
             ReturnDate        = booking.ReturnDate?.ToString("yyyy-MM-dd"),
+
+            // ── Outbound schedule ─────────────────────────────────────
+            DepartureTime   = flight?.DepartureTime.ToString("HH:mm"),
+            ArrivalTime     = flight?.ArrivalTime.ToString("HH:mm"),
+            // ArrivalDate = FlightDate + DurationMinutes (handles midnight crossings).
+            ArrivalDate     = flight is not null
+                ? flight.FlightDate
+                    .ToDateTime(TimeOnly.MinValue)
+                    .AddMinutes(flight.DurationMinutes
+                        + (int)flight.DepartureTime.ToTimeSpan().TotalMinutes)
+                    .ToString("yyyy-MM-dd")
+                : null,
+            DurationMinutes = flight?.DurationMinutes ?? 0,
+            Stops           = flight?.Stops           ?? 0,
+
+            // ── Outbound timezone IDs ─────────────────────────────────
+            DepartureTimeZoneId = flight?.DepartureAirport?.TimeZoneId,
+            ArrivalTimeZoneId   = flight?.ArrivalAirport?.TimeZoneId,
+
+            // ── Return-leg schedule (round-trip only) ─────────────────
+            ReturnFrom             = flight?.ReturnDepartureAirport?.CityEn
+                                     ?? flight?.ArrivalAirport?.CityEn
+                                     ?? flight?.RouteTo
+                                     ?? string.Empty,
+            ReturnTo               = flight?.ReturnArrivalAirport?.CityEn
+                                     ?? flight?.DepartureAirport?.CityEn
+                                     ?? flight?.RouteFrom
+                                     ?? string.Empty,
+            // Localized return-leg city names
+            ReturnFromAz           = (flight?.ReturnDepartureAirport?.CityAz ?? flight?.ArrivalAirport?.CityAz ?? flight?.ArrivalAirport?.CityEn ?? flight?.RouteTo) ?? string.Empty,
+            ReturnFromEn           = (flight?.ReturnDepartureAirport?.CityEn ?? flight?.ArrivalAirport?.CityEn ?? flight?.RouteTo) ?? string.Empty,
+            ReturnFromRu           = (flight?.ReturnDepartureAirport?.CityRu ?? flight?.ArrivalAirport?.CityRu ?? flight?.ArrivalAirport?.CityEn ?? flight?.RouteTo) ?? string.Empty,
+            ReturnToAz             = (flight?.ReturnArrivalAirport?.CityAz   ?? flight?.DepartureAirport?.CityAz ?? flight?.DepartureAirport?.CityEn ?? flight?.RouteFrom) ?? string.Empty,
+            ReturnToEn             = (flight?.ReturnArrivalAirport?.CityEn   ?? flight?.DepartureAirport?.CityEn ?? flight?.RouteFrom) ?? string.Empty,
+            ReturnToRu             = (flight?.ReturnArrivalAirport?.CityRu   ?? flight?.DepartureAirport?.CityRu ?? flight?.DepartureAirport?.CityEn ?? flight?.RouteFrom) ?? string.Empty,
+            ReturnDepartureTime    = flight?.ReturnDepartureTime?.ToString("HH:mm"),
+            ReturnArrivalTime      = flight?.ReturnArrivalTime?.ToString("HH:mm"),
+            ReturnArrivalDate      = (flight?.ReturnFlightDate.HasValue == true
+                                      && flight.ReturnDepartureTime.HasValue
+                                      && flight.ReturnDurationMinutes.HasValue)
+                ? flight.ReturnFlightDate.Value
+                    .ToDateTime(TimeOnly.MinValue)
+                    .AddMinutes(flight.ReturnDurationMinutes.Value
+                        + (int)flight.ReturnDepartureTime.Value.ToTimeSpan().TotalMinutes)
+                    .ToString("yyyy-MM-dd")
+                : null,
+            ReturnDurationMinutes  = flight?.ReturnDurationMinutes,
+
+            // ── Return-leg timezone IDs ───────────────────────────────
+            ReturnDepartureTimeZoneId = flight?.ReturnDepartureAirport?.TimeZoneId
+                                        ?? flight?.ArrivalAirport?.TimeZoneId,
+            ReturnArrivalTimeZoneId   = flight?.ReturnArrivalAirport?.TimeZoneId
+                                        ?? flight?.DepartureAirport?.TimeZoneId,
+
             SelectedSeat      = booking.SelectedSeat,
             SelectedSeatType  = booking.SelectedSeatType?.ToString(),
             PassengerExtras   = paxMap,
@@ -393,8 +715,9 @@ public class BookingService : IBookingService
             Meal              = legacyMeal,
             Assistance        = legacyAsst,
             TicketPrice       = booking.TicketPrice,
+            SeatExtraTotal    = booking.SeatExtraTotal,
             ExtrasTotal       = extrasTotal,
-            GrandTotal        = booking.TicketPrice + extrasTotal,
+            GrandTotal        = booking.TicketPrice + booking.SeatExtraTotal + extrasTotal,
             CreatedAt         = booking.CreatedAt
         };
     }

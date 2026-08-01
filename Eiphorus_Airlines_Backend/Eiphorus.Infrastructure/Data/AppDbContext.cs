@@ -22,6 +22,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<Booking>          Bookings          { get; set; }
     public DbSet<BookingExtra>     BookingExtras     { get; set; }
     public DbSet<Country>          Countries         { get; set; }
+    public DbSet<PaymentTransaction> PaymentTransactions { get; set; }
 
     // ── Auth & messaging ─────────────────────────────────────
     public DbSet<RefreshToken>     RefreshTokens     { get; set; }

@@ -39,7 +39,7 @@ public class GlobalExceptionMiddleware
             KeyNotFoundException         => (HttpStatusCode.NotFound,      exception.Message),
             ArgumentException            => (HttpStatusCode.BadRequest,    exception.Message),
             InvalidOperationException    => (HttpStatusCode.BadRequest,    exception.Message),
-            _                            => (HttpStatusCode.InternalServerError, "An unexpected error occurred.")
+            _ => (HttpStatusCode.InternalServerError, exception.ToString())
         };
 
         context.Response.ContentType = "application/json";

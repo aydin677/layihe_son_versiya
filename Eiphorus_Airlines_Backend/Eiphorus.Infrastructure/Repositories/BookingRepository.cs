@@ -27,6 +27,7 @@ public class BookingRepository : Repository<Booking>, IBookingRepository
                 .ThenInclude(f => f.ArrivalAirport)
             .Include(b => b.Extras)
                 .ThenInclude(be => be.ExtraOption)
+            .Include(b => b.SeatReservations)
             .FirstOrDefaultAsync(
                 b => b.BookingReference == bookingReference,
                 cancellationToken
@@ -36,10 +37,20 @@ public class BookingRepository : Repository<Booking>, IBookingRepository
         string userId,
         CancellationToken cancellationToken = default)
         => await _dbSet
+            .Include(b => b.User)
             .Include(b => b.Flight)
                 .ThenInclude(f => f.Aircraft)
+            .Include(b => b.Flight)
+                .ThenInclude(f => f.DepartureAirport)
+            .Include(b => b.Flight)
+                .ThenInclude(f => f.ArrivalAirport)
+            .Include(b => b.Flight)
+                .ThenInclude(f => f.ReturnDepartureAirport)
+            .Include(b => b.Flight)
+                .ThenInclude(f => f.ReturnArrivalAirport)
             .Include(b => b.Extras)
                 .ThenInclude(be => be.ExtraOption)
+            .Include(b => b.SeatReservations)
             .Where(b => b.UserId == userId)
             .OrderByDescending(b => b.CreatedAt)
             .ToListAsync(cancellationToken);

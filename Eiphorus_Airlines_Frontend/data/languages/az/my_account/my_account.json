@@ -1,23 +1,70 @@
 {
   "my_account_back": "Geri",
   "my_account_title": "Hesabım",
-  "my_account_subtitle": "Hesab parametrlərini idarə edin və rezervasiyalarınızı yoxlayın",
-
+  "my_account_subtitle": "Hesab idarəetməsi və rezervasiyalar",
+  
   "my_account_bookings_title": "Rezervasiyalarım",
-  "my_account_bookings_description": "Uçuşlarınızı idarə edin",
-  
+  "my_account_bookings_description": "Bütün uçuş rezervasiyalarınıza baxın",
   "my_account_profile_title": "Profil məlumatları",
-  "my_account_profile_description": "Şəxsi məlumatlarınızı redaktə edin",
-  
+  "my_account_profile_description": "Şəxsi məlumatlarınızı görün",
   "my_account_security_title": "Şifrə və təhlükəsizlik",
-  "my_account_security_description": "Hesab təhlükəsizliyini idarə edin",
-  
+  "my_account_security_description": "Şifrənizi dəyişdirin",
   "my_account_delete_title": "Hesabımı sil",
   "my_account_delete_description": "Hesabınızı birdəfəlik silin",
-  
   "my_account_open_button": "Aç",
-  "my_account_coming_soon": "Tezliklə",
+  
+  "my_account_tab_waiting": "Gözləyən",
+  "my_account_tab_checkedin": "Qeydiyyatdan keçmiş",
+  "my_account_tab_cancelled": "Ləğv edilmiş",
+  "my_account_no_reservations": "Rezervasiya tapılmadı",
+  
+  "my_account_cancel_all_confirm": "Bu bölmədəki bütün rezervasiyaları ləğv etmək istədiyinizə əminsiniz?",
+  "my_account_delete_all_confirm": "Bütün ləğv edilmiş rezervasiyaları birdəfəlik silmək istədiyinizə əminsiniz?",
+  "my_account_cancel_error": "Bəzi rezervasiyalar ləğv edilə bilmədi.",
+  "my_account_delete_error": "Rezervasiya silinə bilmədi. Təkrar cəhd edin.",
   "my_account_coming_soon_title": "Tezliklə",
-  "my_account_coming_soon_description": "Bu xüsusiyyət hazırda hazırlanır və tezliklə əlavə ediləcək",
-  "my_account_no_reservations": "Hələ heç bir rezervasiyanız yoxdur"
+  "my_account_coming_soon_description": "Bu funksiya hazırlanmaqdadır",
+
+  "profile_title": "Profil məlumatları",
+  "profile_first_name": "Ad",
+  "profile_last_name": "Soyad",
+  "profile_email": "E-poçt",
+  "profile_phone": "Telefon",
+  "profile_birth_date": "Doğum tarixi",
+  "profile_citizenship": "Vətəndaşlıq",
+  "profile_document_type": "Sənəd tipi",
+  "profile_document_number": "Sənəd nömrəsi",
+
+  "security_title": "Şifrə və təhlükəsizlik",
+  "security_current_password": "Cari şifrə",
+  "security_new_password": "Yeni şifrə",
+  "security_confirm_password": "Yeni şifrəni təsdiqlə",
+  "security_submit": "Şifrəni yenilə",
+  "security_success": "Şifrəniz uğurla yeniləndi.",
+  "security_error": "Şifrə dəyişdirilə bilmədi. Yenidən cəhd edin.",
+  "security_current_wrong": "Cari şifrə səhv daxil edilib.",
+  "security_current_required": "Cari şifrəni daxil edin.",
+  "security_new_required": "Yeni şifrəni daxil edin.",
+  "security_confirm_required": "Yeni şifrəni təsdiqləyin.",
+  "security_confirm_prerequisite": "Əvvəlcə yeni şifrənizi daxil edin.",
+  "security_mismatch": "Yeni şifrələr uyğun gəlmir.",
+  "security_required": "Bütün sahələr tələb olunur.",
+  "security_same_password": "Yeni şifrə cari şifrə ilə eyni ola bilməz.",
+  "rule_min_length": "Minimum 8 simvol",
+  "rule_uppercase": "Ən azı 1 böyük hərf",
+  "rule_lowercase": "Ən azı 1 kiçik hərf",
+  "rule_digit": "Ən azı 1 rəqəm",
+  "rule_special": "Ən azı 1 xüsusi simvol (! @ # $ % ^ & * ( ) _ + - =)",
+  "error_password_min_length": "Şifrə ən azı 8 simvol olmalıdır.",
+  "error_password_uppercase": "Şifrədə ən azı 1 böyük hərf olmalıdır.",
+  "error_password_lowercase": "Şifrədə ən azı 1 kiçik hərf olmalıdır.",
+  "error_password_digit": "Şifrədə ən azı 1 rəqəm olmalıdır.",
+  "error_password_special": "Şifrədə ən azı 1 xüsusi simvol olmalıdır (!@#$%^&*()-_+=).",
+
+  "delete_title": "Hesabımı sil",
+  "delete_confirm_message": "Hesabınızı birdəfəlik silmək istədiyinizə əminsiniz? Bu əməliyyat geri alına bilməz.",
+  "delete_confirm_yes": "Bəli, hesabımı sil",
+  "delete_confirm_no": "Xeyr",
+  "delete_success": "Hesabınız uğurla silindi.",
+  "delete_error": "Hesab silinə bilmədi. Yenidən cəhd edin."
 }

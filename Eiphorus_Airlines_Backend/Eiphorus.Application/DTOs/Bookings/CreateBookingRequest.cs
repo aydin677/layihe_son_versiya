@@ -28,6 +28,13 @@ public class CreateBookingRequest
     /// <summary>"Standard", "Window", "Aisle", "Middle", "ExtraLegroom"</summary>
     public string? SelectedSeatType { get; set; }
 
+    /// <summary>
+    /// Seat-type surcharge total (USD) calculated by the frontend seat-selection page.
+    /// Stored on the booking so My Reservations can display the correct seat price.
+    /// If 0 the seat has no surcharge.
+    /// </summary>
+    public decimal SeatExtraTotal { get; set; } = 0;
+
     // ── Per-passenger extras (new model) ─────────────────────────────
     /// <summary>
     /// Per-passenger extra selections. One entry per passenger (0-indexed).

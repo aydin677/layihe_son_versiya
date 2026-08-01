@@ -36,6 +36,9 @@
   "extras_passenger_seat_label": "Место",
   "extras_clear_all": "Сбросить всё",
   "extras_baggage_quantity": "Количество",
+  "extras_baggage_qty_error": "Допустимы только значения от 1 до 3.",
+  "extras_baggage_qty_range_error": "Допустимы только значения от 1 до 3.",
+  "extras_baggage_qty_numeric_error": "Допускаются только цифры.",
 
   "extras_bag_0_title": "Без дополнительного багажа",
   "extras_bag_0_desc": "Путешествуйте со стандартной нормой провоза багажа.",

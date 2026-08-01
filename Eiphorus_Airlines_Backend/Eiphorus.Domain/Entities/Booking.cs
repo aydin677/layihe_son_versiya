@@ -34,9 +34,11 @@ public class Booking
     public SeatType? SelectedSeatType { get; set; }
 
     // Fiyatlar
-    public decimal TicketPrice  { get; set; }
-    public decimal ExtrasTotal  { get; set; }
-    public decimal GrandTotal   { get; set; }
+    public decimal TicketPrice    { get; set; }
+    /// <summary>Seat-type surcharge total (USD). 0 when no seat surcharge applies.</summary>
+    public decimal SeatExtraTotal { get; set; } = 0;
+    public decimal ExtrasTotal    { get; set; }
+    public decimal GrandTotal     { get; set; }
 
     public BookingStatus Status { get; set; } = BookingStatus.Pending;
 

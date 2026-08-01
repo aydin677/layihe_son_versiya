@@ -339,7 +339,7 @@ public sealed class SeatRealtimeService : ISeatRealtimeService
 
         // SeatCode is computed — read in-memory after materialisation
         return seats.Select(s => new SeatStatusDto(
-            s.SeatCode, s.Row, s.Letter,
+            s.Id, s.SeatCode, s.Row, s.Letter,
             s.CabinClass.ToString(), s.SeatType.ToString(),
             StatusLabel(s.Status), s.ExtraPrice,
             ownedSeatIds.Contains(s.Id)));

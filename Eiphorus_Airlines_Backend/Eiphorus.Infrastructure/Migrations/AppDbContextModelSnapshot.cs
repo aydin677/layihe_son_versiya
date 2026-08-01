@@ -652,6 +652,10 @@ namespace Eiphorus.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
@@ -672,7 +676,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Азербайджан",
                             NameAz = "Heydər Əliyev Beynəlxalq Hava Limanı",
                             NameEn = "Heydar Aliyev International Airport",
-                            NameRu = "Международный аэропорт Гейдар Алиев"
+                            NameRu = "Международный аэропорт Гейдар Алиев",
+                            TimeZoneId = "Asia/Baku"
                         },
                         new
                         {
@@ -686,7 +691,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Турция",
                             NameAz = "İstanbul Hava Limanı",
                             NameEn = "Istanbul Airport",
-                            NameRu = "Стамбульский аэропорт"
+                            NameRu = "Стамбульский аэропорт",
+                            TimeZoneId = "Europe/Istanbul"
                         },
                         new
                         {
@@ -700,7 +706,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Турция",
                             NameAz = "Sabiha Gökçen Beynəlxalq Hava Limanı",
                             NameEn = "Sabiha Gokcen International Airport",
-                            NameRu = "Международный аэропорт имени Сабихи Гёкчен"
+                            NameRu = "Международный аэропорт имени Сабихи Гёкчен",
+                            TimeZoneId = "Europe/Istanbul"
                         },
                         new
                         {
@@ -714,7 +721,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Объединённые Арабские Эмираты",
                             NameAz = "Dubay Beynəlxalq Hava Limanı",
                             NameEn = "Dubai International Airport",
-                            NameRu = "Международный аэропорт Дубай"
+                            NameRu = "Международный аэропорт Дубай",
+                            TimeZoneId = "Asia/Dubai"
                         },
                         new
                         {
@@ -728,7 +736,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Объединённые Арабские Эмираты",
                             NameAz = "Zayed Beynəlxalq Hava Limanı",
                             NameEn = "Zayed International Airport",
-                            NameRu = "Международный аэропорт имени Заида"
+                            NameRu = "Международный аэропорт имени Заида",
+                            TimeZoneId = "Asia/Abu_Dhabi"
                         },
                         new
                         {
@@ -742,7 +751,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Катар",
                             NameAz = "Həməd Beynəlxalq Hava Limanı",
                             NameEn = "Hamad International Airport",
-                            NameRu = "Международный аэропорт Хамад"
+                            NameRu = "Международный аэропорт Хамад",
+                            TimeZoneId = "Asia/Qatar"
                         },
                         new
                         {
@@ -756,7 +766,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Германия",
                             NameAz = "Frankfurt Hava Limanı",
                             NameEn = "Frankfurt Airport",
-                            NameRu = "Аэропорт Франкфурт"
+                            NameRu = "Аэропорт Франкфурт",
+                            TimeZoneId = "Europe/Berlin"
                         },
                         new
                         {
@@ -770,7 +781,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Германия",
                             NameAz = "Münhen Beynəlxalq Hava Limanı",
                             NameEn = "Munich International Airport",
-                            NameRu = "Международный аэропорт Мюнхен"
+                            NameRu = "Международный аэропорт Мюнхен",
+                            TimeZoneId = "Europe/Berlin"
                         },
                         new
                         {
@@ -784,7 +796,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Франция",
                             NameAz = "Şarl de Qoll Beynəlxalq Hava Limanı",
                             NameEn = "Charles de Gaulle Airport",
-                            NameRu = "Международный аэропорт имени Шарля де Голля"
+                            NameRu = "Международный аэропорт имени Шарля де Голля",
+                            TimeZoneId = "Europe/Paris"
                         },
                         new
                         {
@@ -798,7 +811,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Великобритания",
                             NameAz = "Hitrou Hava Limanı",
                             NameEn = "Heathrow Airport",
-                            NameRu = "Аэропорт Хитроу"
+                            NameRu = "Аэропорт Хитроу",
+                            TimeZoneId = "Europe/London"
                         },
                         new
                         {
@@ -812,7 +826,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Нидерланды",
                             NameAz = "Amsterdam Schiphol Hava Limanı",
                             NameEn = "Amsterdam Schiphol Airport",
-                            NameRu = "Аэропорт Амстердам Схипхол"
+                            NameRu = "Аэропорт Амстердам Схипхол",
+                            TimeZoneId = "Europe/Amsterdam"
                         },
                         new
                         {
@@ -826,7 +841,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Италия",
                             NameAz = "Leonardo da Vinçi-Fiumicino Hava Limanı",
                             NameEn = "Leonardo da Vinci–Fiumicino Airport",
-                            NameRu = "Аэропорт имени Леонардо да Винчи — Фьюмичино"
+                            NameRu = "Аэропорт имени Леонардо да Винчи — Фьюмичино",
+                            TimeZoneId = "Europe/Rome"
                         },
                         new
                         {
@@ -840,7 +856,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Германия",
                             NameAz = "Berlin Brandenburg Hava Limanı",
                             NameEn = "Berlin Brandenburg Airport",
-                            NameRu = "Аэропорт Берлин-Бранденбург"
+                            NameRu = "Аэропорт Берлин-Бранденбург",
+                            TimeZoneId = "Europe/Berlin"
                         },
                         new
                         {
@@ -854,7 +871,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Австрия",
                             NameAz = "Vyana Beynəlxalq Hava Limanı",
                             NameEn = "Vienna International Airport",
-                            NameRu = "Венский международный аэропорт"
+                            NameRu = "Венский международный аэропорт",
+                            TimeZoneId = "Europe/Vienna"
                         },
                         new
                         {
@@ -868,7 +886,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "США",
                             NameAz = "Con Kennedi Beynəlxalq Hava Limanı",
                             NameEn = "John F. Kennedy International Airport",
-                            NameRu = "Международный аэропорт имени Джона Кеннеди"
+                            NameRu = "Международный аэропорт имени Джона Кеннеди",
+                            TimeZoneId = "America/New_York"
                         },
                         new
                         {
@@ -882,7 +901,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "США",
                             NameAz = "Los Anceles Beynəlxalq Hava Limanı",
                             NameEn = "Los Angeles International Airport",
-                            NameRu = "Международный аэропорт Лос-Анджелес"
+                            NameRu = "Международный аэропорт Лос-Анджелес",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -896,7 +916,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "США",
                             NameAz = "O'Hare Beynəlxalq Hava Limanı",
                             NameEn = "O'Hare International Airport",
-                            NameRu = "Международный аэропорт О'Хара"
+                            NameRu = "Международный аэропорт О'Хара",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -910,7 +931,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Канада",
                             NameAz = "Toronto Pearson Beynəlxalq Hava Limanı",
                             NameEn = "Toronto Pearson International Airport",
-                            NameRu = "Международный аэропорт Торонто Пирсон"
+                            NameRu = "Международный аэропорт Торонто Пирсон",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -924,7 +946,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Япония",
                             NameAz = "Narita Beynəlxalq Hava Limanı",
                             NameEn = "Narita International Airport",
-                            NameRu = "Международный аэропорт Нарита"
+                            NameRu = "Международный аэропорт Нарита",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -938,7 +961,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Япония",
                             NameAz = "Haneda Beynəlxalq Hava Limanı",
                             NameEn = "Haneda International Airport",
-                            NameRu = "Международный аэропорт Ханэда"
+                            NameRu = "Международный аэропорт Ханэда",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -952,7 +976,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Сингапур",
                             NameAz = "Sinqapur Çanqi Hava Limanı",
                             NameEn = "Singapore Changi Airport",
-                            NameRu = "Сингапурский аэропорт Чанги"
+                            NameRu = "Сингапурский аэропорт Чанги",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -966,7 +991,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Таиланд",
                             NameAz = "Suvarnabhumi Beynəlxalq Hava Limanı",
                             NameEn = "Suvarnabhumi Airport",
-                            NameRu = "Аэропорт Суварнабхуми"
+                            NameRu = "Аэропорт Суварнабхуми",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -980,7 +1006,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Китай",
                             NameAz = "Honq Konq Beynəlxalq Hava Limanı",
                             NameEn = "Hong Kong International Airport",
-                            NameRu = "Международный аэропорт Гонконг"
+                            NameRu = "Международный аэропорт Гонконг",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -994,7 +1021,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Китай",
                             NameAz = "Şanxay Pudong Beynəlxalq Hava Limanı",
                             NameEn = "Shanghai Pudong International Airport",
-                            NameRu = "Международный аэропорт Шанхай Пудун"
+                            NameRu = "Международный аэропорт Шанхай Пудун",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1008,7 +1036,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Австралия",
                             NameAz = "Sidney Kingsford Smith Hava Limanı",
                             NameEn = "Sydney Kingsford Smith Airport",
-                            NameRu = "Аэропорт Сидней Кингсфорд Смит"
+                            NameRu = "Аэропорт Сидней Кингсфорд Смит",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1022,7 +1051,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Австралия",
                             NameAz = "Melburn Hava Limanı",
                             NameEn = "Melbourne Airport",
-                            NameRu = "Аэропорт Мельбурн"
+                            NameRu = "Аэропорт Мельбурн",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1036,7 +1066,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Индия",
                             NameAz = "İndira Qandi Beynəlxalq Hava Limanı",
                             NameEn = "Indira Gandhi International Airport",
-                            NameRu = "Международный аэропорт имени Индиры Ганди"
+                            NameRu = "Международный аэропорт имени Индиры Ганди",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1050,7 +1081,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Индия",
                             NameAz = "Çhatrapati Şivaci Maharaj Beynəlxalq Hava Limanı",
                             NameEn = "Chhatrapati Shivaji Maharaj International Airport",
-                            NameRu = "Международный аэропорт имени Чхатрапати Шиваджи Махараджа"
+                            NameRu = "Международный аэропорт имени Чхатрапати Шиваджи Махараджа",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1064,7 +1096,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Саудовская Аравия",
                             NameAz = "Kral Xalid Beynəlxalq Hava Limanı",
                             NameEn = "King Khalid International Airport",
-                            NameRu = "Международный аэропорт имени короля Халида"
+                            NameRu = "Международный аэропорт имени короля Халида",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1078,7 +1111,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Саудовская Аравия",
                             NameAz = "Kral Əbdüləziz Beynəlxalq Hava Limanı",
                             NameEn = "King Abdulaziz International Airport",
-                            NameRu = "Международный аэропорт имени короля Абдул-Азиза"
+                            NameRu = "Международный аэропорт имени короля Абдул-Азиза",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1092,7 +1126,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Египет",
                             NameAz = "Qahirə Beynəlxalq Hava Limanı",
                             NameEn = "Cairo International Airport",
-                            NameRu = "Международный аэропорт Каир"
+                            NameRu = "Международный аэропорт Каир",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1106,7 +1141,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Греция",
                             NameAz = "Afina Beynəlxalq Hava Limanı",
                             NameEn = "Athens International Airport",
-                            NameRu = "Международный аэропорт Афины"
+                            NameRu = "Международный аэропорт Афины",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1120,7 +1156,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Испания",
                             NameAz = "Adolfo Suares Madrid-Baraxas Hava Limanı",
                             NameEn = "Adolfo Suarez Madrid–Barajas Airport",
-                            NameRu = "Аэропорт имени Адольфо Суареса Мадрид-Барахас"
+                            NameRu = "Аэропорт имени Адольфо Суареса Мадрид-Барахас",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1134,7 +1171,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Испания",
                             NameAz = "Barselona El Prat Hava Limanı",
                             NameEn = "Barcelona El Prat Airport",
-                            NameRu = "Аэропорт Барселона Эль-Прат"
+                            NameRu = "Аэропорт Барселона Эль-Прат",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1148,7 +1186,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Бельгия",
                             NameAz = "Brüssel Hava Limanı",
                             NameEn = "Brussels Airport",
-                            NameRu = "Брюссельский аэропорт"
+                            NameRu = "Брюссельский аэропорт",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1162,7 +1201,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Дания",
                             NameAz = "Kopenhagen Hava Limanı",
                             NameEn = "Copenhagen Airport",
-                            NameRu = "Копенгагенский аэропорт"
+                            NameRu = "Копенгагенский аэропорт",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1176,7 +1216,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Португалия",
                             NameAz = "Lissabon Humberto Delgado Hava Limanı",
                             NameEn = "Lisbon Humberto Delgado Airport",
-                            NameRu = "Аэропорт имени Умберту Делгаду"
+                            NameRu = "Аэропорт имени Умберту Делгаду",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1190,7 +1231,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Португалия",
                             NameAz = "Porto Fransisko Sá Karneiro Hava Limanı",
                             NameEn = "Porto Francisco Sa Carneiro Airport",
-                            NameRu = "Аэропорт имени Франсишку Са Карнейру"
+                            NameRu = "Аэропорт имени Франсишку Са Карнейру",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1204,7 +1246,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Ирландия",
                             NameAz = "Dublin Hava Limanı",
                             NameEn = "Dublin Airport",
-                            NameRu = "Дублинский аэропорт"
+                            NameRu = "Дублинский аэропорт",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1218,7 +1261,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Чехия",
                             NameAz = "Praqa Vatslav Havel Hava Limanı",
                             NameEn = "Prague Vaclav Havel Airport",
-                            NameRu = "Аэропорт имени Вацлава Гавела"
+                            NameRu = "Аэропорт имени Вацлава Гавела",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1232,7 +1276,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Венгрия",
                             NameAz = "Budapeşt Ferents List Hava Limanı",
                             NameEn = "Budapest Ferenc Liszt International Airport",
-                            NameRu = "Международный аэропорт имени Ференца Листа"
+                            NameRu = "Международный аэропорт имени Ференца Листа",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1246,7 +1291,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Польша",
                             NameAz = "Varşava Şopen Hava Limanı",
                             NameEn = "Warsaw Chopin Airport",
-                            NameRu = "Аэропорт имени Фредерика Шопена"
+                            NameRu = "Аэропорт имени Фредерика Шопена",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1260,7 +1306,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Болгария",
                             NameAz = "Sofiya Hava Limanı",
                             NameEn = "Sofia Airport",
-                            NameRu = "Аэропорт София"
+                            NameRu = "Аэропорт София",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1274,7 +1321,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Румыния",
                             NameAz = "Henri Koandă Beynəlxalq Hava Limanı",
                             NameEn = "Henri Coanda International Airport",
-                            NameRu = "Международный аэропорт имени Анри Коанды"
+                            NameRu = "Международный аэропорт имени Анри Коанды",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1288,7 +1336,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Сербия",
                             NameAz = "Nikola Tesla Belqrad Hava Limanı",
                             NameEn = "Belgrade Nikola Tesla Airport",
-                            NameRu = "Аэропорт Белград имени Николы Теслы"
+                            NameRu = "Аэропорт Белград имени Николы Теслы",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1302,7 +1351,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Хорватия",
                             NameAz = "Franjo Tuđman Zagreb Hava Limanı",
                             NameEn = "Franjo Tudman Zagreb Airport",
-                            NameRu = "Аэропорт Загреб имени Франьо Туджмана"
+                            NameRu = "Аэропорт Загреб имени Франьо Туджмана",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1316,7 +1366,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Албания",
                             NameAz = "Tirana Beynəlxalq Hava Limanı",
                             NameEn = "Tirana International Airport",
-                            NameRu = "Международный аэропорт Тирана"
+                            NameRu = "Международный аэропорт Тирана",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1330,7 +1381,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Северная Македония",
                             NameAz = "Skopye Beynəlxalq Hava Limanı",
                             NameEn = "Skopje International Airport",
-                            NameRu = "Международный аэропорт Скопье"
+                            NameRu = "Международный аэропорт Скопье",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1344,7 +1396,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Казахстан",
                             NameAz = "Almatı Beynəlxalq Hava Limanı",
                             NameEn = "Almaty International Airport",
-                            NameRu = "Международный аэропорт Алматы"
+                            NameRu = "Международный аэропорт Алматы",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1358,7 +1411,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Казахстан",
                             NameAz = "Astana Beynəlxalq Hava Limanı",
                             NameEn = "Astana International Airport",
-                            NameRu = "Международный аэропорт Астана"
+                            NameRu = "Международный аэропорт Астана",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1372,7 +1426,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Узбекистан",
                             NameAz = "Daşkənd Beynəlxalq Hava Limanı",
                             NameEn = "Tashkent International Airport",
-                            NameRu = "Международный аэропорт Ташкент"
+                            NameRu = "Международный аэропорт Ташкент",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1386,7 +1441,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Туркменистан",
                             NameAz = "Aşgabat Beynəlxalq Hava Limanı",
                             NameEn = "Ashgabat International Airport",
-                            NameRu = "Международный аэропорт Ашхабад"
+                            NameRu = "Международный аэропорт Ашхабад",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1400,7 +1456,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Таджикистан",
                             NameAz = "Düşənbə Beynəlxalq Hava Limanı",
                             NameEn = "Dushanbe International Airport",
-                            NameRu = "Международный аэропорт Душанбе"
+                            NameRu = "Международный аэропорт Душанбе",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1414,7 +1471,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Кыргызстан",
                             NameAz = "Manas Beynəlxalq Hava Limanı",
                             NameEn = "Manas International Airport",
-                            NameRu = "Международный аэропорт Манас"
+                            NameRu = "Международный аэропорт Манас",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1428,7 +1486,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Иран",
                             NameAz = "İmam Xomeyni Beynəlxalq Hava Limanı",
                             NameEn = "Imam Khomeini International Airport",
-                            NameRu = "Международный аэропорт имени Имама Хомейни"
+                            NameRu = "Международный аэропорт имени Имама Хомейни",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1442,7 +1501,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Иран",
                             NameAz = "Mehrabad Beynəlxalq Hava Limanı",
                             NameEn = "Mehrabad International Airport",
-                            NameRu = "Международный аэропорт Мехрабад"
+                            NameRu = "Международный аэропорт Мехрабад",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1456,7 +1516,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Иран",
                             NameAz = "Təbriz Beynəlxalq Hava Limanı",
                             NameEn = "Tabriz International Airport",
-                            NameRu = "Международный аэропорт Тебриз"
+                            NameRu = "Международный аэропорт Тебриз",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1470,7 +1531,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Ирак",
                             NameAz = "Bağdad Beynəlxalq Hava Limanı",
                             NameEn = "Baghdad International Airport",
-                            NameRu = "Международный аэропорт Багдад"
+                            NameRu = "Международный аэропорт Багдад",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1484,7 +1546,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Ирак",
                             NameAz = "Ərbil Beynəlxalq Hava Limanı",
                             NameEn = "Erbil International Airport",
-                            NameRu = "Международный аэропорт Эрбиль"
+                            NameRu = "Международный аэропорт Эрбиль",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1498,7 +1561,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Объединённые Арабские Эмираты",
                             NameAz = "Şarja Beynəlxalq Hava Limanı",
                             NameEn = "Sharjah International Airport",
-                            NameRu = "Международный аэропорт Шарджа"
+                            NameRu = "Международный аэропорт Шарджа",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1512,7 +1576,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Кувейт",
                             NameAz = "Küveyt Beynəlxalq Hava Limanı",
                             NameEn = "Kuwait International Airport",
-                            NameRu = "Международный аэропорт Кувейт"
+                            NameRu = "Международный аэропорт Кувейт",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1526,7 +1591,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Оман",
                             NameAz = "Maskat Beynəlxalq Hava Limanı",
                             NameEn = "Muscat International Airport",
-                            NameRu = "Международный аэропорт Маскат"
+                            NameRu = "Международный аэропорт Маскат",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1540,7 +1606,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Бахрейн",
                             NameAz = "Bəhreyn Beynəlxalq Hava Limanı",
                             NameEn = "Bahrain International Airport",
-                            NameRu = "Международный аэропорт Бахрейн"
+                            NameRu = "Международный аэропорт Бахрейн",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1554,7 +1621,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Иордания",
                             NameAz = "Kral Hüseyn Beynəlxalq Hava Limanı",
                             NameEn = "Queen Alia International Airport",
-                            NameRu = "Международный аэропорт имени короля Хусейна"
+                            NameRu = "Международный аэропорт имени короля Хусейна",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1568,7 +1636,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Ливан",
                             NameAz = "Rafik Hariri Beynəlxalq Hava Limanı",
                             NameEn = "Rafic Hariri International Airport",
-                            NameRu = "Международный аэропорт имени Рафика Харири"
+                            NameRu = "Международный аэропорт имени Рафика Харири",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1582,7 +1651,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Израиль",
                             NameAz = "Ben Qurion Beynəlxalq Hava Limanı",
                             NameEn = "Ben Gurion International Airport",
-                            NameRu = "Международный аэропорт Бен-Гурион"
+                            NameRu = "Международный аэропорт Бен-Гурион",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1596,7 +1666,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Марокко",
                             NameAz = "Məhəmməd V Beynəlxalq Hava Limanı",
                             NameEn = "Mohammed V International Airport",
-                            NameRu = "Международный аэропорт имени Мухаммеда V"
+                            NameRu = "Международный аэропорт имени Мухаммеда V",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1610,7 +1681,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Алжир",
                             NameAz = "Hüari Bumedien Hava Limanı",
                             NameEn = "Houari Boumediene Airport",
-                            NameRu = "Аэропорт имени Хуари Бумедьена"
+                            NameRu = "Аэропорт имени Хуари Бумедьена",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1624,7 +1696,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Великобритания",
                             NameAz = "Edinburq Hava Limanı",
                             NameEn = "Edinburgh Airport",
-                            NameRu = "Аэропорт Эдинбург"
+                            NameRu = "Аэропорт Эдинбург",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1638,7 +1711,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Великобритания",
                             NameAz = "Mançester Hava Limanı",
                             NameEn = "Manchester Airport",
-                            NameRu = "Аэропорт Манчестер"
+                            NameRu = "Аэропорт Манчестер",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1652,7 +1726,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Великобритания",
                             NameAz = "Qlazqo Hava Limanı",
                             NameEn = "Glasgow Airport",
-                            NameRu = "Аэропорт Глазго"
+                            NameRu = "Аэропорт Глазго",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1666,7 +1741,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Швейцария",
                             NameAz = "Sürix Hava Limanı",
                             NameEn = "Zurich Airport",
-                            NameRu = "Цюрихский аэропорт"
+                            NameRu = "Цюрихский аэропорт",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1680,7 +1756,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Швеция",
                             NameAz = "Stokholm Arlanda Hava Limanı",
                             NameEn = "Stockholm Arlanda Airport",
-                            NameRu = "Аэропорт Стокгольм Арланда"
+                            NameRu = "Аэропорт Стокгольм Арланда",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1694,7 +1771,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Норвегия",
                             NameAz = "Oslo Qardermoen Hava Limanı",
                             NameEn = "Oslo Gardermoen Airport",
-                            NameRu = "Аэропорт Осло Гардермуэн"
+                            NameRu = "Аэропорт Осло Гардермуэн",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1708,7 +1786,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Финляндия",
                             NameAz = "Helsinki-Vantaa Hava Limanı",
                             NameEn = "Helsinki-Vantaa Airport",
-                            NameRu = "Аэропорт Хельсинки-Вантаа"
+                            NameRu = "Аэропорт Хельсинки-Вантаа",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1722,7 +1801,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "США",
                             NameAz = "Vaşinqton Dulles Beynəlxalq Hava Limanı",
                             NameEn = "Washington Dulles International Airport",
-                            NameRu = "Международный аэропорт Вашингтон Даллес"
+                            NameRu = "Международный аэропорт Вашингтон Даллес",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1736,7 +1816,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "США",
                             NameAz = "San-Fransisko Beynəlxalq Hava Limanı",
                             NameEn = "San Francisco International Airport",
-                            NameRu = "Международный аэропорт Сан-Франциско"
+                            NameRu = "Международный аэропорт Сан-Франциско",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1750,7 +1831,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Южная Корея",
                             NameAz = "İnçon Beynəlxalq Hava Limanı",
                             NameEn = "Incheon International Airport",
-                            NameRu = "Международный аэропорт Инчхон"
+                            NameRu = "Международный аэропорт Инчхон",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1764,7 +1846,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Китай",
                             NameAz = "Pekin Kapital Beynəlxalq Hava Limanı",
                             NameEn = "Beijing Capital International Airport",
-                            NameRu = "Международный аэропорт Пекин Столичный"
+                            NameRu = "Международный аэропорт Пекин Столичный",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1778,7 +1861,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Великобритания",
                             NameAz = "Qetvikk Hava Limanı",
                             NameEn = "Gatwick Airport",
-                            NameRu = "Аэропорт Гатвик"
+                            NameRu = "Аэропорт Гатвик",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1792,7 +1876,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Франция",
                             NameAz = "Orli Hava Limanı",
                             NameEn = "Orly Airport",
-                            NameRu = "Аэропорт Орли"
+                            NameRu = "Аэропорт Орли",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1806,7 +1891,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Италия",
                             NameAz = "Milan Malpensa Hava Limanı",
                             NameEn = "Milan Malpensa Airport",
-                            NameRu = "Аэропорт Милан Мальпенса"
+                            NameRu = "Аэропорт Милан Мальпенса",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1820,7 +1906,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Италия",
                             NameAz = "Milan Linate Hava Limanı",
                             NameEn = "Milan Linate Airport",
-                            NameRu = "Аэропорт Милан Линате"
+                            NameRu = "Аэропорт Милан Линате",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1834,7 +1921,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Италия",
                             NameAz = "Venesiya Marko Polo Hava Limanı",
                             NameEn = "Venice Marco Polo Airport",
-                            NameRu = "Аэропорт Венеция Марко Поло"
+                            NameRu = "Аэропорт Венеция Марко Поло",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1848,7 +1936,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Италия",
                             NameAz = "Neapol Beynəlxalq Hava Limanı",
                             NameEn = "Naples International Airport",
-                            NameRu = "Международный аэропорт Неаполь"
+                            NameRu = "Международный аэропорт Неаполь",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1862,7 +1951,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Швейцария",
                             NameAz = "Cenevrə Hava Limanı",
                             NameEn = "Geneva Airport",
-                            NameRu = "Аэропорт Женева"
+                            NameRu = "Аэропорт Женева",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1876,7 +1966,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Швейцария",
                             NameAz = "Bazel-Miluz-Frayburq Hava Limanı",
                             NameEn = "EuroAirport Basel-Mulhouse-Freiburg",
-                            NameRu = "Аэропорт Базель-Мюлуз-Фрайбург"
+                            NameRu = "Аэропорт Базель-Мюлуз-Фрайбург",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1890,7 +1981,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "США",
                             NameAz = "Mayami Beynəlxalq Hava Limanı",
                             NameEn = "Miami International Airport",
-                            NameRu = "Международный аэропорт Майами"
+                            NameRu = "Международный аэропорт Майами",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1904,7 +1996,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "США",
                             NameAz = "Hartsfild-Cekson Atlanta Beynəlxalq Hava Limanı",
                             NameEn = "Hartsfield-Jackson Atlanta International Airport",
-                            NameRu = "Международный аэропорт Хартсфилд-Джексон Атланта"
+                            NameRu = "Международный аэропорт Хартсфилд-Джексон Атланта",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1918,7 +2011,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "США",
                             NameAz = "Dallas/Fort Uort Beynəlxalq Hava Limanı",
                             NameEn = "Dallas/Fort Worth International Airport",
-                            NameRu = "Международный аэропорт Даллас/Форт-Уэрт"
+                            NameRu = "Международный аэропорт Даллас/Форт-Уэрт",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1932,7 +2026,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "США",
                             NameAz = "Sietl-Takoma Beynəlxalq Hava Limanı",
                             NameEn = "Seattle-Tacoma International Airport",
-                            NameRu = "Международный аэропорт Сиэтл-Такома"
+                            NameRu = "Международный аэропорт Сиэтл-Такома",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1946,7 +2041,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "США",
                             NameAz = "Harri Rid Beynəlxalq Hava Limanı",
                             NameEn = "Harry Reid International Airport",
-                            NameRu = "Международный аэропорт Гарри Рида"
+                            NameRu = "Международный аэропорт Гарри Рида",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1960,7 +2056,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Канада",
                             NameAz = "Vankuver Beynəlxalq Hava Limanı",
                             NameEn = "Vancouver International Airport",
-                            NameRu = "Международный аэропорт Ванкувер"
+                            NameRu = "Международный аэропорт Ванкувер",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1974,7 +2071,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Канада",
                             NameAz = "Montreal-Pyer Eliot Trüdo Beynəlxalq Hava Limanı",
                             NameEn = "Montreal-Pierre Elliott Trudeau International Airport",
-                            NameRu = "Международный аэропорт Монреаль-Трюдо"
+                            NameRu = "Международный аэропорт Монреаль-Трюдо",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -1988,7 +2086,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Бразилия",
                             NameAz = "San-Paulu-Quarulos Beynəlxalq Hava Limanı",
                             NameEn = "Sao Paulo-Guarulhos International Airport",
-                            NameRu = "Международный аэропорт Сан-Паулу-Гуарульос"
+                            NameRu = "Международный аэропорт Сан-Паулу-Гуарульос",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -2002,7 +2101,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Бразилия",
                             NameAz = "Rio-de-Janeyro-Qaleao Beynəlxalq Hava Limanı",
                             NameEn = "Rio de Janeiro-Galeao International Airport",
-                            NameRu = "Международный аэропорт Рио-де-Жанейро-Галеан"
+                            NameRu = "Международный аэропорт Рио-де-Жанейро-Галеан",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -2016,7 +2116,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Мексика",
                             NameAz = "Meksiko Siti Beynəlxalq Hava Limanı",
                             NameEn = "Mexico City International Airport",
-                            NameRu = "Международный аэропорт Мехико"
+                            NameRu = "Международный аэропорт Мехико",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -2030,7 +2131,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Чили",
                             NameAz = "Arturo Merino Benitez Beynəlxalq Hava Limanı",
                             NameEn = "Arturo Merino Benitez International Airport",
-                            NameRu = "Международный аэропорт Артуро Мерино Бенитес"
+                            NameRu = "Международный аэропорт Артуро Мерино Бенитес",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -2044,7 +2146,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Аргентина",
                             NameAz = "Ministro Pistarini Beynəlxalq Hava Limanı",
                             NameEn = "Ministro Pistarini International Airport",
-                            NameRu = "Международный аэропорт Министро Пистарини"
+                            NameRu = "Международный аэропорт Министро Пистарини",
+                            TimeZoneId = "UTC"
                         },
                         new
                         {
@@ -2058,7 +2161,8 @@ namespace Eiphorus.Infrastructure.Migrations
                             CountryRu = "Колумбия",
                             NameAz = "El Dorado Beynəlxalq Hava Limanı",
                             NameEn = "El Dorado International Airport",
-                            NameRu = "Международный аэропорт Эльдорадо"
+                            NameRu = "Международный аэропорт Эльдорадо",
+                            TimeZoneId = "UTC"
                         });
                 });
 
@@ -2139,6 +2243,10 @@ namespace Eiphorus.Infrastructure.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("PasswordHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneCountryCode")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhoneNumber")
@@ -2224,11 +2332,16 @@ namespace Eiphorus.Infrastructure.Migrations
                         .HasColumnType("date");
 
                     b.Property<string>("SelectedSeat")
-                        .HasMaxLength(5)
-                        .HasColumnType("nvarchar(5)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int?>("SelectedSeatType")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("SeatExtraTotal")
+                        .HasPrecision(10, 2)
+                        .HasDefaultValue(0m)
+                        .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -2259,6 +2372,57 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.ToTable("Bookings");
                 });
 
+            modelBuilder.Entity("Eiphorus.Domain.Entities.PaymentTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PaymentIntentId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TransactionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("PaymentIntentId")
+                        .IsUnique();
+
+                    b.ToTable("PaymentTransactions");
+                });
+
             modelBuilder.Entity("Eiphorus.Domain.Entities.BookingExtra", b =>
                 {
                     b.Property<int>("Id")
@@ -2274,6 +2438,7 @@ namespace Eiphorus.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("PassengerIndex")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(0);
 
@@ -2282,6 +2447,7 @@ namespace Eiphorus.Infrastructure.Migrations
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("Quantity")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(1);
 
@@ -2292,6 +2458,51 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.HasIndex("ExtraOptionId");
 
                     b.ToTable("BookingExtras");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.CabinPassengerReservation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CabinClass")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FlightId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PassengerCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FlightId", "CabinClass", "ExpiresAtUtc");
+
+                    b.HasIndex("FlightId", "CabinClass", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CabinPassengerReservations_Active")
+                        .HasFilter("[IsConfirmed] = 0");
+
+                    b.ToTable("CabinPassengerReservations");
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.ChatConversation", b =>
@@ -2813,7 +3024,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 2,
                             ArrivalTime = new TimeOnly(11, 30, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7260),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 1,
                             DepartureTime = new TimeOnly(9, 0, 0),
@@ -2840,7 +3051,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 2,
                             ArrivalTime = new TimeOnly(10, 30, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7387),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 1,
                             DepartureTime = new TimeOnly(9, 0, 0),
@@ -2852,18 +3063,18 @@ namespace Eiphorus.Infrastructure.Migrations
                             PriceBusiness = 370m,
                             PriceCurrency = "USD",
                             PriceEconomy = 130m,
+                            ReturnArrivalAirportId = 1,
+                            ReturnArrivalTime = new TimeOnly(16, 30, 0),
+                            ReturnDepartureAirportId = 2,
+                            ReturnDepartureTime = new TimeOnly(13, 0, 0),
+                            ReturnDurationMinutes = 150,
+                            ReturnFlightDate = new DateOnly(2026, 8, 27),
                             RouteFrom = "GYD",
                             RouteTo = "IST",
                             Status = 0,
                             Stops = 0,
                             TotalSeats = 0,
-                            TripType = 1,
-                            ReturnFlightDate = new DateOnly(2026, 8, 27),
-                            ReturnDepartureTime = new TimeOnly(13, 0, 0),
-                            ReturnArrivalTime = new TimeOnly(16, 30, 0),
-                            ReturnDurationMinutes = 150,
-                            ReturnDepartureAirportId = 2,
-                            ReturnArrivalAirportId = 1
+                            TripType = 1
                         },
                         new
                         {
@@ -2873,7 +3084,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 10,
                             ArrivalTime = new TimeOnly(13, 15, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7404),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 4,
                             DepartureTime = new TimeOnly(8, 30, 0),
@@ -2886,18 +3097,18 @@ namespace Eiphorus.Infrastructure.Migrations
                             PriceCurrency = "USD",
                             PriceEconomy = 450m,
                             PriceFirst = 2500m,
+                            ReturnArrivalAirportId = 4,
+                            ReturnArrivalTime = new TimeOnly(20, 45, 0),
+                            ReturnDepartureAirportId = 10,
+                            ReturnDepartureTime = new TimeOnly(10, 0, 0),
+                            ReturnDurationMinutes = 465,
+                            ReturnFlightDate = new DateOnly(2026, 9, 1),
                             RouteFrom = "DXB",
                             RouteTo = "LHR",
                             Status = 0,
                             Stops = 0,
                             TotalSeats = 0,
-                            TripType = 1,
-                            ReturnFlightDate = new DateOnly(2026, 9, 1),
-                            ReturnDepartureTime = new TimeOnly(10, 0, 0),
-                            ReturnArrivalTime = new TimeOnly(20, 45, 0),
-                            ReturnDurationMinutes = 465,
-                            ReturnDepartureAirportId = 10,
-                            ReturnArrivalAirportId = 4
+                            TripType = 1
                         },
                         new
                         {
@@ -2907,7 +3118,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 5,
                             ArrivalTime = new TimeOnly(11, 10, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7417),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 4,
                             DepartureTime = new TimeOnly(10, 0, 0),
@@ -2934,7 +3145,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 15,
                             ArrivalTime = new TimeOnly(13, 20, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7424),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 2,
                             DepartureTime = new TimeOnly(9, 30, 0),
@@ -2962,7 +3173,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 7,
                             ArrivalTime = new TimeOnly(12, 15, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 7, 30, 0, 0, 1, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7432),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 10,
                             DepartureTime = new TimeOnly(9, 45, 0),
@@ -3175,6 +3386,13 @@ namespace Eiphorus.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CabinClass")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasDefaultValue("Economy");
+
                     b.Property<string>("ConnectionId")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -3212,6 +3430,11 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.HasIndex("SeatId");
 
                     b.HasIndex("FlightId", "ExpiresAtUtc");
+
+                    b.HasIndex("FlightId", "SeatId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_SeatHolds_FlightId_SeatId_Active")
+                        .HasFilter("[IsConfirmed] = 0");
 
                     b.ToTable("SeatHolds");
                 });
@@ -3459,6 +3682,17 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Eiphorus.Domain.Entities.PaymentTransaction", b =>
+                {
+                    b.HasOne("Eiphorus.Domain.Entities.Booking", "Booking")
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
             modelBuilder.Entity("Eiphorus.Domain.Entities.BookingExtra", b =>
                 {
                     b.HasOne("Eiphorus.Domain.Entities.Booking", "Booking")
@@ -3476,6 +3710,17 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Navigation("Booking");
 
                     b.Navigation("ExtraOption");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.CabinPassengerReservation", b =>
+                {
+                    b.HasOne("Eiphorus.Domain.Entities.Flight", "Flight")
+                        .WithMany()
+                        .HasForeignKey("FlightId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Flight");
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.ChatConversation", b =>
@@ -3519,6 +3764,11 @@ namespace Eiphorus.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Eiphorus.Domain.Entities.FlightSchedule", "FlightSchedule")
+                        .WithMany("GeneratedFlights")
+                        .HasForeignKey("FlightScheduleId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Eiphorus.Domain.Entities.Airport", "ReturnArrivalAirport")
                         .WithMany()
                         .HasForeignKey("ReturnArrivalAirportId")
@@ -3528,11 +3778,6 @@ namespace Eiphorus.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("ReturnDepartureAirportId")
                         .OnDelete(DeleteBehavior.NoAction);
-
-                    b.HasOne("Eiphorus.Domain.Entities.FlightSchedule", "FlightSchedule")
-                        .WithMany("GeneratedFlights")
-                        .HasForeignKey("FlightScheduleId")
-                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Aircraft");
 

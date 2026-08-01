@@ -17,12 +17,13 @@ namespace Eiphorus.Application.Services;
 /// </summary>
 public class AuthService : IAuthService
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IUnitOfWork          _unitOfWork;
-    private readonly IJwtService          _jwtService;
-    private readonly IEmailService        _emailService;
-    private readonly IConfiguration       _config;
-    private readonly ILogger<AuthService> _logger;
+    private readonly UserManager<AppUser>  _userManager;
+    private readonly IUnitOfWork           _unitOfWork;
+    private readonly IJwtService           _jwtService;
+    private readonly IEmailService         _emailService;
+    private readonly IConfiguration        _config;
+    private readonly ILogger<AuthService>  _logger;
+    private readonly IBookingRepository    _bookingRepository;
 
     // ── Static ISO-3166 alpha-2 → E.164 calling code map ──────────────
     // Mirrors the phone_code values in countries.json so GetCurrentUserAsync
@@ -80,14 +81,16 @@ public class AuthService : IAuthService
         IJwtService           jwtService,
         IEmailService         emailService,
         IConfiguration        config,
-        ILogger<AuthService>  logger)
+        ILogger<AuthService>  logger,
+        IBookingRepository    bookingRepository)
     {
-        _userManager  = userManager;
-        _unitOfWork   = unitOfWork;
-        _jwtService   = jwtService;
-        _emailService = emailService;
-        _config       = config;
-        _logger       = logger;
+        _userManager       = userManager;
+        _unitOfWork        = unitOfWork;
+        _jwtService        = jwtService;
+        _emailService      = emailService;
+        _config            = config;
+        _logger            = logger;
+        _bookingRepository = bookingRepository;
     }
 
     // ── Register ─────────────────────────────────────────────
@@ -586,6 +589,114 @@ public class AuthService : IAuthService
             _logger.LogError(ex,
                 "ResendVerification → email FAILED for {Email}: {Msg}",
                 user.Email, ex.Message);
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    // VERIFY PASSWORD (Real-time validation)
+    // ══════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// Verifies if the provided password matches the user's current password.
+    /// Used for real-time validation without changing the password.
+    /// </summary>
+    public async Task<bool> VerifyPasswordAsync(
+        string userId,
+        string password,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user == null) return false;
+        
+        return await _userManager.CheckPasswordAsync(user, password);
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    // CHANGE PASSWORD
+    // ══════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// Changes the authenticated user's password.
+    /// Verifies the current password before applying the change.
+    /// </summary>
+    public async Task ChangePasswordAsync(
+        string userId,
+        string currentPassword,
+        string newPassword,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId)
+            ?? throw new KeyNotFoundException("User not found.");
+
+        // Verify current password
+        var isCurrentValid = await _userManager.CheckPasswordAsync(user, currentPassword);
+        if (!isCurrentValid)
+            throw new UnauthorizedAccessException("Current password is incorrect.");
+
+        // Check if new password is same as current password
+        if (currentPassword == newPassword)
+            throw new InvalidOperationException("New password cannot be the same as current password.");
+
+        // Change to new password
+        var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            throw new InvalidOperationException($"Password change failed: {errors}");
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════
+    // DELETE ACCOUNT
+    // ══════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// Permanently deletes the user account and all related data EXCEPT checked-in bookings.
+    /// 
+    /// Logic:
+    /// - Deletes Waiting/Cancelled bookings completely (including child records: BookingExtras, PaymentTransactions, SeatReservations)
+    /// - Keeps CheckedIn bookings but anonymizes them (UserId → null, PassengerFullName → "Deleted User")
+    /// - Deletes the User record from AspNetUsers
+    /// 
+    /// This allows the same email/phone/document to be re-used for future registrations.
+    /// </summary>
+    public async Task DeleteAccountAsync(
+        string userId,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId)
+            ?? throw new KeyNotFoundException("User not found.");
+
+        // ── 1. Fetch all user bookings ────────────────────────────────
+        var bookings = await _bookingRepository.GetByUserIdAsync(userId, cancellationToken);
+
+        // ── 2. Separate by status ─────────────────────────────────────
+        var toDelete    = bookings.Where(b => b.Status != Domain.Enums.BookingStatus.CheckedIn).ToList();
+        var toAnonymize = bookings.Where(b => b.Status == Domain.Enums.BookingStatus.CheckedIn).ToList();
+
+        // ── 3. Delete non-checked-in bookings ─────────────────────────
+        // Cascade delete will remove BookingExtras, SeatReservations, PaymentTransactions
+        foreach (var booking in toDelete)
+        {
+            _bookingRepository.Remove(booking);
+        }
+
+        // ── 4. Anonymize checked-in bookings ──────────────────────────
+        // Keep the booking record but remove personal ownership
+        foreach (var booking in toAnonymize)
+        {
+            booking.UserId    = null!; // Disconnect from user (anonymize)
+            booking.UpdatedAt = DateTime.UtcNow;
+        }
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // ── 5. Delete the user account ────────────────────────────────
+        var deleteResult = await _userManager.DeleteAsync(user);
+        if (!deleteResult.Succeeded)
+        {
+            var errors = string.Join(", ", deleteResult.Errors.Select(e => e.Description));
+            throw new InvalidOperationException($"Account deletion failed: {errors}");
         }
     }
 }

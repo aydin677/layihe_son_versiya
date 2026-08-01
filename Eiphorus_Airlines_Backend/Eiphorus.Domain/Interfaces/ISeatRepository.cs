@@ -23,8 +23,23 @@ public interface ISeatRepository : IRepository<Seat>
         int flightId,
         CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Look up a seat by flight + code only (no cabin filter).
+    /// Warning: returns the first match — ambiguous when the same code exists
+    /// in multiple cabin classes. Prefer the overload that accepts CabinClass.
+    /// </summary>
     Task<Seat?> GetSeatByCodeAsync(
         int flightId,
+        string seatCode,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Look up a seat by flight + cabin class + code.
+    /// Use this wherever cabin is known to avoid returning the wrong row.
+    /// </summary>
+    Task<Seat?> GetSeatByCodeAsync(
+        int flightId,
+        CabinClass cabinClass,
         string seatCode,
         CancellationToken cancellationToken = default);
 }

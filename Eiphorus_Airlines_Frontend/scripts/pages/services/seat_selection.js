@@ -91,9 +91,19 @@ let cabinData    = null;
 // Available seats are simply absent from this map.
 let seatStatuses = {};
 
+// seatCode → numeric DB id, populated by loadSeatStatuses().
+// Used by renderSeatMap to stamp data-seat-id on each element so
+// handleSeatClick can read the id without a second API call.
+let seatIdMap = {};
+
 // Current user's selections — Set of seat codes e.g. {"1A", "3C"}
 // Kept for backward compatibility with all existing code that reads this set.
 const selectedSeats = new Set();
+
+// seatCode → { seatId, seatCode, cabinClass }
+// Parallel to selectedSeats — stores the full seat object from the backend
+// so checkout can use the correct DB id without a second lookup.
+const selectedSeatObjects = new Map();
 
 // ── Per-passenger seat assignment ─────────────────────────────────────
 // passengerSeatMap: array of { passengerNumber (1-based), seatNumber (null | string) }
@@ -108,11 +118,10 @@ for (let i = 0; i < requiredSeats; i++) {
 let activePassengerIndex = 0;
 
 // Restore previous per-passenger assignments from localStorage when the
-// user navigates back from extras.  Falls back to restoring the flat
-// selectedSeats array for backward compat with old booking shapes.
+// user navigates back from extras.
 (function restorePreviousAssignments() {
     if (booking.passengerSeatAssignments && booking.passengerSeatAssignments.length > 0) {
-        // New shape: [{ passengerNumber, seatNumber }]
+        // Shape: [{ passengerNumber, seatNumber }] — seatNumber is a seat code string
         booking.passengerSeatAssignments.forEach((entry, i) => {
             if (i < passengerSeatMap.length && entry.seatNumber) {
                 passengerSeatMap[i].seatNumber = entry.seatNumber;
@@ -120,11 +129,17 @@ let activePassengerIndex = 0;
             }
         });
     } else if (booking.selectedSeats && booking.selectedSeats.length > 0) {
-        // Legacy flat array — assign seats to passengers in order
-        booking.selectedSeats.forEach((code, i) => {
-            if (i < passengerSeatMap.length) {
-                passengerSeatMap[i].seatNumber = code;
-                selectedSeats.add(code);
+        // New shape: [{ seatId, seatCode, cabinClass }]
+        // Legacy shape: ["3D", "1A"] — plain strings, kept for old bookings
+        booking.selectedSeats.forEach((item, i) => {
+            if (i >= passengerSeatMap.length) return;
+            const code = (typeof item === "object") ? item.seatCode : item;
+            if (!code) return;
+            passengerSeatMap[i].seatNumber = code;
+            selectedSeats.add(code);
+            // Restore the full object if available
+            if (typeof item === "object" && item.seatId) {
+                selectedSeatObjects.set(code, item);
             }
         });
     }
@@ -208,28 +223,42 @@ async function loadSeatStatuses() {
         if (res && res.ok) {
             const seats = await res.json();
 
-            const map = {};
+            const map    = {};
+            const idMap  = {};
             // Track which seats the server says are owned by the current user.
             // Clear selectedSeats first so the server response is the single
             // source of truth — do not rely on potentially stale localStorage.
             selectedSeats.clear();
+            selectedSeatObjects.clear();
 
             seats.forEach(s => {
                 // Handle both camelCase (JsonNamingPolicy) and PascalCase
+                const id     = s.id                  ?? s.Id                  ?? null;
                 const code   = s.seatCode            ?? s.SeatCode            ?? "";
                 const status = s.status              ?? s.Status              ?? "available";
+                const cabin  = s.cabinClass          ?? s.CabinClass          ?? booking.cabinClass;
                 const owned  = s.isOwnedByCurrentUser ?? s.IsOwnedByCurrentUser ?? false;
 
                 if (!code) return;
 
                 if (status !== "available") map[code] = status;
 
+                // Always record id so renderSeatMap can stamp data-seat-id
+                if (id !== null) idMap[code] = id;
+
                 // Seats marked as owned by the current user are added back to
                 // selectedSeats so they render blue and respond to clicks.
-                if (owned) selectedSeats.add(code);
+                if (owned) {
+                    selectedSeats.add(code);
+                    // Store the full object so checkout has the correct DB id
+                    if (id !== null) {
+                        selectedSeatObjects.set(code, { seatId: id, seatCode: code, cabinClass: cabin });
+                    }
+                }
             });
 
             seatStatuses = map;
+            seatIdMap    = idMap;
             return;
         }
         console.warn("[SeatSelection] Seat map API returned non-OK:", res?.status);
@@ -237,6 +266,7 @@ async function loadSeatStatuses() {
         console.warn("[SeatSelection] Seat API unavailable, defaulting all to available:", e);
     }
     seatStatuses = {};
+    seatIdMap    = {};
 }
 
 
@@ -623,6 +653,9 @@ function handleSeatClick(seatEl, code) {
     // Block permanently-occupied seats unconditionally.
     if (status === "occupied") return;
 
+    // Block reserved seats (permanently booked after payment).
+    if (status === "reserved") return;
+
     // Block pending seats held by ANOTHER user.
     if (status === "pending" && !selectedSeats.has(code)) return;
 
@@ -640,8 +673,9 @@ function handleSeatClick(seatEl, code) {
         // ── Deselect: find which passenger owns this seat and clear them ──
         const ownerIdx = passengerSeatMap.findIndex(p => p.seatNumber === code);
 
-        seatEl.classList.remove("selected", "pending", "occupied");
+        seatEl.classList.remove("selected", "pending", "occupied", "reserved");
         selectedSeats.delete(code);
+        selectedSeatObjects.delete(code);
         releaseSeatOnServer(code).catch(e =>
             console.warn("[SeatHub] Release failed:", e));
 
@@ -662,6 +696,17 @@ function handleSeatClick(seatEl, code) {
 
         seatEl.classList.add("selected");
         selectedSeats.add(code);
+
+        // Store the full object: seatId comes from the DOM element (stamped
+        // by renderSeatMap from seatIdMap) or falls back to seatIdMap directly.
+        const seatIdRaw = seatEl.dataset.seatId || seatIdMap[code];
+        const seatId    = seatIdRaw ? Number(seatIdRaw) : null;
+        selectedSeatObjects.set(code, {
+            seatId:    seatId,
+            seatCode:  code,
+            cabinClass: booking.cabinClass
+        });
+
         holdSeatOnServer(code).catch(e =>
             console.warn("[SeatHub] Hold failed:", e));
 
@@ -739,12 +784,15 @@ function renderSeatMap(cabin) {
 
                 // ── Build element ──────────────────────────────────
                 const seatEl = document.createElement("div");
-                seatEl.className       = "seat";
-                seatEl.dataset.code    = code;
-                seatEl.dataset.row     = row;
-                seatEl.dataset.letter  = letter;
+                seatEl.className        = "seat";
+                seatEl.dataset.code     = code;
+                seatEl.dataset.row      = row;
+                seatEl.dataset.letter   = letter;
                 seatEl.dataset.seatType = seatType;
-                seatEl.textContent     = letter;
+                // Stamp the DB id so handleSeatClick can read it without
+                // a second API call. May be empty string if map not yet loaded.
+                seatEl.dataset.seatId   = seatIdMap[code] ?? "";
+                seatEl.textContent      = letter;
 
                 // ── Apply backend-driven status ────────────────────
                 // If this seat is in the current user's own selection, show
@@ -754,7 +802,9 @@ function renderSeatMap(cabin) {
                 const backendStatus = seatStatuses[code];
 
                 if (!selectedSeats.has(code)) {
-                    if (backendStatus === "occupied") {
+                    if (backendStatus === "reserved") {
+                        seatEl.classList.add("reserved");
+                    } else if (backendStatus === "occupied") {
                         seatEl.classList.add("occupied");
                     } else if (backendStatus === "pending") {
                         seatEl.classList.add("pending");
@@ -811,8 +861,14 @@ continueButton.addEventListener("click", e => {
         if (el) seatExtraUsd += SEAT_TYPE_EXTRA[el.dataset.seatType] || 0;
     });
 
-    // ── Backward-compat flat array (check_out.js reads this) ─────────
-    latestBooking.selectedSeats  = Array.from(selectedSeats);
+    // ── selectedSeats: array of { seatId, seatCode, cabinClass } ──────
+    // check_out.js reads seatCode for display and seatId for reservation.
+    latestBooking.selectedSeats  = Array.from(selectedSeats).map(code => {
+        const obj = selectedSeatObjects.get(code);
+        return obj
+            ? { seatId: obj.seatId, seatCode: code, cabinClass: obj.cabinClass }
+            : { seatId: null,       seatCode: code, cabinClass: booking.cabinClass };
+    });
     latestBooking.seatExtraTotal = seatExtraUsd;
 
     // ── New per-passenger assignment (extras.js + check_out.js future) ─

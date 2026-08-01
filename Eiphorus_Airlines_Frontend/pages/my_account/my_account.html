@@ -91,7 +91,18 @@
                 <button class="modal-close" id="closeReservations" aria-label="Close">✕</button>
             </div>
             <div class="modal-body">
-                <div class="reservations-empty">
+                <!-- Tab bar — hidden until bookings load -->
+                <div id="reservationTabBar" class="res-tab-bar" style="display:none;">
+                    <button class="res-tab-btn active" data-tab="waiting"
+                            data-lang="my_account_tab_waiting"></button>
+                    <button class="res-tab-btn" data-tab="checkedin"
+                            data-lang="my_account_tab_checkedin"></button>
+                    <button class="res-tab-btn" data-tab="cancelled"
+                            data-lang="my_account_tab_cancelled"></button>
+                </div>
+                <!-- Per-tab action bar — rendered between tabs and cards by JS -->
+                <div id="tabActionBar" class="tab-action-bar" style="display:none;"></div>
+                <div class="reservations-empty" style="display:none;">
                     <div class="empty-icon">📋</div>
                     <p data-lang="my_account_no_reservations"></p>
                 </div>
@@ -103,14 +114,44 @@
         <!-- PROFILE MODAL -->
         <div class="modal-card" id="profileModal">
             <div class="modal-header">
-                <h2 data-lang="my_account_profile_title"></h2>
+                <h2 data-lang="profile_title"></h2>
                 <button class="modal-close" id="closeProfile" aria-label="Close">✕</button>
             </div>
             <div class="modal-body">
-                <div class="coming-soon">
-                    <div class="coming-soon-icon">🚧</div>
-                    <h3 data-lang="my_account_coming_soon_title"></h3>
-                    <p data-lang="my_account_coming_soon_description"></p>
+                <!-- Profile information displayed as read-only fields -->
+                <div class="profile-info-grid">
+                    <div class="profile-field">
+                        <label data-lang="profile_first_name"></label>
+                        <div class="profile-value" id="profileFirstName">—</div>
+                    </div>
+                    <div class="profile-field">
+                        <label data-lang="profile_last_name"></label>
+                        <div class="profile-value" id="profileLastName">—</div>
+                    </div>
+                    <div class="profile-field">
+                        <label data-lang="profile_email"></label>
+                        <div class="profile-value" id="profileEmail">—</div>
+                    </div>
+                    <div class="profile-field">
+                        <label data-lang="profile_phone"></label>
+                        <div class="profile-value" id="profilePhone">—</div>
+                    </div>
+                    <div class="profile-field">
+                        <label data-lang="profile_birth_date"></label>
+                        <div class="profile-value" id="profileBirthDate">—</div>
+                    </div>
+                    <div class="profile-field">
+                        <label data-lang="profile_citizenship"></label>
+                        <div class="profile-value" id="profileCitizenship">—</div>
+                    </div>
+                    <div class="profile-field">
+                        <label data-lang="profile_document_type"></label>
+                        <div class="profile-value" id="profileDocumentType">—</div>
+                    </div>
+                    <div class="profile-field">
+                        <label data-lang="profile_document_number"></label>
+                        <div class="profile-value" id="profileDocumentNumber">—</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -118,38 +159,98 @@
         <!-- SECURITY MODAL -->
         <div class="modal-card" id="securityModal">
             <div class="modal-header">
-                <h2 data-lang="my_account_security_title"></h2>
+                <h2 data-lang="security_title"></h2>
                 <button class="modal-close" id="closeSecurity" aria-label="Close">✕</button>
             </div>
             <div class="modal-body">
-                <div class="coming-soon">
-                    <div class="coming-soon-icon">🚧</div>
-                    <h3 data-lang="my_account_coming_soon_title"></h3>
-                    <p data-lang="my_account_coming_soon_description"></p>
-                </div>
+                <form class="security-form" id="securityForm">
+                    <div class="form-field">
+                        <label for="currentPassword" data-lang="security_current_password"></label>
+                        <div class="password-wrapper">
+                            <input type="password" id="currentPassword" required autocomplete="current-password">
+                            <button type="button" class="toggle-password" data-target="currentPassword" aria-label="Toggle password visibility">
+                                <img src="../../assets/images/icons/eye-closed.svg" alt="Show" class="eye-icon">
+                            </button>
+                        </div>
+                        <p class="field-error" id="errorCurrentPassword"></p>
+                    </div>
+                    <div class="form-field">
+                        <label for="newPassword" data-lang="security_new_password"></label>
+                        <div class="password-wrapper">
+                            <input type="password" id="newPassword" required autocomplete="new-password" minlength="8">
+                            <button type="button" class="toggle-password" data-target="newPassword" aria-label="Toggle password visibility">
+                                <img src="../../assets/images/icons/eye-closed.svg" alt="Show" class="eye-icon">
+                            </button>
+                        </div>
+                        <!-- Live password requirements checklist -->
+                        <ul class="password-rules" id="newPasswordRules">
+                            <li id="new-rule-length"><span data-lang="rule_min_length"></span></li>
+                            <li id="new-rule-upper"><span data-lang="rule_uppercase"></span></li>
+                            <li id="new-rule-lower"><span data-lang="rule_lowercase"></span></li>
+                            <li id="new-rule-digit"><span data-lang="rule_digit"></span></li>
+                            <li id="new-rule-special"><span data-lang="rule_special"></span></li>
+                        </ul>
+                        <p class="field-error" id="errorNewPassword"></p>
+                    </div>
+                    <div class="form-field">
+                        <label for="confirmNewPassword" data-lang="security_confirm_password"></label>
+                        <div class="password-wrapper">
+                            <input type="password" id="confirmNewPassword" required autocomplete="new-password" minlength="8">
+                            <button type="button" class="toggle-password" data-target="confirmNewPassword" aria-label="Toggle password visibility">
+                                <img src="../../assets/images/icons/eye-closed.svg" alt="Show" class="eye-icon">
+                            </button>
+                        </div>
+                        <p class="field-error" id="errorConfirmPassword"></p>
+                    </div>
+                    <button type="submit" class="security-submit-btn" data-lang="security_submit"></button>
+                </form>
             </div>
         </div>
 
         <!-- DELETE ACCOUNT MODAL -->
         <div class="modal-card" id="deleteModal">
             <div class="modal-header">
-                <h2 data-lang="my_account_delete_title"></h2>
+                <h2 data-lang="delete_title"></h2>
                 <button class="modal-close" id="closeDelete" aria-label="Close">✕</button>
             </div>
             <div class="modal-body">
-                <div class="coming-soon">
-                    <div class="coming-soon-icon">🚧</div>
-                    <h3 data-lang="my_account_coming_soon_title"></h3>
-                    <p data-lang="my_account_coming_soon_description"></p>
+                <div class="delete-warning">
+                    <p data-lang="delete_confirm_message"></p>
+                    <div class="delete-actions">
+                        <button class="delete-btn-danger" id="confirmDeleteBtn" data-lang="delete_confirm_yes"></button>
+                        <button class="delete-btn-cancel" id="cancelDeleteBtn" data-lang="delete_confirm_no"></button>
+                    </div>
                 </div>
             </div>
         </div>
 
     </div>
 
+    <!-- PAGE-LEVEL SUCCESS NOTIFICATION (slides from top) -->
+    <div class="page-notification" id="pageNotification" style="display:none;"></div>
+
+    <!-- CONFIRM OVERLAY — rendered above everything, outside the reservations overlay -->
+    <div class="confirm-overlay" id="confirmOverlay" style="display:none;" aria-modal="true" role="dialog">
+        <div class="confirm-dialog" id="confirmDialog">
+            <p class="confirm-dialog-message" id="confirmMessage"></p>
+            <div class="confirm-dialog-actions">
+                <button class="confirm-btn confirm-btn--yes" id="confirmYes"></button>
+                <button class="confirm-btn confirm-btn--no"  id="confirmNo"></button>
+            </div>
+        </div>
+    </div>
+
     <script src="../../scripts/api.js"></script>
     <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/services/currencyService.js"></script>
+    <script src="../../scripts/components/currencySelector.js"></script>
     <script src="../../scripts/pages/my_account/my_account.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (window.CurrencyService) await CurrencyService.init();
+            if (window.CurrencySelector) CurrencySelector.init();
+        });
+    </script>
 
 </body>
 </html>

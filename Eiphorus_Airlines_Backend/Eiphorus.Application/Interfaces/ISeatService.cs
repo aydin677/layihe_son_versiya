@@ -33,6 +33,7 @@ public interface ISeatService
         int bookingId,
         int seatId,
         string? passengerName = null,
+        string? userId = null,
         CancellationToken cancellationToken = default);
 
     /// <summary>

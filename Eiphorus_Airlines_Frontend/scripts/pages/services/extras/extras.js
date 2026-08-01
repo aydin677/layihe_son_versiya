@@ -259,21 +259,223 @@ function buildQtyStepper(paxIndex) {
     minusBtn.textContent = "−";
     minusBtn.type        = "button";
 
-    const valueEl = document.createElement("span");
+    // Use type="text" with inputmode="numeric" and maxlength="1"
+    const valueEl = document.createElement("input");
+    valueEl.type        = "text";
+    valueEl.inputMode   = "numeric";
     valueEl.className   = "baggage-qty-value";
+    valueEl.maxLength   = 1;
 
     const plusBtn = document.createElement("button");
     plusBtn.className   = "baggage-qty-btn";
     plusBtn.textContent = "+";
     plusBtn.type        = "button";
 
+    // Error message element for invalid input
+    const errorMsg = document.createElement("div");
+    errorMsg.className = "baggage-qty-error";
+    errorMsg.style.display = "none";
+
     function refresh() {
         const qty = pax.baggage?.quantity ?? 1;
-        valueEl.textContent     = qty;
+        valueEl.value           = qty;
         minusBtn.disabled       = qty <= BAG_QTY_MIN;
         plusBtn.disabled        = qty >= BAG_QTY_MAX;
     }
     refresh();
+
+    // Prevent input clicks from bubbling to card (prevents deselection)
+    valueEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+    });
+
+    // Prevent mousedown from bubbling (some browsers trigger this before click)
+    valueEl.addEventListener("mousedown", (e) => {
+        e.stopPropagation();
+    });
+
+    // Block invalid keypresses BEFORE they appear in the input
+    // AND show appropriate validation message
+    valueEl.addEventListener("keydown", (e) => {
+        // Allow navigation keys
+        const allowedKeys = [
+            "Backspace", "Delete", "Tab", 
+            "ArrowLeft", "ArrowRight", "Home", "End"
+        ];
+        
+        if (allowedKeys.includes(e.key)) {
+            // Clear error when navigating
+            errorMsg.style.display = "none";
+            valueEl.classList.remove("invalid");
+            return; // Allow these keys
+        }
+        
+        // Special handling for Enter
+        if (e.key === "Enter") {
+            e.preventDefault();
+            e.stopPropagation();
+            valueEl.blur(); // Trigger blur validation
+            return;
+        }
+        
+        // Only allow keys 1, 2, 3
+        if (e.key === "1" || e.key === "2" || e.key === "3") {
+            // Clear error for valid input
+            errorMsg.style.display = "none";
+            valueEl.classList.remove("invalid");
+            return; // Allow, but input will be limited to 1 character by maxLength
+        }
+        
+        // Check if it's a numeric digit outside range
+        const isNumericDigit = /^[0-9]$/.test(e.key);
+        
+        if (isNumericDigit) {
+            // Numeric digit outside 1-3 range (0, 4, 5, 6, 7, 8, 9)
+            e.preventDefault();
+            const t = window.translations || {};
+            errorMsg.textContent = 
+                t.extras_baggage_qty_range_error || 
+                `Only values between ${BAG_QTY_MIN} and ${BAG_QTY_MAX} are allowed.`;
+            errorMsg.style.display = "block";
+            valueEl.classList.add("invalid");
+            
+            // Auto-hide error after 3 seconds
+            setTimeout(() => {
+                errorMsg.style.display = "none";
+                valueEl.classList.remove("invalid");
+            }, 3000);
+        } else {
+            // Non-numeric character (letters, symbols, etc.)
+            e.preventDefault();
+            const t = window.translations || {};
+            errorMsg.textContent = 
+                t.extras_baggage_qty_numeric_error || 
+                "Only numeric values are allowed.";
+            errorMsg.style.display = "block";
+            valueEl.classList.add("invalid");
+            
+            // Auto-hide error after 3 seconds
+            setTimeout(() => {
+                errorMsg.style.display = "none";
+                valueEl.classList.remove("invalid");
+            }, 3000);
+        }
+    });
+
+    // Additional safeguard: clean input on any change
+    valueEl.addEventListener("input", (e) => {
+        e.stopPropagation();
+        
+        const val = valueEl.value;
+        
+        // Only allow 1, 2, or 3 - remove anything else
+        const cleaned = val.replace(/[^123]/g, '');
+        
+        if (val !== cleaned) {
+            valueEl.value = cleaned;
+        }
+        
+        // Validate the cleaned value
+        if (cleaned === "") {
+            errorMsg.style.display = "none";
+            valueEl.classList.remove("invalid");
+        } else {
+            const num = parseInt(cleaned);
+            
+            if (num >= BAG_QTY_MIN && num <= BAG_QTY_MAX) {
+                // Valid
+                errorMsg.style.display = "none";
+                valueEl.classList.remove("invalid");
+            } else {
+                // Should never happen with maxLength=1 and keydown filtering
+                // but keep as safeguard
+                const t = window.translations || {};
+                errorMsg.textContent = 
+                    t.extras_baggage_qty_error || 
+                    `Only values between ${BAG_QTY_MIN} and ${BAG_QTY_MAX} are allowed.`;
+                errorMsg.style.display = "block";
+                valueEl.classList.add("invalid");
+            }
+        }
+    });
+
+    // Handle paste - only allow if it's exactly "1", "2", or "3"
+    // Show appropriate validation message for rejected pastes
+    valueEl.addEventListener("paste", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const pastedText = (e.clipboardData || window.clipboardData).getData("text");
+        
+        // Only accept if it's exactly "1", "2", or "3"
+        if (pastedText === "1" || pastedText === "2" || pastedText === "3") {
+            valueEl.value = pastedText;
+            
+            // Clear any error
+            errorMsg.style.display = "none";
+            valueEl.classList.remove("invalid");
+            
+            // Trigger input event for validation
+            const inputEvent = new Event("input", { bubbles: false });
+            valueEl.dispatchEvent(inputEvent);
+        } else {
+            // Rejected paste - determine error type
+            const t = window.translations || {};
+            
+            // Check if pasted text is numeric
+            const isNumeric = /^[0-9]+$/.test(pastedText.trim());
+            
+            if (isNumeric) {
+                // Numeric but out of range
+                errorMsg.textContent = 
+                    t.extras_baggage_qty_range_error || 
+                    `Only values between ${BAG_QTY_MIN} and ${BAG_QTY_MAX} are allowed.`;
+            } else {
+                // Non-numeric
+                errorMsg.textContent = 
+                    t.extras_baggage_qty_numeric_error || 
+                    "Only numeric values are allowed.";
+            }
+            
+            errorMsg.style.display = "block";
+            valueEl.classList.add("invalid");
+            
+            // Auto-hide error after 3 seconds
+            setTimeout(() => {
+                errorMsg.style.display = "none";
+                valueEl.classList.remove("invalid");
+            }, 3000);
+        }
+    });
+
+    // Handle blur (when user leaves the input)
+    valueEl.addEventListener("blur", (e) => {
+        e.stopPropagation();
+        
+        if (!pax.baggage) return;
+        
+        const val = valueEl.value.trim();
+        let finalQty = pax.baggage.quantity || 1;
+        
+        if (val !== "") {
+            const num = parseInt(val);
+            
+            if (!isNaN(num) && num >= BAG_QTY_MIN && num <= BAG_QTY_MAX) {
+                finalQty = num;
+            }
+        }
+        
+        // Update and save
+        pax.baggage.quantity = finalQty;
+        refresh();
+        saveBooking();
+        if (window.BookingSession) BookingSession.resetActivity();
+        updateSummary();
+        
+        // Clear any error
+        errorMsg.style.display = "none";
+        valueEl.classList.remove("invalid");
+    });
 
     minusBtn.addEventListener("click", (e) => {
         e.stopPropagation();   // don't bubble to the card's toggle handler
@@ -301,6 +503,7 @@ function buildQtyStepper(paxIndex) {
     controls.appendChild(valueEl);
     controls.appendChild(plusBtn);
     row.appendChild(controls);
+    row.appendChild(errorMsg);
 
     return row;
 }

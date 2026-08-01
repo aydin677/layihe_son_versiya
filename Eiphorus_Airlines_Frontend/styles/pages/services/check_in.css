@@ -16,6 +16,9 @@ html, body {
     background: #ffffff;
 }
 
+/* Generic utility — hides any element regardless of its display type */
+.hidden { display: none !important; }
+
 /* =========================
    LAYOUT
 ========================= */
@@ -361,4 +364,436 @@ html, body {
     .right-panel { padding: 24px; }
     .page-header h1 { font-size: 28px; }
     .bp-grid { grid-template-columns: 1fr; }
+}
+
+/* =========================
+   CANCELLATION & REFUND POLICY
+========================= */
+
+.policy-intro {
+    font-size: 14px;
+    color: #4A5568;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.policy-section-heading {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #0A2342;
+    border-left: 4px solid #E8C905;
+    padding-left: 10px;
+    margin: 18px 0 10px;
+}
+
+.policy-tier {
+    margin-bottom: 12px;
+}
+
+.policy-tier-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0A2342;
+    margin-bottom: 4px;
+}
+
+.policy-tier-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.policy-tier-list li {
+    font-size: 13px;
+    color: #374151;
+    line-height: 1.5;
+    padding-left: 4px;
+}
+
+.policy-tier-list li.policy-ok {
+    color: #155724;
+}
+
+.policy-tier-list li.policy-no {
+    color: #721c24;
+}
+
+.policy-extra-list li {
+    color: #4A5568;
+    padding-left: 14px;
+    position: relative;
+}
+
+.policy-extra-list li::before {
+    content: "–";
+    position: absolute;
+    left: 0;
+    color: #0A2342;
+}
+
+/* =========================
+   CHECK-IN FLOW — NEW PANELS
+========================= */
+
+/* ── State panels (loading / error) ── */
+.checkin-state-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 48px 24px;
+    text-align: center;
+    color: #0A2342;
+    font-size: 15px;
+}
+
+.checkin-state-panel p {
+    margin: 0;
+}
+
+.checkin-loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #E8C905;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: ciSpin .8s linear infinite;
+}
+
+@keyframes ciSpin {
+    to { transform: rotate(360deg); }
+}
+
+.ci-error-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #F8D7DA;
+    color: #721c24;
+    font-size: 24px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ci-error-message {
+    color: #721c24;
+    font-size: 14px;
+    max-width: 360px;
+}
+
+.ci-back-link {
+    color: #0A2342;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* ── Reservation summary card ── */
+.ci-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid #EEF2F8;
+    font-size: 13px;
+}
+
+.ci-summary-row:last-child {
+    border-bottom: none;
+}
+
+.ci-summary-label {
+    color: #6B7A90;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.ci-summary-value {
+    color: #0A2342;
+    font-weight: 700;
+    text-align: right;
+}
+
+.ci-sub-heading {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #0A2342;
+    border-left: 4px solid #E8C905;
+    padding-left: 10px;
+    margin: 18px 0 10px;
+}
+
+/* ── Per-passenger cards ── */
+.ci-passengers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ci-pax-card {
+    background: #F8FAFC;
+    border: 1px solid #E5EAF2;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ci-pax-name {
+    font-weight: 700;
+    color: #0A2342;
+}
+
+.ci-pax-detail {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    color: #374151;
+}
+
+.ci-pax-label {
+    color: #6B7A90;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+/* ── Flight info grid ── */
+.ci-flight-grid {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Acceptance card ── */
+.ci-acceptance-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ci-accept-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #0A2342;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+.ci-accept-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #E8C905;
+    margin-top: 2px;
+    cursor: pointer;
+}
+
+.ci-submit-error {
+    font-size: 13px;
+    color: #721c24;
+    background: #F8D7DA;
+    border: 1px solid #F5C6CB;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin: 0;
+}
+
+/* ── Success panel ── */
+.ci-success-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+    padding: 40px 28px;
+}
+
+.ci-success-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #D4EDDA;
+    color: #155724;
+    font-size: 28px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ci-success-card h2 {
+    color: #0A2342;
+    font-size: 22px;
+    margin: 0;
+}
+
+.ci-success-card p {
+    color: #4A5568;
+    font-size: 14px;
+    max-width: 340px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.ci-success-btn {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    margin-top: 8px;
+}
+
+/* =========================
+   INLINE VALIDATION MESSAGE
+   Replaces the old red-bar ci-submit-error style for
+   the acceptance-required warning. Subtle, non-blocking.
+========================= */
+
+.ci-inline-error {
+    font-size: 13px;
+    color: #721c24;
+    padding: 6px 10px;
+    background: #F8D7DA;
+    border: 1px solid #F5C6CB;
+    border-radius: 6px;
+    margin: 0;
+    animation: ciSlideIn .18s ease;
+}
+
+@keyframes ciSlideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================
+   SUCCESS MODAL OVERLAY
+   Rendered above everything when check-in completes.
+   Background stays visible but blurred.
+========================= */
+
+.ci-success-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 19999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(10, 35, 66, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: ciOverlayIn .2s ease;
+}
+
+@keyframes ciOverlayIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.ci-success-modal {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.3);
+    max-width: 440px;
+    width: 100%;
+    padding: 40px 32px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    text-align: center;
+    animation: ciModalUp .22s ease;
+}
+
+@keyframes ciModalUp {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+.ci-success-img {
+    width: 100px;
+    height: auto;
+    object-fit: contain;
+}
+
+.ci-success-modal-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0A2342;
+    margin: 0;
+}
+
+.ci-success-modal-msg {
+    font-size: 14px;
+    color: #4A5568;
+    line-height: 1.6;
+    max-width: 340px;
+    margin: 0;
+}
+
+.ci-success-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.ci-success-btn-primary {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: #E8C905;
+    color: #0A2342;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: background .18s, color .18s;
+}
+
+.ci-success-btn-primary:hover {
+    background: #0A2342;
+    color: #E8C905;
+}
+
+.ci-success-btn-secondary {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    background: transparent;
+    color: #0A2342;
+    border: 2px solid #D1D5DB;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition: border-color .18s, background .18s;
+}
+
+.ci-success-btn-secondary:hover {
+    border-color: #0A2342;
+    background: #EEF2F8;
+}
+
+@media (max-width: 480px) {
+    .ci-success-modal {
+        padding: 28px 20px 24px;
+    }
 }

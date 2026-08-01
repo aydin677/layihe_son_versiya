@@ -609,6 +609,214 @@ body {
 
 }
 
+/* ── Card number wrapper with brand logo ── */
+.card-number-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.card-number-wrapper input {
+    flex: 1;
+    padding-left: 52px;   /* room for the logo */
+}
+
+.card-brand-logo {
+    display: none;           /* hidden until brand is detected */
+    position: absolute;
+    left: 12px;
+    width: 32px;
+    height: 22px;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* ── Two-column row for expiry + CVV ── */
+.payment-form-row {
+    display: flex;
+    gap: 14px;
+}
+
+.payment-form-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.payment-form-col label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0A2342;
+}
+
+.payment-form-col input {
+    height: 48px;
+    border: 1.5px solid #0A2342;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border .2s;
+    background: #FFFFFF;
+}
+
+.payment-form-col input:focus {
+    border: 2.5px solid #E8C905;
+}
+
+.payment-form-col input.field-error {
+    border: 2px solid #e53935;
+}
+
+/* General payment error shown below the card form */
+.payment-error-general {
+    display: none;
+    color: #e53935;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 4px;
+    margin-bottom: 0;
+    padding: 10px 14px;
+    background: #fff5f5;
+    border: 1px solid #fecdd3;
+    border-radius: 8px;
+}
+
+/* Loading / processing state on the pay button */
+.pay-button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+/* =========================
+   FAKE 3DS AUTHENTICATION MODAL
+   Shown when card 4000 0025 0000 3155 is used.
+   Mimics a real bank authentication step-up screen.
+========================= */
+.fake3ds-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 35, 66, .72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    padding: 24px;
+    animation: successFadeIn .2s ease;
+}
+
+.fake3ds-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    border: 2px solid #E8C905;
+    padding: 36px 32px 28px;
+    max-width: 400px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+    box-shadow: 0 16px 48px rgba(10, 35, 66, .28);
+}
+
+.fake3ds-bank-logo {
+    font-size: 48px;
+    line-height: 1;
+}
+
+.fake3ds-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #0A2342;
+    margin: 0;
+}
+
+.fake3ds-message {
+    font-size: 14px;
+    color: #4A5568;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.fake3ds-actions {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* OTP code input group */
+.fake3ds-otp-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.fake3ds-otp-input {
+    width: 100%;
+    height: 52px;
+    text-align: center;
+    letter-spacing: 6px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #0A2342;
+    border: 2px solid #D1D5DB;
+    border-radius: 10px;
+    outline: none;
+    font-family: inherit;
+    transition: border .2s;
+}
+
+.fake3ds-otp-input:focus {
+    border-color: #E8C905;
+}
+
+.fake3ds-otp-hint {
+    font-size: 12px;
+    color: #9CA3AF;
+    margin: 0;
+}
+
+.fake3ds-btn {
+    flex: 1;
+    height: 48px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+    font-family: inherit;
+}
+
+.fake3ds-btn-approve {
+    background: #0A2342;
+    color: #E8C905;
+}
+
+.fake3ds-btn-approve:hover {
+    background: #E8C905;
+    color: #0A2342;
+}
+
+.fake3ds-btn-cancel {
+    background: transparent;
+    color: #6B7A90;
+    border: 1.5px solid #D1D5DB;
+}
+
+.fake3ds-btn-cancel:hover {
+    border-color: #e53935;
+    color: #e53935;
+}
+
 
 /* =========================
    PAY BUTTON
@@ -1072,6 +1280,131 @@ transform:translateY(-2px);
     flex-direction: column;
     gap: 8px;
     padding-top: 4px;
+}
+
+/* ── Passenger cards ── */
+.success-passengers-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.success-passenger-card {
+    background: #FFFFFF;
+    border: 1.5px solid #E8EDF5;
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.success-pax-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.success-pax-number {
+    font-size: 12px;
+    font-weight: 700;
+    color: #6B7A90;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+}
+
+.success-pax-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0A2342;
+}
+
+.success-pax-detail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.success-pax-label {
+    color: #6B7A90;
+    min-width: 50px;
+}
+
+.success-pax-value {
+    color: #0A2342;
+    font-weight: 600;
+}
+
+.success-pax-extras {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+    border-top: 1px solid #EEF2F8;
+    padding-top: 6px;
+}
+
+.success-pax-extra-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #0A2342;
+}
+
+.success-extra-type {
+    color: #6B7A90;
+    min-width: 80px;
+    font-style: normal;
+}
+
+/* ── Breakdown sections ── */
+.success-breakdown-section {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: #FFFFFF;
+    border: 1px solid #EEF2F8;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.success-breakdown-header {
+    font-size: 12px;
+    font-weight: 700;
+    color: #6B7A90;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.success-breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #0A2342;
+}
+
+.success-extra-kind {
+    font-style: normal;
+    color: #6B7A90;
+}
+
+.success-breakdown-subtotal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0A2342;
+    border-top: 1px dashed #D0D8E4;
+    margin-top: 4px;
+    padding-top: 6px;
 }
 
 .success-price-divider {

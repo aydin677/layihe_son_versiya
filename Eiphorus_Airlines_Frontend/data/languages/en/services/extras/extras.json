@@ -36,6 +36,9 @@
   "extras_passenger_seat_label": "Seat",
   "extras_clear_all": "Clear All",
   "extras_baggage_quantity": "Quantity",
+  "extras_baggage_qty_error": "Only values between 1 and 3 are allowed.",
+  "extras_baggage_qty_range_error": "Only values between 1 and 3 are allowed.",
+  "extras_baggage_qty_numeric_error": "Only numeric values are allowed.",
 
   "extras_bag_0_title": "No extra baggage",
   "extras_bag_0_desc": "Travel with your standard baggage allowance.",

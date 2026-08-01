@@ -27,6 +27,51 @@ public class BookingResponse
     public string  DepartureDate { get; set; } = string.Empty;
     public string? ReturnDate    { get; set; }
 
+    // ── Outbound schedule (times as "HH:mm" strings) ──────────────────
+    public string? DepartureTime    { get; set; }
+    public string? ArrivalTime      { get; set; }
+    /// <summary>Arrival date as "yyyy-MM-dd". May differ from DepartureDate when the
+    /// flight crosses midnight.</summary>
+    public string? ArrivalDate      { get; set; }
+    public int     DurationMinutes  { get; set; }
+    public int     Stops            { get; set; }
+
+    // ── Timezone IDs for outbound (IANA strings, e.g. "Asia/Baku") ──
+    public string? DepartureTimeZoneId { get; set; }
+    public string? ArrivalTimeZoneId   { get; set; }
+
+    // ── Localized city names (language-aware From/To) ────────────────
+    /// <summary>Departure city name in the user's language (Az/En/Ru).</summary>
+    public string? FromAz { get; set; }
+    public string? FromEn { get; set; }
+    public string? FromRu { get; set; }
+    /// <summary>Arrival city name in the user's language (Az/En/Ru).</summary>
+    public string? ToAz   { get; set; }
+    public string? ToEn   { get; set; }
+    public string? ToRu   { get; set; }
+
+    // ── Return-leg schedule (round-trip only) ────────────────────────
+    public string? ReturnDepartureTime   { get; set; }
+    public string? ReturnArrivalTime     { get; set; }
+    public string? ReturnArrivalDate     { get; set; }
+    public int?    ReturnDurationMinutes { get; set; }
+    /// <summary>Return-leg departure airport IATA code (e.g. "IST").</summary>
+    public string? ReturnFrom            { get; set; }
+    /// <summary>Return-leg arrival airport IATA code (e.g. "GYD").</summary>
+    public string? ReturnTo              { get; set; }
+
+    // ── Timezone IDs for return leg ──────────────────────────────────
+    public string? ReturnDepartureTimeZoneId { get; set; }
+    public string? ReturnArrivalTimeZoneId   { get; set; }
+
+    // ── Localized return-leg city names ──────────────────────────────
+    public string? ReturnFromAz { get; set; }
+    public string? ReturnFromEn { get; set; }
+    public string? ReturnFromRu { get; set; }
+    public string? ReturnToAz   { get; set; }
+    public string? ReturnToEn   { get; set; }
+    public string? ReturnToRu   { get; set; }
+
     // Seat
     public string? SelectedSeat     { get; set; }
     public string? SelectedSeatType { get; set; }
@@ -48,9 +93,11 @@ public class BookingResponse
     public BookingExtraDto? Assistance { get; set; }
 
     // Prices (all USD)
-    public decimal TicketPrice  { get; set; }
-    public decimal ExtrasTotal  { get; set; }
-    public decimal GrandTotal   { get; set; }
+    public decimal TicketPrice    { get; set; }
+    /// <summary>Seat-type surcharge total (USD). 0 when no seat surcharge.</summary>
+    public decimal SeatExtraTotal { get; set; }
+    public decimal ExtrasTotal    { get; set; }
+    public decimal GrandTotal     { get; set; }
 
     public DateTime CreatedAt { get; set; }
 }
@@ -61,6 +108,13 @@ public class BookingResponse
 public class PassengerExtrasResponse
 {
     public int PassengerIndex { get; set; }
+
+    /// <summary>
+    /// Full name of this passenger, sourced from SeatReservation.PassengerName
+    /// (stored at seat reservation time from the checkout passenger form).
+    /// Null/empty when the name was not captured.
+    /// </summary>
+    public string? PassengerName { get; set; }
 
     /// <summary>All baggage selections for this passenger.</summary>
     public List<BookingExtraDto> Baggage    { get; set; } = new();

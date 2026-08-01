@@ -1,23 +1,70 @@
 {
   "my_account_back": "Back",
   "my_account_title": "My Account",
-  "my_account_subtitle": "Manage your account settings and view your reservations",
-
+  "my_account_subtitle": "Account management and reservations",
+  
   "my_account_bookings_title": "My Reservations",
-  "my_account_bookings_description": "Manage your flights",
-  
+  "my_account_bookings_description": "View all your flight reservations",
   "my_account_profile_title": "Profile Information",
-  "my_account_profile_description": "Edit your personal details",
-  
-  "my_account_security_title": "Password & Security",
-  "my_account_security_description": "Manage account security",
-  
+  "my_account_profile_description": "View your personal information",
+  "my_account_security_title": "Password and Security",
+  "my_account_security_description": "Change your password",
   "my_account_delete_title": "Delete My Account",
   "my_account_delete_description": "Permanently delete your account",
-  
   "my_account_open_button": "Open",
-  "my_account_coming_soon": "Coming Soon",
+  
+  "my_account_tab_waiting": "Waiting",
+  "my_account_tab_checkedin": "Checked In",
+  "my_account_tab_cancelled": "Cancelled",
+  "my_account_no_reservations": "No reservations found",
+  
+  "my_account_cancel_all_confirm": "Are you sure you want to cancel all reservations in this section?",
+  "my_account_delete_all_confirm": "Are you sure you want to permanently delete all cancelled reservations?",
+  "my_account_cancel_error": "Some reservations could not be cancelled.",
+  "my_account_delete_error": "Reservation could not be deleted. Please try again.",
   "my_account_coming_soon_title": "Coming Soon",
-  "my_account_coming_soon_description": "This feature is currently under development and will be available soon",
-  "my_account_no_reservations": "You don't have any reservations yet"
+  "my_account_coming_soon_description": "This feature is under development",
+
+  "profile_title": "Profile Information",
+  "profile_first_name": "First Name",
+  "profile_last_name": "Last Name",
+  "profile_email": "Email",
+  "profile_phone": "Phone",
+  "profile_birth_date": "Birth Date",
+  "profile_citizenship": "Citizenship",
+  "profile_document_type": "Document Type",
+  "profile_document_number": "Document Number",
+
+  "security_title": "Password and Security",
+  "security_current_password": "Current Password",
+  "security_new_password": "New Password",
+  "security_confirm_password": "Confirm New Password",
+  "security_submit": "Update Password",
+  "security_success": "Your password has been updated successfully.",
+  "security_error": "Password change failed. Please try again.",
+  "security_current_wrong": "The current password is incorrect.",
+  "security_current_required": "Please enter your current password.",
+  "security_new_required": "Please enter a new password.",
+  "security_confirm_required": "Please confirm your new password.",
+  "security_confirm_prerequisite": "Please enter your new password first.",
+  "security_mismatch": "New passwords do not match.",
+  "security_required": "All fields are required.",
+  "security_same_password": "Your new password cannot be the same as your current password.",
+  "rule_min_length": "Minimum 8 characters",
+  "rule_uppercase": "At least 1 uppercase letter",
+  "rule_lowercase": "At least 1 lowercase letter",
+  "rule_digit": "At least 1 digit",
+  "rule_special": "At least 1 special character (! @ # $ % ^ & * ( ) _ + - =)",
+  "error_password_min_length": "Password must be at least 8 characters long.",
+  "error_password_uppercase": "Password must contain at least 1 uppercase letter.",
+  "error_password_lowercase": "Password must contain at least 1 lowercase letter.",
+  "error_password_digit": "Password must contain at least 1 digit.",
+  "error_password_special": "Password must contain at least 1 special character (!@#$%^&*()-_+=).",
+
+  "delete_title": "Delete My Account",
+  "delete_confirm_message": "Are you sure you want to permanently delete your account? This action cannot be undone.",
+  "delete_confirm_yes": "Yes, delete my account",
+  "delete_confirm_no": "No",
+  "delete_success": "Your account has been successfully deleted.",
+  "delete_error": "Account deletion failed. Please try again."
 }

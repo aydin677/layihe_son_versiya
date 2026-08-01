@@ -36,6 +36,9 @@
   "extras_passenger_seat_label": "Oturacaq",
   "extras_clear_all": "Hamısını Sil",
   "extras_baggage_quantity": "Miqdar",
+  "extras_baggage_qty_error": "Yalnız 1–3 arası seçim edə bilərsiniz.",
+  "extras_baggage_qty_range_error": "Yalnız 1–3 arası dəyər seçə bilərsiniz.",
+  "extras_baggage_qty_numeric_error": "Yalnız rəqəmlər daxil edilə bilər.",
 
   "extras_bag_0_title": "Əlavə baqaj yoxdur",
   "extras_bag_0_desc": "Standart baqaj limiti ilə səfər edin.",

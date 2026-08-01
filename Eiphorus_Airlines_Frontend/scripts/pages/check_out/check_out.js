@@ -63,9 +63,6 @@ const grandTotal    = document.getElementById("grandTotal");
 const payButton     = document.getElementById("payButton");
 
 const cardholderName = document.getElementById("cardholderName");
-const cardNumber     = document.getElementById("cardNumber");
-const cardExpiry     = document.getElementById("cardExpiry");
-const cardCvv        = document.getElementById("cardCvv");
 
 
 /* =========================
@@ -129,215 +126,221 @@ if (cardholderName) {
 
 // ── Card Number ──────────────────────────────────────────────────────
 // Digits only, cap at 16, auto-insert spaces every 4 digits.
-// If the user types a non-digit character → strip it and show the
-// "digits only" message immediately; clear it once the value is clean.
-if (cardNumber) {
-    cardNumber.addEventListener("input", () => {
-        const cursor  = cardNumber.selectionStart;
-        const before  = cardNumber.value;
+/* =========================
+   FAKE PAYMENT GATEWAY
+   ─────────────────────────────────────────────────────────────────────
+   Offline simulator — no external service is contacted.
 
-        // Detect non-digit characters before stripping
-        const hadInvalid = /\D/.test(before.replace(/ /g, ""));
+   Card scenarios (card number → outcome):
+     4242 4242 4242 4242 → success
+     4000 0000 0000 9995 → insufficient_funds
+     4000 0000 0000 0002 → card_declined
+     4000 0025 0000 3155 → requires_3ds  (fake auth modal shown)
+     4000 0000 0000 0069 → expired_card
+     4000 0000 0000 0127 → incorrect_cvc
+     4000 0000 0000 0119 → processing_error
 
-        const spacesBefore = (before.slice(0, cursor).match(/ /g) || []).length;
-        const digits    = before.replace(/\D/g, "").slice(0, 16);
-        const formatted = digits.replace(/(.{4})/g, "$1 ").trim();
+   Maps decline codes to localization keys (AZ / EN / RU):
+========================= */
+const FAKE_PAYMENT_MESSAGES = {
+    "insufficient_funds":  "stripe_error_insufficient_funds",
+    "card_declined":       "stripe_error_card_declined",
+    "generic_decline":     "stripe_error_card_declined",
+    "expired_card":        "stripe_error_expired_card",
+    "incorrect_cvc":       "stripe_error_incorrect_cvc",
+    "processing_error":    "stripe_error_processing_error",
+};
 
-        if (cardNumber.value !== formatted) {
-            cardNumber.value = formatted;
-            const rawCursor = cursor - spacesBefore;
-            const newSpaces = Math.floor(rawCursor / 4);
-            const newPos    = Math.min(rawCursor + newSpaces, formatted.length);
-            cardNumber.setSelectionRange(newPos, newPos);
-        }
+/**
+ * Return a localized message for a decline/error code.
+ * Falls back to the generic payment-failed key.
+ */
+function localizePaymentError(errorCode) {
+    const t      = window.translations || {};
+    const locKey = FAKE_PAYMENT_MESSAGES[errorCode] || "stripe_error_generic";
+    return t[locKey]
+        || t["stripe_error_generic"]
+        || t["check_out_payment_failed"]
+        || "Payment failed. Please try again.";
+}
 
-        const errEl = document.getElementById("errorCardNumber");
-        if (errEl) {
-            if (hadInvalid) {
-                setPayErr(errEl, "error_digits_only");
+/**
+ * Show a payment error in the #paymentError element and re-enable the pay
+ * button.  Also logs the raw detail to the console for debugging.
+ */
+function showPaymentError(message, detail) {
+    const errEl = document.getElementById("paymentError");
+    if (errEl) {
+        errEl.textContent   = message;
+        errEl.style.display = "block";
+    }
+    if (detail) console.warn("[Payment] error detail:", detail);
+    const t = window.translations || {};
+    payButton.disabled    = false;
+    payButton.textContent = t.check_out_pay_button || "Confirm Payment";
+}
+
+/** Clear the payment error element. */
+function clearPaymentError() {
+    const errEl = document.getElementById("paymentError");
+    if (errEl) { errEl.textContent = ""; errEl.style.display = "none"; }
+}
+
+// ── Live card-input formatting, brand detection, and expiry UX ────────
+
+// Card brand logo paths
+const CARD_BRAND_LOGOS = {
+    visa:       "../../assets/images/cards/visa.png",
+    mastercard: "../../assets/images/cards/mastercard.svg",
+};
+
+/**
+ * Detect card brand from leading digit(s).
+ * Returns "visa", "mastercard", or "" (unknown).
+ */
+function detectCardBrand(digits) {
+    if (!digits) return "";
+    if (digits[0] === "4") return "visa";
+    if (digits[0] === "5") return "mastercard";
+    return "";
+}
+
+// Card number — digits only, groups of 4 separated by spaces; live brand detection
+const cardNumberEl = document.getElementById("cardNumber");
+const cardBrandLogo = document.getElementById("cardBrandLogo");
+if (cardNumberEl) {
+    cardNumberEl.addEventListener("input", () => {
+        const raw       = cardNumberEl.value.replace(/\D/g, "").slice(0, 16);
+        const formatted = raw.replace(/(.{4})/g, "$1 ").trim();
+        if (cardNumberEl.value !== formatted) cardNumberEl.value = formatted;
+
+        // Update brand logo
+        if (cardBrandLogo) {
+            const brand = detectCardBrand(raw);
+            if (brand && CARD_BRAND_LOGOS[brand]) {
+                cardBrandLogo.src     = CARD_BRAND_LOGOS[brand];
+                cardBrandLogo.alt     = brand;
+                cardBrandLogo.style.display = "block";
             } else {
-                setPayErr(errEl, null);
+                cardBrandLogo.src     = "";
+                cardBrandLogo.alt     = "";
+                cardBrandLogo.style.display = "none";
             }
         }
     });
 }
 
-// ── Expiry Date ───────────────────────────────────────────────────────
-// Digits only, auto-insert "/" after 2 digits, cap at 5 chars (MM/YY).
-// Backspace through the "/" naturally by deleting digit then separator.
-//
-// Live validation rules:
-//   • As soon as 2 month digits are entered: reject 00 and 13–99 immediately.
-//   • Once the full MM/YY is entered: reject any past or impossible date.
-//   • On blur: run the full check so partial input (e.g. "08/") also shows an error.
+// Expiry — smart MM/YY auto-format:
+//   • Digit 1-9 as first character → prepend 0, append /, move cursor after /
+//   • Digit 0 as first character → wait for second digit
+//   • Two digits 10-12 → append /, move cursor after /
+//   • Two digits 00, 13-99 → show error immediately
+//   • Backspace through the / gracefully
+const cardExpiryEl = document.getElementById("cardExpiry");
+if (cardExpiryEl) {
+    cardExpiryEl.addEventListener("input", () => {
+        const errEl = document.getElementById("errorCardExpiry");
+        // Strip everything non-digit except the slash we insert
+        const raw = cardExpiryEl.value.replace(/[^\d]/g, "").slice(0, 4);
 
-/**
- * Shared expiry validity check.
- * Returns null when valid, or the translation key string when invalid.
- * Used by both the live input handler and validatePaymentFields().
- *
- * Rules:
- *   1. Value must match MM/YY exactly (5 chars, slash in position 2).
- *   2. Month must be 01–12.  00 and 13–99 are rejected.
- *   3. The MM/YY date must not be in the past relative to the current
- *      local month.  A card expiring in the current month is still valid.
- */
-function checkExpiryValid(value) {
-    const match = /^(\d{2})\/(\d{2})$/.exec((value || "").trim());
-    if (!match) return "error_expiry_invalid";
-
-    const mm = parseInt(match[1], 10);
-    const yy = parseInt(match[2], 10);
-
-    // Month must be 01–12 (rejects 00 and 13–99)
-    if (mm < 1 || mm > 12) return "error_expiry_invalid";
-
-    // Not in the past — compare against current local year (2-digit) and month
-    const now      = new Date();
-    const curYear2 = now.getFullYear() % 100;   // e.g. 26 for 2026
-    const curMonth = now.getMonth() + 1;         // 1–12
-
-    if (yy < curYear2) return "error_expiry_invalid";
-    if (yy === curYear2 && mm < curMonth) return "error_expiry_invalid";
-
-    return null;   // valid
-}
-
-if (cardExpiry) {
-    const _expiryErrEl = () => document.getElementById("errorCardExpiry");
-
-    cardExpiry.addEventListener("input", () => {
-        const errEl = _expiryErrEl();
-
-        // ── Reject non-digit characters (the "/" is auto-inserted) ─────
-        const hadInvalid = /[^0-9/]/.test(cardExpiry.value);
-        let raw = cardExpiry.value.replace(/\D/g, "").slice(0, 4);
-
-        if (hadInvalid) {
-            cardExpiry.value = raw.length >= 3
-                ? raw.slice(0, 2) + "/" + raw.slice(2)
-                : raw.length === 2 ? raw + "/" : raw;
-            if (errEl) setPayErr(errEl, "error_digits_only");
-            return;
-        }
-
-        // ── Smart first-month-digit: 2–9 auto-pads with leading zero ──
-        // "2" → "02/", "9" → "09/" (cursor jumps to year part).
-        // "0" or "1" waits for a second digit before completing the month.
-        if (raw.length === 1) {
-            const d = parseInt(raw, 10);
-            if (d >= 2 && d <= 9) {
-                // Auto-complete the month and move to year
-                const padded = "0" + d;
-                cardExpiry.value = padded + "/";
-                if (errEl) setPayErr(errEl, null);
-                return;
-            }
-            // d === 0 or d === 1: wait for the second month digit
-            cardExpiry.value = raw;
+        if (raw.length === 0) {
+            cardExpiryEl.value = "";
             if (errEl) setPayErr(errEl, null);
             return;
         }
 
-        // ── Two month digits entered: validate month ───────────────────
-        if (raw.length >= 2) {
-            const mm = parseInt(raw.slice(0, 2), 10);
-            if (mm < 1 || mm > 12) {
-                // Strip back to first digit so user can correct the month
-                raw = raw.slice(0, 1);
-                cardExpiry.value = raw;
-                if (errEl) setPayErr(errEl, "error_expiry_invalid");
-                return;
-            }
-        }
+        const d1 = parseInt(raw[0], 10);
 
-        // ── First year digit: only "2" is valid ───────────────────────
-        // raw[2] is the first year digit (index 2 of the raw 4-char string).
-        if (raw.length === 3) {
-            const firstYearDigit = parseInt(raw[2], 10);
-            if (firstYearDigit !== 2) {
-                // Reject: keep only the month part, show error
-                raw = raw.slice(0, 2);
-                cardExpiry.value = raw + "/";
-                if (errEl) setPayErr(errEl, "error_expiry_invalid");
-                return;
-            }
-        }
-
-        // ── Auto-format: MM/YY ─────────────────────────────────────────
-        let formatted = raw;
-        if (raw.length >= 3) {
-            formatted = raw.slice(0, 2) + "/" + raw.slice(2);
-        } else if (raw.length === 2) {
-            formatted = raw + "/";
-        }
-        cardExpiry.value = formatted;
-
-        // ── Full date validation once MM/YY is complete ────────────────
-        if (errEl) {
-            if (formatted.length === 5) {
-                setPayErr(errEl, checkExpiryValid(formatted));
+        // ── First digit only (partial month) ─────────────────────────
+        if (raw.length === 1) {
+            if (d1 >= 2 && d1 <= 9) {
+                // 2–9: auto-complete month as 0x and jump to year
+                cardExpiryEl.value = `0${d1}/`;
+                // Push cursor to end (after the slash)
+                setTimeout(() => cardExpiryEl.setSelectionRange(3, 3), 0);
             } else {
-                setPayErr(errEl, null);
+                // 0 or 1: wait for second digit
+                cardExpiryEl.value = raw;
             }
+            if (errEl) setPayErr(errEl, null);
+            return;
+        }
+
+        // ── Two month digits ──────────────────────────────────────────
+        const mm = parseInt(raw.slice(0, 2), 10);
+        if (mm < 1 || mm > 12) {
+            // Invalid month: keep only first digit for correction
+            cardExpiryEl.value = raw[0];
+            if (errEl) setPayErr(errEl, "error_expiry_invalid");
+            return;
+        }
+
+        if (errEl) setPayErr(errEl, null);
+
+        const monthStr = String(mm).padStart(2, "0");
+
+        if (raw.length === 2) {
+            // Month complete — auto-insert slash and position cursor after it
+            cardExpiryEl.value = `${monthStr}/`;
+            setTimeout(() => cardExpiryEl.setSelectionRange(3, 3), 0);
+            return;
+        }
+
+        // ── Year digits (raw[2] and optionally raw[3]) ─────────────────
+        const yearPart = raw.slice(2, 4);
+        cardExpiryEl.value = `${monthStr}/${yearPart}`;
+
+        // ── Validate full date once both year digits are typed ─────────
+        // Uses month-precision: card is valid only when it is at least
+        // 1 month after the current month and at most 20 years (240 months) ahead.
+        if (yearPart.length === 2 && errEl) {
+            const yy  = parseInt(yearPart, 10);
+            const now = new Date();
+            // Expand 2-digit year to full 4-digit year (2000-based)
+            const fullYear  = 2000 + yy;
+            const cardMonths = fullYear * 12 + mm;               // card date as month index
+            const nowMonths  = now.getFullYear() * 12 + (now.getMonth() + 1); // current month index
+
+            let liveKey = null;
+            if (cardMonths < nowMonths + 1) {
+                // Expired or same as current month — must be at least next month
+                liveKey = "error_expiry_invalid";
+            } else if (cardMonths > nowMonths + 240) {
+                // More than 20 years × 12 months = 240 months into the future
+                liveKey = "error_expiry_too_far";
+            }
+            setPayErr(errEl, liveKey);
+            if (liveKey) cardExpiryEl.classList.add("field-error");
+            else         cardExpiryEl.classList.remove("field-error");
         }
     });
 
-    // ── Blur: validate whatever is in the field ────────────────────────
-    // Catches partial entry (e.g. user typed "08/" then tabbed away).
-    cardExpiry.addEventListener("blur", () => {
-        const errEl = _expiryErrEl();
-        if (!errEl) return;
-        const val = cardExpiry.value.trim();
-        if (!val) { setPayErr(errEl, null); return; }   // empty — let submit catch it
-        const key = checkExpiryValid(val);
-        setPayErr(errEl, key);
-        cardExpiry.classList.toggle("field-error", !!key);
-    });
-
-    // On keydown: let Backspace delete the "/" naturally along with the digit
-    cardExpiry.addEventListener("keydown", (e) => {
-        if (e.key === "Backspace" && cardExpiry.value.endsWith("/")) {
-            // Remove the trailing "/" so the next Backspace removes the digit
+    cardExpiryEl.addEventListener("keydown", e => {
+        // Let Backspace delete the slash along with the digit behind it naturally
+        if (e.key === "Backspace" && cardExpiryEl.value.endsWith("/")) {
             e.preventDefault();
-            cardExpiry.value = cardExpiry.value.slice(0, -1);
+            cardExpiryEl.value = cardExpiryEl.value.slice(0, -1);
         }
     });
 }
 
-// ── CVV ───────────────────────────────────────────────────────────────
-// Digits only, max 3.
-// If the user types a non-digit → strip it and show "digits only" immediately.
-if (cardCvv) {
-    cardCvv.addEventListener("input", () => {
-        const raw     = cardCvv.value;
-        const hadInvalid = /\D/.test(raw);
-        const cleaned = raw.replace(/\D/g, "").slice(0, 3);
-        if (cardCvv.value !== cleaned) cardCvv.value = cleaned;
-
-        const errEl = document.getElementById("errorCardCvv");
-        if (errEl) {
-            if (hadInvalid) {
-                setPayErr(errEl, "error_digits_only");
-            } else {
-                setPayErr(errEl, null);
-            }
-        }
+// CVV — digits only, max 3
+const cardCvvEl = document.getElementById("cardCvv");
+if (cardCvvEl) {
+    cardCvvEl.addEventListener("input", () => {
+        const raw = cardCvvEl.value.replace(/\D/g, "").slice(0, 3);
+        if (cardCvvEl.value !== raw) cardCvvEl.value = raw;
     });
 }
-
 
 /* =========================
    PAYMENT FIELD VALIDATION
-   Called from the pay button handler. Returns true when all four fields
-   are valid; false (with inline errors shown) when any field fails.
-   All messages are read from window.translations — no hardcoded strings.
+   Validates all four card fields before the pay button submits.
 ========================= */
 function validatePaymentFields() {
-    const t     = window.translations || {};
-    let   valid = true;
+    const t   = window.translations || {};
+    let valid = true;
 
-    // Helper: get the raw digit string from a formatted value
     const digits = val => (val || "").replace(/\D/g, "");
 
     // ── Cardholder Name ────────────────────────────────────────────────
@@ -374,13 +377,36 @@ function validatePaymentFields() {
         }
     }
 
-    // ── Expiry Date ────────────────────────────────────────────────────
+    // ── Expiry ─────────────────────────────────────────────────────────
     const expEl  = document.getElementById("cardExpiry");
     const expErr = document.getElementById("errorCardExpiry");
     if (expEl && expErr) {
-        const key = checkExpiryValid(expEl.value);
-        if (key) {
-            setPayErr(expErr, key);
+        const match = /^(\d{2})\/(\d{2})$/.exec((expEl.value || "").trim());
+        let expKey  = null;
+        if (!match) {
+            expKey = "error_expiry_invalid";
+        } else {
+            const mm = parseInt(match[1], 10);
+            const yy = parseInt(match[2], 10);
+            // Expand 2-digit year to full year (2000-based) and compare with
+            // month-precision to avoid century-wrap issues.
+            const fullYear   = 2000 + yy;
+            const now        = new Date();
+            const cardMonths = fullYear * 12 + mm;
+            const nowMonths  = now.getFullYear() * 12 + (now.getMonth() + 1);
+
+            if (mm < 1 || mm > 12) {
+                expKey = "error_expiry_invalid";
+            } else if (cardMonths < nowMonths + 1) {
+                // Card must be valid for at least 1 more month
+                expKey = "error_expiry_invalid";
+            } else if (cardMonths > nowMonths + 240) {
+                // Cannot be more than 20 years (240 months) in the future
+                expKey = "error_expiry_too_far";
+            }
+        }
+        if (expKey) {
+            setPayErr(expErr, expKey);
             expEl.classList.add("field-error");
             valid = false;
         } else {
@@ -402,14 +428,6 @@ function validatePaymentFields() {
             setPayErr(cvvErr, null);
             cvvEl.classList.remove("field-error");
         }
-    }
-
-    // Scroll to the first payment error if any
-    if (!valid) {
-        document.querySelector(
-            "#errorCardholderName[style*='block'], #errorCardNumber[style*='block'], " +
-            "#errorCardExpiry[style*='block'], #errorCardCvv[style*='block']"
-        )?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
     return valid;
@@ -544,8 +562,13 @@ function loadFlight() {
 
     if (seat) {
         const seats = booking.selectedSeats;
-        seat.textContent = (seats && seats.length > 0)
-            ? seats.join(", ")
+        // selectedSeats is [{seatId,seatCode,cabinClass}]; extract codes for display.
+        // Also handles legacy plain-string arrays from old bookings.
+        const codes = (seats && seats.length > 0)
+            ? seats.map(s => (typeof s === "object" ? s.seatCode : s)).filter(Boolean)
+            : [];
+        seat.textContent = codes.length > 0
+            ? codes.join(", ")
             : (t?.check_out_not_selected || "—");
     }
 
@@ -581,8 +604,11 @@ function loadFlight() {
 
         // Return flight seat(s) — same selected seats as outbound (round-trip shares one selection)
         const retSeats = booking.selectedSeats;
-        setIfEl("retSeat", (retSeats && retSeats.length > 0)
-            ? retSeats.join(", ")
+        const retCodes = (retSeats && retSeats.length > 0)
+            ? retSeats.map(s => (typeof s === "object" ? s.seatCode : s)).filter(Boolean)
+            : [];
+        setIfEl("retSeat", retCodes.length > 0
+            ? retCodes.join(", ")
             : (t?.check_out_not_selected || "—"));
 
         const retFrom = ret.departureAirport || "—";
@@ -684,17 +710,16 @@ function loadPrices() {
      • Action buttons
 ========================= */
 
-/** Format a date string for the active locale. */
+/** Format a date string — always returns ISO YYYY-MM-DD format. */
 function formatDateDisplay(rawDate) {
     if (!rawDate) return "—";
     try {
-        const lang = localStorage.getItem("lang") || "en";
-        const locale = lang === "az" ? "az-Latn-AZ"
-                     : lang === "ru" ? "ru-RU"
-                     : "en-GB";
-        const options = { day: "2-digit", month: "2-digit", year: "numeric" };
-        return new Date(rawDate).toLocaleDateString(locale, options);
-    } catch { return rawDate; }
+        const s = String(rawDate).trim();
+        // Already ISO date-only
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        // ISO datetime — take the date part
+        return s.slice(0, 10);
+    } catch { return String(rawDate); }
 }
 
 /** Format duration minutes to localized string using compact format. */
@@ -846,72 +871,219 @@ function showSuccessCard() {
     const isRoundTrip = booking.tripType === "round-trip"
                       && booking.returnFlight;
     const ret = isRoundTrip ? {
-        flightNumber:    booking.returnFlight.flightNumber    || "—",
-        route:           `${booking.returnFlight.departureAirport || "—"} → ${booking.returnFlight.arrivalAirport || "—"}`,
-        flightDate:      booking.returnFlight.flightDate      || "",
-        departureTime:   booking.returnFlight.departureTime   || "—",
-        arrivalTime:     booking.returnFlight.arrivalTime     || "—",
-        durationMinutes: booking.returnFlight.durationMinutes || 0,
-        aircraft:        booking.returnFlight.aircraftName    || "—",
-        stops:           booking.returnFlight.stops           ?? 0,
-        cabinClass:      booking.returnFlight.cabinClass      || booking.cabinClass
+        flightNumber:        booking.returnFlight.flightNumber    || "—",
+        route:               `${booking.returnFlight.departureAirport || "—"} → ${booking.returnFlight.arrivalAirport || "—"}`,
+        flightDate:          booking.returnFlight.flightDate      || "",
+        arrivalDate:         booking.returnFlight.arrivalDate     || booking.returnFlight.flightDate || "",
+        departureTime:       booking.returnFlight.departureTime   || "—",
+        arrivalTime:         booking.returnFlight.arrivalTime     || "—",
+        departureUtcOffset:  booking.returnFlight.departureUtcOffset  ?? null,
+        arrivalUtcOffset:    booking.returnFlight.arrivalUtcOffset    ?? null,
+        departureTimeZoneId: booking.returnFlight.departureTimeZoneId ?? null,
+        arrivalTimeZoneId:   booking.returnFlight.arrivalTimeZoneId   ?? null,
+        durationMinutes:     booking.returnFlight.durationMinutes || 0,
+        aircraft:            booking.returnFlight.aircraftName    || "—",
+        stops:               booking.returnFlight.stops           ?? 0,
+        cabinClass:          booking.returnFlight.cabinClass      || booking.cabinClass
     } : null;
 
-    // ── Seats (dynamic from booking) ──────────────────────────────────
-    const seats = (booking.selectedSeats?.length > 0)
-        ? booking.selectedSeats.join(", ")
-        : (t?.check_out_not_selected || "—");
+    // ── Passenger cards (dynamic, supports 1–9 passengers) ──────────
+    const passengerCount = parseInt(booking.passengers) || 1;
+    const passengersData = booking.passengers_data || [];
 
-    // ── Extras (dynamic with localization) ────────────────────────────
-    const extrasLines = [];
+    // Build per-passenger seat lookup: index → {seatCode, cabinClass}
+    const seatByPassenger = {};
+    const selectedSeats   = booking.selectedSeats || [];
+    selectedSeats.forEach((s, i) => {
+        seatByPassenger[i] = typeof s === "object"
+            ? { seatCode: s.seatCode, cabinClass: s.cabinClass || booking.cabinClass || "" }
+            : { seatCode: s, cabinClass: booking.cabinClass || "" };
+    });
 
-    // Prefer the new per-passenger shape; fall back to legacy flat shape.
-    if (Array.isArray(booking.passengerExtras) && booking.passengerExtras.length > 0) {
+    // Build per-passenger extras lookup: index → {baggage[], meal, assistance}
+    const extrasByPassenger = {};
+    if (Array.isArray(booking.passengerExtras)) {
         booking.passengerExtras.forEach(pax => {
-            pax.baggage?.forEach(o => {
-                const title = resolveExtraTitle(o) || o.title;
-                if (title) extrasLines.push(title);
-            });
-            if (pax.meal) {
-                const title = resolveExtraTitle(pax.meal) || pax.meal.title;
-                if (title) extrasLines.push(title);
-            }
-            if (pax.assistance) {
-                const title = resolveExtraTitle(pax.assistance) || pax.assistance.title;
-                if (title) extrasLines.push(title);
-            }
-        });
-    } else {
-        // Legacy fallback
-        const ex = booking.extras || {};
-        const resolveOne = (val) => {
-            if (!val) return null;
-            if (val.option) return val.option;
-            if (val.id)     return val;
-            return null;
-        };
-        [
-            resolveOne(ex._baggage_compat    ?? ex.baggage),
-            resolveOne(ex._meal_compat       ?? ex.meal),
-            resolveOne(ex._assistance_compat ?? ex.assistance)
-        ].forEach(o => {
-            if (!o) return;
-            const title = resolveExtraTitle(o) || o.title;
-            if (title) extrasLines.push(title);
+            const idx = pax.passengerIndex ?? 0;
+            extrasByPassenger[idx] = {
+                baggage: Array.isArray(pax.baggage)
+                    ? pax.baggage
+                    : pax.baggage ? [pax.baggage] : [],
+                meal:       pax.meal       || null,
+                assistance: pax.assistance || null
+            };
         });
     }
-    
-    const extrasHTML = extrasLines.length > 0
-        ? `<div class="success-extras-list">
-            ${extrasLines.map(extra => `<div class="success-extras-item">${extra}</div>`).join("")}
-           </div>`
-        : `<strong>${t?.check_out_none || "—"}</strong>`;
 
-    // ── Prices (dynamic from booking.payment) ─────────────────────────
-    const flightUsd  = booking.payment?.flightUsd  || 0;
-    const seatUsd    = booking.payment?.seatUsd || Number(booking.seatExtraTotal) || 0;
-    const extrasUsd  = booking.payment?.extrasUsd  || 0;
-    const totalUsd   = booking.payment?.totalUsd   || 0;
+    const passengerCardsHTML = Array.from({ length: passengerCount }, (_, i) => {
+        const pd         = passengersData[i] || {};
+        const firstName  = pd.firstName  || "";
+        const lastName   = pd.lastName   || "";
+        const fullName   = [firstName, lastName].filter(Boolean).join(" ") || "—";
+        const seatInfo   = seatByPassenger[i];
+        const seatText   = seatInfo?.seatCode || "—";
+        const cabinText  = seatInfo?.cabinClass
+            ? getCabinLabel(seatInfo.cabinClass)
+            : "";
+        const ex         = extrasByPassenger[i] || { baggage: [], meal: null, assistance: null };
+
+        const baggageRows = ex.baggage.map(b => {
+            const title = resolveExtraTitle(b) || b?.title;
+            return title ? `<div class="success-pax-extra-item">
+                <span class="success-extra-type">${t?.check_out_success_baggage_label || "Baggage"}:</span>
+                <span>${title}</span>
+            </div>` : "";
+        }).join("");
+
+        const mealRow = (() => {
+            if (!ex.meal) return "";
+            const title = resolveExtraTitle(ex.meal) || ex.meal?.title;
+            return title ? `<div class="success-pax-extra-item">
+                <span class="success-extra-type">${t?.check_out_success_meal_label || "Meal"}:</span>
+                <span>${title}</span>
+            </div>` : "";
+        })();
+
+        const assistanceRow = (() => {
+            if (!ex.assistance) return "";
+            const title = resolveExtraTitle(ex.assistance) || ex.assistance?.title;
+            return title ? `<div class="success-pax-extra-item">
+                <span class="success-extra-type">${t?.check_out_success_assistance_label || "Assistance"}:</span>
+                <span>${title}</span>
+            </div>` : "";
+        })();
+
+        const extrasBlock = [baggageRows, mealRow, assistanceRow].filter(Boolean).join("");
+
+        return `<div class="success-passenger-card">
+            <div class="success-pax-header">
+                <span class="success-pax-number">${t?.check_out_success_passenger_label || "Passenger"} ${i + 1}</span>
+                <span class="success-pax-name">${fullName}</span>
+            </div>
+            <div class="success-pax-detail">
+                <span class="success-pax-label">${t?.check_out_success_seat_label || "Seat"}:</span>
+                <span class="success-pax-value">${seatText}${cabinText ? ` (${cabinText})` : ""}</span>
+            </div>
+            ${extrasBlock ? `<div class="success-pax-extras">${extrasBlock}</div>` : ""}
+        </div>`;
+    }).join("");
+
+    // ── Prices: single source of truth = booking.payment (set by loadPrices) ─
+    //
+    // booking.payment is written by loadPrices() just before the pay button
+    // is shown, using the same formula as the checkout summary:
+    //   flightUsd  = basePrice × passengerCount
+    //   seatUsd    = seatExtraTotal
+    //   extrasUsd  = extrasBaseTotal  (= Σ baggage.price×qty + meal.price + assistance.price)
+    //   totalUsd   = flightUsd + seatUsd + extrasUsd
+    //
+    // These values match what the user saw before paying — they are the only
+    // authoritative numbers. Everything else is for display only.
+    //
+    const flightUsd = Number(booking.payment?.flightUsd ?? 0)
+        || (Number(booking.basePrice || 0) * passengerCount);
+    const seatUsd   = Number(booking.payment?.seatUsd   ?? booking.seatExtraTotal  ?? 0);
+    const extrasUsd = Number(booking.payment?.extrasUsd ?? booking.extrasBaseTotal ?? 0);
+    const totalUsd  = Number(booking.payment?.totalUsd  ?? 0)
+        || (flightUsd + seatUsd + extrasUsd);
+
+    // ── Per-seat rows ────────────────────────────────────────────────
+    // selectedSeats[i] = { seatId, seatCode, cabinClass }.
+    // The seat surcharge total is in seatUsd.
+    // Display: distribute seatUsd evenly across all selected seats so that
+    // each row shows a real price and the rows sum to the authoritative seatUsd.
+    // When only one seat is selected the row shows seatUsd exactly.
+    const seatCount       = selectedSeats.length || 1;
+    const perSeatUsd      = seatUsd > 0 ? Math.round((seatUsd / seatCount) * 100) / 100 : 0;
+    const seatRowsHTML = selectedSeats.map((s, idx) => {
+        const code  = typeof s === "object" ? s.seatCode   : s;
+        const cabin = typeof s === "object" ? s.cabinClass : booking.cabinClass || "";
+        // Last seat absorbs any rounding remainder so rows always sum to seatUsd
+        const rowPrice = (idx === selectedSeats.length - 1)
+            ? Math.round((seatUsd - perSeatUsd * (seatCount - 1)) * 100) / 100
+            : perSeatUsd;
+        return `<div class="success-breakdown-item">
+            <span>${code}${cabin ? ` (${getCabinLabel(cabin)})` : ""}</span>
+            <span data-success-price data-usd="${rowPrice}">${fmt(rowPrice)}</span>
+        </div>`;
+    }).join("");
+
+    // ── Per-extra rows: quantity-aware, price × quantity ─────────────
+    // extras.js stores: { id, title, price, quantity } on pax.baggage
+    // The quantity field must be multiplied in to match extrasBaseTotal.
+    const extraRows = [];
+    if (Array.isArray(booking.passengerExtras)) {
+        booking.passengerExtras.forEach(pax => {
+            // Baggage: single object with quantity (extras.js normalised shape)
+            const bag = pax.baggage;
+            if (bag) {
+                const normalised = Array.isArray(bag) ? bag[0] : bag;
+                if (normalised) {
+                    const title    = resolveExtraTitle(normalised) || normalised.title;
+                    const unitPrice = Number(normalised.price    ?? 0);
+                    const qty      = Number(normalised.quantity  ?? 1);
+                    const lineTotal = unitPrice * qty;
+                    if (title) extraRows.push({
+                        title,
+                        qty,
+                        unitPrice,
+                        lineTotal,
+                        type: t?.check_out_success_baggage_label || "Baggage"
+                    });
+                }
+            }
+            // Meal: no quantity
+            if (pax.meal) {
+                const title = resolveExtraTitle(pax.meal) || pax.meal.title;
+                const price = Number(pax.meal.price ?? 0);
+                if (title) extraRows.push({ title, qty: 1, unitPrice: price, lineTotal: price,
+                    type: t?.check_out_success_meal_label || "Meal" });
+            }
+            // Assistance: no quantity
+            if (pax.assistance) {
+                const title = resolveExtraTitle(pax.assistance) || pax.assistance.title;
+                const price = Number(pax.assistance.price ?? 0);
+                if (title) extraRows.push({ title, qty: 1, unitPrice: price, lineTotal: price,
+                    type: t?.check_out_success_assistance_label || "Assistance" });
+            }
+        });
+    }
+
+    // Sum from rows — used only for the consistency check
+    const extrasFromRows = extraRows.reduce((s, r) => s + r.lineTotal, 0);
+
+    const extraRowsHTML = extraRows.map(r => {
+        const qtyStr = r.qty > 1 ? ` ×${r.qty}` : "";
+        return `<div class="success-breakdown-item">
+            <span><em class="success-extra-kind">${r.type}</em> — ${r.title}${qtyStr}</span>
+            <span data-success-price data-usd="${r.lineTotal}">${fmt(r.lineTotal)}</span>
+        </div>`;
+    }).join("");
+
+    // ── Debug log (required) ─────────────────────────────────────────
+    console.log("[SuccessCard DATA]", {
+        ticketPrice:    flightUsd,
+        selectedSeats:  selectedSeats.map(s => (typeof s === "object" ? s.seatCode : s)),
+        passengerExtras: booking.passengerExtras,
+        baggage:         booking.passengerExtras?.map(p => p.baggage),
+        meal:            booking.passengerExtras?.map(p => p.meal),
+        assistance:      booking.passengerExtras?.map(p => p.assistance),
+        extrasTotal:     extrasUsd,
+        grandTotal:      totalUsd
+    });
+
+    // ── Consistency check ────────────────────────────────────────────
+    const rowsSum = flightUsd + seatUsd + extrasFromRows;
+    if (Math.abs(rowsSum - totalUsd) > 0.01) {
+        console.warn("[SuccessCard] price mismatch", {
+            flightSubtotal: flightUsd,
+            seatSubtotal:   seatUsd,
+            extrasSubtotal: extrasUsd,
+            extrasFromRows,
+            grandTotal:     totalUsd,
+            note: "extrasSubtotal is the authoritative value; extrasFromRows is display-only"
+        });
+    }
 
     // ── Build HTML (all values dynamic) ───────────────────────────────
     const overlay = document.createElement("div");
@@ -945,14 +1117,10 @@ function showSuccessCard() {
 
                 <div class="success-divider"></div>
 
-                <!-- Passenger information (dynamic) -->
-                <div class="success-row">
-                    <span>${t?.check_out_passenger_label || "Passenger"}</span>
-                    <strong>${passengerFullName}</strong>
-                </div>
-                <div class="success-row">
-                    <span>${t?.check_out_success_passengers_label || "Passenger Count"}</span>
-                    <strong>${booking.passengers || "1"}</strong>
+                <!-- Dynamic passenger cards (1–9 passengers) -->
+                <div class="success-passengers-section">
+                    <div class="success-section-title">${t?.check_out_success_passengers_section || "Passengers"}</div>
+                    ${passengerCardsHTML}
                 </div>
 
                 <div class="success-divider"></div>
@@ -967,7 +1135,9 @@ function showSuccessCard() {
 
                 <!-- Return flight — only for round-trip -->
                 ${ret ? `
-                    <div class="success-divider"></div>
+                    <div class="success-divider success-roundtrip-divider">
+                        <span class="success-roundtrip-arrow">↔</span>
+                    </div>
                     ${buildFlightSection(
                         t,
                         t?.check_out_success_return_label || "Return Flight",
@@ -978,43 +1148,49 @@ function showSuccessCard() {
 
                 <div class="success-divider"></div>
 
-                <!-- Seat (dynamic) -->
-                <div class="success-row">
-                    <span>${t?.check_out_success_seat_label || "Seat(s)"}</span>
-                    <strong>${seats}</strong>
-                </div>
-
-                <!-- Extras with list styling (dynamic) -->
-                <div class="success-row" style="flex-direction: column; align-items: flex-start;">
-                    <span style="margin-bottom: 8px;">${t?.check_out_success_extras_label || "Extras"}</span>
-                    ${extrasHTML}
-                </div>
-
-                <div class="success-divider"></div>
-
-                <!-- Payment breakdown (dynamic with currency conversion) -->
+                <!-- Detailed price breakdown -->
                 <div class="success-price-breakdown">
-                    <div class="success-row">
-                        <span>${t?.check_out_success_flight_price_label || "Flight Price"}</span>
-                        <strong>${fmt(flightUsd)}</strong>
+
+                    <!-- Flight ticket subtotal -->
+                    <div class="success-breakdown-section">
+                        <div class="success-breakdown-header">${t?.check_out_success_flight_price_label || "Flight Ticket"}</div>
+                        <div class="success-breakdown-item">
+                            <span>${booking.flightNumber || "—"} × ${passengerCount}</span>
+                            <span data-success-price data-usd="${flightUsd}">${fmt(flightUsd)}</span>
+                        </div>
                     </div>
-                    ${seatUsd > 0 ? `
-                        <div class="success-row">
-                            <span>${t?.check_out_success_seat_price_label || "Seat Price"}</span>
-                            <strong>${fmt(seatUsd)}</strong>
+
+                    <!-- Seat selection subtotal — shown only when there is a seat surcharge -->
+                    ${selectedSeats.length > 0 && seatUsd > 0 ? `
+                    <div class="success-breakdown-section">
+                        <div class="success-breakdown-header">${t?.check_out_success_seat_price_label || "Seat Selection"}</div>
+                        ${seatRowsHTML}
+                        <div class="success-breakdown-subtotal">
+                            <span>${t?.check_out_success_seat_subtotal || "Seat subtotal"}</span>
+                            <span data-success-price data-usd="${seatUsd}">${fmt(seatUsd)}</span>
                         </div>
+                    </div>
                     ` : ""}
-                    ${extrasUsd > 0 ? `
-                        <div class="success-row">
-                            <span>${t?.check_out_success_extras_price_label || "Extras Price"}</span>
-                            <strong>${fmt(extrasUsd)}</strong>
+
+                    <!-- Extras subtotal -->
+                    ${extraRowsHTML ? `
+                    <div class="success-breakdown-section">
+                        <div class="success-breakdown-header">${t?.check_out_success_extras_label || "Extras"}</div>
+                        ${extraRowsHTML}
+                        <div class="success-breakdown-subtotal">
+                            <span>${t?.check_out_success_extras_subtotal || "Extras subtotal"}</span>
+                            <span data-success-price data-usd="${extrasUsd}">${fmt(extrasUsd)}</span>
                         </div>
+                    </div>
                     ` : ""}
+
+                    <!-- Grand total -->
                     <div class="success-price-divider"></div>
                     <div class="success-row total-row">
                         <span>${t?.check_out_success_total_label || "Total Paid"}</span>
-                        <strong>${fmt(totalUsd)}</strong>
+                        <strong data-success-price data-usd="${totalUsd}">${fmt(totalUsd)}</strong>
                     </div>
+
                 </div>
 
             </div>
@@ -1057,10 +1233,14 @@ function showSuccessCard() {
 
     // Button actions
     document.getElementById("successCheckIn")?.addEventListener("click", () => {
-        window.location.href = "../../pages/services/check_in.html";
+        // Pass the booking reference so check_in.js auto-fills the field as read-only.
+        // ref is guaranteed to be set by this point (either from confirmData.bookingReference
+        // or the locally generated fallback).
+        const encodedRef = encodeURIComponent(ref);
+        window.location.href = `../../pages/services/check_in.html?ref=${encodedRef}`;
     });
     document.getElementById("successViewBookings")?.addEventListener("click", () => {
-        window.location.href = "../../pages/services/my_bookings.html";
+        window.location.href = "../../pages/my_account/my_account.html?section=bookings";
     });
     document.getElementById("successReturnHome")?.addEventListener("click", () => {
         window.location.href = "../../pages/home/home.html";
@@ -1645,6 +1825,43 @@ function reorderPassengerCards(selectedIndex) {
     });
 }
 
+/* =========================
+   AUTO-SAVE PASSENGER FORM DATA
+========================= */
+/**
+ * Persist current passenger form data to localStorage.
+ * Called automatically on any form input change.
+ */
+function savePassengerFormData() {
+    const formData = collectPassengerFormData();
+    if (formData && formData.length > 0) {
+        booking.passengers_data = formData;
+        localStorage.setItem("selectedBooking", JSON.stringify(booking));
+    }
+}
+
+/**
+ * Attach auto-save listeners to all passenger form inputs.
+ * Called after forms are built/rebuilt.
+ */
+function attachPassengerFormAutoSave() {
+    const section = document.getElementById("passengerFormsSection");
+    if (!section) return;
+
+    // Listen for all input, select, and checkbox changes
+    section.addEventListener("input", (e) => {
+        if (e.target.matches('input, select, textarea')) {
+            savePassengerFormData();
+        }
+    });
+
+    section.addEventListener("change", (e) => {
+        if (e.target.matches('input, select, textarea')) {
+            savePassengerFormData();
+        }
+    });
+}
+
 /**
  * Build or rebuild all passenger form cards inside #passengerFormsSection.
  * Safe to call on every languageChanged event — replaces the inner HTML.
@@ -1694,6 +1911,9 @@ async function buildPassengerForms() {
     for (let i = 0; i < count; i++) {
         section.appendChild(buildSinglePassengerCard(i, t, rules, merged[i] || null));
     }
+
+    // Attach auto-save listeners after forms are built
+    attachPassengerFormAutoSave();
 
     // Restore card order if a passenger is marked as "This is me"
     if (booking.thisIsMePassenger !== null && booking.thisIsMePassenger !== undefined) {
@@ -2873,7 +3093,10 @@ function validatePassengerForms() {
             phoneCountryCode: get(`pax_phoneCountry_${i}`),
             phonePrefix:      get(`pax_phonePrefix_${i}`),
             phone:            get(`pax_phone_${i}`),
-            seatCode:         booking.selectedSeats?.[i] || null
+            seatCode:         (() => {
+                const s = booking.selectedSeats?.[i];
+                return s ? (typeof s === "object" ? s.seatCode : s) : null;
+            })()
         });
     }
 
@@ -2894,47 +3117,388 @@ function validatePassengerForms() {
 
 
 /* =========================
-   PAYMENT BUTTON
+   SEAT RESERVATION AFTER PAYMENT
 ========================= */
-payButton.addEventListener("click", () => {
-    const passengers = validatePassengerForms();
-    if (!passengers) return;           // validation failed — forms show errors
+/**
+ * Reserve all selected seats using an already-created booking ID.
+ * The booking must be created by the pay button BEFORE this is called.
+ * This function must NEVER call createBooking() — doing so would create a
+ * second duplicate booking.
+ *
+ * @param {number} bookingId - The ID returned by createBooking() in the pay button.
+ * @returns {Promise<boolean>} true when all seats reserved successfully.
+ */
+async function reserveAllSeats(bookingId) {
+    const selectedSeats = booking.selectedSeats || [];
+    if (selectedSeats.length === 0) {
+        console.warn("No seats to reserve");
+        return true; // No seats selected — not an error
+    }
 
-    if (!validatePaymentFields()) return;   // payment fields invalid — errors shown inline
+    const flightId = booking.flightId;
+    if (!flightId) {
+        console.error("No flightId in booking");
+        return false;
+    }
 
-    // Payment interaction — reset inactivity clock
+    if (!bookingId) {
+        console.error("[reserveAllSeats] bookingId is required — cannot reserve without a booking");
+        return false;
+    }
+
+    try {
+        // Reserve all seats using the already-created bookingId.
+        // selectedSeats is [{seatId, seatCode, cabinClass}].
+        // Handles legacy plain-string entries too.
+        const passengers = booking.passengers_data || [];
+        const reservationPromises = selectedSeats.map((seatEntry, index) => {
+            const seatId   = (typeof seatEntry === "object") ? seatEntry.seatId   : null;
+            const seatCode = (typeof seatEntry === "object") ? seatEntry.seatCode : seatEntry;
+            const passengerName = passengers[index]
+                ? `${passengers[index].firstName} ${passengers[index].lastName}`.trim()
+                : "Unknown Passenger";
+
+            return reserveSingleSeat(flightId, bookingId, seatId, seatCode, passengerName);
+        });
+
+        const results    = await Promise.all(reservationPromises);
+        const allSuccess = results.every(result => result === true);
+
+        if (allSuccess) {
+            console.log(`[reserveAllSeats] Successfully reserved ${selectedSeats.length} seat(s)`);
+            booking.status = "confirmed";
+            localStorage.setItem("selectedBooking", JSON.stringify(booking));
+        }
+        
+        return allSuccess;
+    } catch (error) {
+        console.error("Seat reservation error:", error);
+        return false;
+    }
+}
+
+/**
+ * Create a booking in the backend and return the booking ID.
+ * @returns {Promise<number|null>} Booking ID or null if failed
+ */
+async function createBooking() {
+    try {
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            console.error("No access token available");
+            return null;
+        }
+
+        // Build the booking request
+        const bookingRequest = {
+            flightId: booking.flightId,
+            cabinClass: booking.cabinClass || "Economy",
+            tripType: booking.tripType || "one-way",
+            passengerCount: booking.passengers || 1,
+            departureDate: booking.flightDate,
+            returnDate: booking.returnDate || null,
+            // selectedSeats is [{seatId,seatCode,cabinClass}]; backend wants comma-separated codes.
+            selectedSeat: (booking.selectedSeats || [])
+                .map(s => (typeof s === "object" ? s.seatCode : s))
+                .filter(Boolean)
+                .join(", "),
+            selectedSeatType: booking.seatType || null,
+            // Seat-type surcharge total — stored on the booking so My Reservations
+            // can display the correct seat price from the backend (not derived).
+            seatExtraTotal: Number(booking.seatExtraTotal || 0),
+            passengerExtras: booking.passengerExtrasPayload || []
+        };
+
+        const response = await fetch(`${window.API_BASE_URL}/bookings`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(bookingRequest)
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            console.error("Failed to create booking:", errorData);
+            return null;
+        }
+
+        const bookingResponse = await response.json();
+        console.log("Booking created successfully:", bookingResponse);
+        
+        // Return the booking ID
+        return bookingResponse.id || bookingResponse.bookingId || null;
+    } catch (error) {
+        console.error("Error creating booking:", error);
+        return null;
+    }
+}
+
+/**
+ * Reserve a single seat via backend API.
+ * @param {number} flightId - Flight ID
+ * @param {number} bookingId - Booking ID
+ * @param {number|null} seatId - DB seat ID (from stored seat object — no lookup needed)
+ * @param {string} seatCode - Seat code for logging (e.g. "28A")
+ * @param {string} passengerName - Passenger full name
+ * @returns {Promise<boolean>} true if successful
+ */
+async function reserveSingleSeat(flightId, bookingId, seatId, seatCode, passengerName) {
+    try {
+        if (!seatId) {
+            console.error(`[reserveSingleSeat] No seatId for seat ${seatCode} — cannot reserve`);
+            return false;
+        }
+
+        const response = await fetch(`${window.API_BASE_URL}/seats/reserve`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`
+            },
+            body: JSON.stringify({
+                flightId:      flightId,
+                bookingId:     bookingId,
+                seatId:        seatId,
+                passengerName: passengerName
+            })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            console.error(`Failed to reserve seat ${seatCode} (id=${seatId}):`, errorData);
+            return false;
+        }
+
+        const result = await response.json();
+        console.log(`Seat ${seatCode} (id=${seatId}) reserved successfully:`, result);
+        return true;
+    } catch (error) {
+        console.error(`Error reserving seat ${seatCode}:`, error);
+        return false;
+    }
+}
+
+
+/* =========================
+   PAYMENT BUTTON
+   ─────────────────────────────────────────────────────────────────────
+   Fake payment gateway flow:
+
+     1. Validate all forms (passenger + card fields)
+     2. Create booking → get bookingId
+     3. POST /api/payments/create-intent  (sends cardNumber to backend)
+        → backend returns { paymentIntentId, requires3ds }
+     4a. requires3ds = false → go straight to step 5
+     4b. requires3ds = true  → show fake 3DS modal
+          Approve → continue to step 5
+          Cancel  → show "Authentication cancelled" error, stop
+     5. POST /api/payments/confirm
+        → backend resolves scenario from paymentIntentId|cardDigits
+        → returns { succeeded, errorCode }
+     6. succeeded = true  → reserve seats → show success card
+        succeeded = false → show localized decline error
+========================= */
+payButton.addEventListener("click", async () => {
+    const t = window.translations || {};
+
+    // ── Step 0: Validate ──────────────────────────────────────────────
+    const passengersValidated = validatePassengerForms();
+    if (!passengersValidated) return;
+    if (!validatePaymentFields()) return;
+
+    clearPaymentError();
     if (window.BookingSession) BookingSession.resetActivity();
 
-    // ── Build per-passenger extras payload for the backend ────────────
-    // Maps booking.passengerExtras (extras.js shape) →
-    // CreateBookingRequest.PassengerExtras (backend DTO shape).
+    // ── Build per-passenger extras payload ────────────────────────────
     const passengerExtrasPayload = Array.isArray(booking.passengerExtras)
-        ? booking.passengerExtras.map(pax => ({
-              passengerIndex:    pax.passengerIndex,
-              baggageOptionIds:  pax.baggage.map(o => o.id),
-              mealOptionId:      pax.meal?.id       ?? null,
-              assistanceOptionId: pax.assistance?.id ?? null
-          }))
+        ? booking.passengerExtras.map(pax => {
+              let baggageIds = [];
+              if (pax.baggage) {
+                  if (Array.isArray(pax.baggage)) {
+                      baggageIds = pax.baggage.map(o => o.id);
+                  } else if (typeof pax.baggage === "object" && pax.baggage.id) {
+                      baggageIds = [pax.baggage.id];
+                  }
+              }
+              return {
+                  passengerIndex:     pax.passengerIndex,
+                  baggageOptionIds:   baggageIds,
+                  mealOptionId:       pax.meal?.id        ?? null,
+                  assistanceOptionId: pax.assistance?.id  ?? null
+              };
+          })
         : [];
 
-    // Persist passenger form data + extras payload into selectedBooking
-    booking.passengers_data          = passengers;
-    booking.passengerExtrasPayload   = passengerExtrasPayload;
+    booking.passengers_data        = passengersValidated;
+    booking.passengerExtrasPayload = passengerExtrasPayload;
     localStorage.setItem("selectedBooking", JSON.stringify(booking));
 
-    // Payment confirmed — the booking session is complete; stop the timer.
-    if (window.BookingSession) BookingSession.stop();
+    payButton.disabled    = true;
+    payButton.textContent = t.check_out_processing || "Processing…";
 
-    showSuccessCard();
+    try {
+        // ── Step 1: Create booking ────────────────────────────────────
+        const bookingId = await createBooking();
+        if (!bookingId) {
+            showPaymentError(t.check_out_booking_error || "Could not create booking. Please try again.");
+            return;
+        }
+        booking.bookingId = bookingId;
+        localStorage.setItem("selectedBooking", JSON.stringify(booking));
+
+        // ── Step 2: Create payment intent ─────────────────────────────
+        const cardDigits  = (document.getElementById("cardNumber")?.value || "").replace(/\s/g, "");
+        const token       = localStorage.getItem("access_token") || "";
+        const intentRes   = await fetch(`${window.API_BASE_URL}/payments/create-intent`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+            body: JSON.stringify({ bookingId, currency: "usd", cardNumber: cardDigits })
+        });
+
+        if (!intentRes.ok) {
+            const err = await intentRes.json().catch(() => ({}));
+            showPaymentError(t.check_out_payment_error || "Payment setup failed. Please try again.", err);
+            return;
+        }
+
+        const { paymentIntentId, requires3ds } = await intentRes.json();
+
+        // ── Step 3: 3DS authentication if required ────────────────────
+        if (requires3ds) {
+            const authResult = await showFake3dsModal();
+            if (!authResult) {
+                // User cancelled authentication
+                showPaymentError(
+                    t.check_out_3ds_cancelled || "Authentication cancelled. Payment was not processed."
+                );
+                return;
+            }
+        }
+
+        // ── Step 4: Confirm payment ───────────────────────────────────
+        const confirmRes  = await fetch(`${window.API_BASE_URL}/payments/confirm`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+            body: JSON.stringify({ paymentIntentId, bookingId })
+        });
+
+        const confirmData = await confirmRes.json().catch(() => ({}));
+
+        if (!confirmRes.ok || !confirmData.succeeded) {
+            const msg = localizePaymentError(confirmData.errorCode || "");
+            showPaymentError(msg, confirmData);
+            return;
+        }
+
+        if (confirmData.bookingReference) {
+            booking.reservationRef = confirmData.bookingReference;
+            localStorage.setItem("selectedBooking", JSON.stringify(booking));
+        }
+
+        // ── Step 5: Reserve seats ─────────────────────────────────────
+        const reservationSuccess = await reserveAllSeats(bookingId);
+        if (!reservationSuccess) {
+            showPaymentError(
+                t.check_out_reservation_error
+                    || "Seat reservation failed. Please contact support with your booking reference."
+            );
+            return;
+        }
+
+        // ── Step 6: Success ───────────────────────────────────────────
+        if (window.BookingSession) BookingSession.stop();
+        showSuccessCard();
+
+    } catch (err) {
+        console.error("[Payment] Unexpected error:", err);
+        showPaymentError(
+            (window.translations || {}).check_out_payment_error
+                || "An unexpected error occurred. Please try again.",
+            err
+        );
+    }
 });
+
+/**
+ * Show the fake 3DS OTP modal and wait for the user's action.
+ *
+ * The user must enter the code "123456" to succeed.
+ * Any other value shows an error. Cancel resolves false immediately.
+ *
+ * @returns {Promise<boolean>} true = authenticated, false = cancelled/failed
+ */
+function showFake3dsModal() {
+    return new Promise(resolve => {
+        const overlay   = document.getElementById("fake3dsOverlay");
+        if (!overlay) { resolve(true); return; }   // no modal in DOM — pass through
+
+        const codeInput  = document.getElementById("fake3dsCode");
+        const submitBtn  = document.getElementById("fake3dsSubmit");
+        const cancelBtn  = document.getElementById("fake3dsCancel");
+        const errEl      = document.getElementById("fake3dsError");
+
+        // Reset state
+        if (codeInput) codeInput.value = "";
+        if (errEl)     { errEl.textContent = ""; errEl.style.display = "none"; }
+        overlay.style.display = "flex";
+        setTimeout(() => codeInput?.focus(), 50);
+
+        function cleanup(result) {
+            overlay.style.display = "none";
+            if (codeInput) codeInput.value = "";
+            if (errEl)     { errEl.textContent = ""; errEl.style.display = "none"; }
+            submitBtn?.removeEventListener("click", onSubmit);
+            cancelBtn?.removeEventListener("click", onCancel);
+            codeInput?.removeEventListener("keydown", onKeydown);
+            resolve(result);
+        }
+
+        function onSubmit() {
+            const entered = (codeInput?.value || "").trim();
+            if (entered === "123456") {
+                cleanup(true);
+            } else {
+                const t = window.translations || {};
+                if (errEl) {
+                    errEl.textContent   = t.check_out_3ds_wrong_code || "Incorrect code. Please try again.";
+                    errEl.style.display = "block";
+                }
+                if (codeInput) { codeInput.value = ""; codeInput.focus(); }
+            }
+        }
+
+        function onCancel()  { cleanup(false); }
+
+        function onKeydown(e) {
+            if (e.key === "Enter") onSubmit();
+            if (e.key === "Escape") onCancel();
+        }
+
+        submitBtn?.addEventListener("click",   onSubmit);
+        cancelBtn?.addEventListener("click",   onCancel);
+        codeInput?.addEventListener("keydown", onKeydown);
+    });
+}
 
 
 /* =========================
    CURRENCY CHANGE
    Re-render prices when the user changes currency on this page.
+   If the success overlay is visible, update its price elements in-place
+   using the raw USD values stored in data-usd attributes.
 ========================= */
 window.addEventListener("currencyChanged", () => {
     loadPrices();
+
+    // Re-format success card prices if the overlay is currently visible
+    const overlay = document.getElementById("bookingSuccessOverlay");
+    if (!overlay) return;
+    overlay.querySelectorAll("[data-success-price]").forEach(el => {
+        const usd = parseFloat(el.dataset.usd);
+        if (!isNaN(usd)) el.textContent = fmt(usd);
+    });
 });
 
 
@@ -2998,3 +3562,51 @@ async function initCheckout() {
 }
 
 initCheckout();
+
+
+/* =========================
+   BFCACHE RESTORATION
+   ─────────────────────────────────────────────────────────────────────
+   When the user navigates back via browser Back button, Chrome may
+   restore this page from Back-Forward Cache (BFCache). The booking
+   object loaded at script initialization time becomes stale — it
+   doesn't reflect changes made on the extras page.
+
+   The pageshow event fires every time the page becomes visible,
+   including BFCache restoration. event.persisted === true indicates
+   the page was restored from cache.
+
+   On BFCache restore:
+   1. Reload booking from localStorage (may have been updated by extras)
+   2. Reload translations (language may have changed)
+   3. Rebuild passenger forms with fresh data
+========================= */
+window.addEventListener("pageshow", async (event) => {
+    if (event.persisted) {
+        // Page restored from BFCache — refresh booking data
+        console.log("[Checkout] Page restored from BFCache, reloading booking data");
+        
+        // Reload booking from localStorage
+        const freshBooking = JSON.parse(localStorage.getItem("selectedBooking"));
+        if (freshBooking && freshBooking.flightId) {
+            // Update the booking object with fresh data
+            Object.keys(freshBooking).forEach(key => {
+                booking[key] = freshBooking[key];
+            });
+            
+            // Reload translations in case language changed
+            if (window.loadTranslations) {
+                await window.loadTranslations();
+            }
+            
+            // Rebuild flight info display
+            loadFlight();
+            
+            // Rebuild prices display
+            loadPrices();
+            
+            // Rebuild passenger forms with restored data
+            await buildPassengerForms();
+        }
+    }
+});

@@ -229,6 +229,7 @@ public class SeatsController : ControllerBase
     /// POST /api/seats/reserve  — legacy endpoint kept for compatibility.
     /// </summary>
     [HttpPost("reserve")]
+    [Authorize]
     [ProducesResponseType(typeof(SeatReservationResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ReserveSeat(
@@ -237,11 +238,14 @@ public class SeatsController : ControllerBase
     {
         try
         {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
             var reservation = await _seatService.ReserveSeatAsync(
                 request.FlightId,
                 request.BookingId,
                 request.SeatId,
                 request.PassengerName,
+                userId,
                 ct);
             return Ok(reservation);
         }

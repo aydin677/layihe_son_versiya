@@ -18,10 +18,14 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
             .IsUnique();
 
         builder.Property(b => b.SelectedSeat)
-            .HasMaxLength(5);
+            .HasMaxLength(100);
 
         builder.Property(b => b.TicketPrice)
             .HasPrecision(10, 2);
+
+        builder.Property(b => b.SeatExtraTotal)
+            .HasPrecision(10, 2)
+            .HasDefaultValue(0m);
 
         builder.Property(b => b.ExtrasTotal)
             .HasPrecision(10, 2);

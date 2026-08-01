@@ -54,8 +54,10 @@ public static class InfrastructureServiceRegistration
         services.AddScoped<IFlightScheduleRepository,  FlightScheduleRepository>();
         services.AddScoped<ISeatRepository,            SeatRepository>();
         services.AddScoped<ISeatReservationRepository, SeatReservationRepository>();
+        services.AddScoped<ISeatHoldRepository,        SeatHoldRepository>();
         services.AddScoped<IBookingRepository,         BookingRepository>();
         services.AddScoped<IChatRepository,            ChatRepository>();
+        services.AddScoped<IPaymentTransactionRepository, PaymentTransactionRepository>();
 
         // Specific repository for Aircraft (includes Cabins)
         services.AddScoped<IRepository<Aircraft>,      AircraftRepository>();
@@ -79,6 +81,11 @@ public static class InfrastructureServiceRegistration
         // Sweeps expired SeatHolds every SeatHold:CleanupIntervalSeconds (default 30 s).
         // Registered as a hosted service so it starts with the application.
         services.AddHostedService<SeatHoldCleanupService>();
+
+        // ── Payment service (fake offline simulator) ──────────────────────
+        // Replace FakePaymentService with a real gateway implementation
+        // (e.g. StripePaymentService) to go live — no other code changes needed.
+        services.AddScoped<IPaymentService, FakePaymentService>();
 
         return services;
     }

@@ -129,6 +129,7 @@ public interface ISeatRealtimeService
 public record HoldResult(bool Success, string Message, string? SeatCode = null);
 
 public record SeatStatusDto(
+    int     Id,
     string  SeatCode,
     int     Row,
     string  Letter,
