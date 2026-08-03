@@ -59,6 +59,13 @@ function getLanguageFile() {
         };
 
 
+    if (path.includes("/pages/admin_panel/"))
+        return {
+            folder: "admin_panel",
+            file: "admin_panel"
+        };
+
+
     if (path.includes("/pages/services/")) {
 
 

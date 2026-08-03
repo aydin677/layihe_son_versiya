@@ -811,12 +811,37 @@ function buildFlightSection(t, label, f, getCabinLabel) {
     `.trim();
 }
 
-function showSuccessCard() {
+async function showSuccessCard(bookingReference = null) {
     const t = window.translations;
 
-    // Reservation reference - generate if not exists
-    // Format: FLIGHT-YYYYMMDD-XXXX (e.g., EA101-20260820-A7F3)
-    let ref = booking.reservationRef;
+    // ── Load confirmed booking from backend ───────────────────────────
+    // After payment success, fetch the actual booking data from the server
+    // to display accurate prices that match the database
+    let confirmedBooking = null;
+    if (bookingReference) {
+        try {
+            const token = localStorage.getItem("access_token");
+            const response = await fetch(`${window.API_BASE_URL}/bookings/${bookingReference}`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+            
+            if (response.ok) {
+                confirmedBooking = await response.json();
+                console.log("[SuccessCard] Loaded confirmed booking from backend:", confirmedBooking);
+            } else {
+                console.warn("[SuccessCard] Failed to load booking, using localStorage data");
+            }
+        } catch (error) {
+            console.error("[SuccessCard] Error loading confirmed booking:", error);
+        }
+    }
+
+    // Reservation reference
+    let ref = bookingReference || booking.reservationRef;
     if (!ref) {
         const flightNum = booking.flightNumber || "EA001";
         const flightDate = booking.flightDate || new Date().toISOString().split('T')[0];
@@ -968,24 +993,27 @@ function showSuccessCard() {
         </div>`;
     }).join("");
 
-    // ── Prices: single source of truth = booking.payment (set by loadPrices) ─
+    // ── Prices: Use backend confirmed booking data if available ───────
     //
-    // booking.payment is written by loadPrices() just before the pay button
-    // is shown, using the same formula as the checkout summary:
-    //   flightUsd  = basePrice × passengerCount
-    //   seatUsd    = seatExtraTotal
-    //   extrasUsd  = extrasBaseTotal  (= Σ baggage.price×qty + meal.price + assistance.price)
-    //   totalUsd   = flightUsd + seatUsd + extrasUsd
+    // When confirmedBooking is loaded from the backend, use its stored totals.
+    // These are the authoritative values that match what was stored in the database.
+    // Otherwise, fall back to localStorage booking.payment for backward compatibility.
     //
-    // These values match what the user saw before paying — they are the only
-    // authoritative numbers. Everything else is for display only.
-    //
-    const flightUsd = Number(booking.payment?.flightUsd ?? 0)
-        || (Number(booking.basePrice || 0) * passengerCount);
-    const seatUsd   = Number(booking.payment?.seatUsd   ?? booking.seatExtraTotal  ?? 0);
-    const extrasUsd = Number(booking.payment?.extrasUsd ?? booking.extrasBaseTotal ?? 0);
-    const totalUsd  = Number(booking.payment?.totalUsd  ?? 0)
-        || (flightUsd + seatUsd + extrasUsd);
+    const flightUsd = confirmedBooking 
+        ? Number(confirmedBooking.ticketPrice ?? 0)
+        : (Number(booking.payment?.flightUsd ?? 0) || (Number(booking.basePrice || 0) * passengerCount));
+    
+    const seatUsd = confirmedBooking
+        ? Number(confirmedBooking.seatExtraTotal ?? 0)
+        : Number(booking.payment?.seatUsd ?? booking.seatExtraTotal ?? 0);
+    
+    const extrasUsd = confirmedBooking
+        ? Number(confirmedBooking.extrasTotal ?? 0)
+        : Number(booking.payment?.extrasUsd ?? booking.extrasBaseTotal ?? 0);
+    
+    const totalUsd = confirmedBooking
+        ? Number(confirmedBooking.grandTotal ?? 0)
+        : (Number(booking.payment?.totalUsd ?? 0) || (flightUsd + seatUsd + extrasUsd));
 
     // ── Per-seat rows ────────────────────────────────────────────────
     // selectedSeats[i] = { seatId, seatCode, cabinClass }.
@@ -3409,7 +3437,9 @@ payButton.addEventListener("click", async () => {
 
         // ── Step 6: Success ───────────────────────────────────────────
         if (window.BookingSession) BookingSession.stop();
-        showSuccessCard();
+        
+        // Fetch confirmed booking from backend to display accurate prices
+        await showSuccessCard(confirmData.bookingReference);
 
     } catch (err) {
         console.error("[Payment] Unexpected error:", err);
@@ -3529,7 +3559,9 @@ document.addEventListener("languageChanged", () => {
     const existing = document.getElementById("bookingSuccessOverlay");
     if (existing) {
         existing.remove();
-        showSuccessCard();
+        // Pass booking reference if available
+        const bookingRef = booking.reservationRef || null;
+        showSuccessCard(bookingRef);
     }
 });
 

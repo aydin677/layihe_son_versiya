@@ -949,18 +949,19 @@ public class AuthService : IAuthService
                     BookingId = booking.Id,
                     TransactionType = Domain.Enums.PaymentTransactionType.Refund,
                     PaymentIntentId = $"refund_account_deletion_{booking.BookingReference}_{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    TransactionId = null, // Will be set when actual refund is processed with payment gateway
+                    TransactionId = $"txn_refund_{booking.BookingReference}_{DateTime.UtcNow:yyyyMMddHHmmss}",
                     AmountCents = refundAmountCents,
                     Currency = "usd",
-                    Status = Domain.Enums.PaymentTransactionStatus.Pending,
+                    Status = Domain.Enums.PaymentTransactionStatus.Succeeded, // Mark as Succeeded immediately (no real gateway)
                     FailureReason = null,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
                 };
 
                 await _paymentTransactionRepository.AddAsync(refundTransaction);
 
                 _logger.LogInformation(
-                    "DeleteAccount: Created refund transaction for booking {BookingRef} - Amount: ${Amount:F2} ({AmountCents} cents)",
+                    "DeleteAccount: Created refund transaction (Succeeded) for booking {BookingRef} - Amount: ${Amount:F2} ({AmountCents} cents)",
                     booking.BookingReference, booking.GrandTotal, refundAmountCents);
             }
             else

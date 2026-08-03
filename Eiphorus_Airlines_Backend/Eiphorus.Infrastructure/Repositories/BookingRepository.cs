@@ -54,4 +54,20 @@ public class BookingRepository : Repository<Booking>, IBookingRepository
             .Where(b => b.UserId == userId)
             .OrderByDescending(b => b.CreatedAt)
             .ToListAsync(cancellationToken);
+
+    public async Task<IEnumerable<Booking>> GetByFlightIdAsync(
+        int flightId,
+        CancellationToken cancellationToken = default)
+        => await _dbSet
+            .Where(b => b.FlightId == flightId)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IEnumerable<Booking>> GetAllWithDetailsAsync(
+        CancellationToken cancellationToken = default)
+        => await _dbSet
+            .Include(b => b.User)
+            .Include(b => b.Flight)
+            .Include(b => b.SeatReservations)
+            .OrderByDescending(b => b.CreatedAt)
+            .ToListAsync(cancellationToken);
 }

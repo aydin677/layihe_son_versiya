@@ -12,6 +12,13 @@
     <!-- HEADER -->
     <header class="admin-header" id="header">
         <div class="admin-header-container">
+            <!-- HAMBURGER MENU (Mobile) -->
+            <button type="button" class="hamburger-menu" id="hamburgerMenu" aria-label="Toggle Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
             <!-- LOGO -->
             <div class="logo">
                 <img src="../../assets/images/logo/logo.jpeg" alt="Eiphorus Airlines">
@@ -69,8 +76,11 @@
     </header>
 
     <main class="admin-main">
+        <!-- SIDEBAR OVERLAY (Mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
         <!-- SIDEBAR -->
-        <aside class="admin-sidebar">
+        <aside class="admin-sidebar" id="adminSidebar">
             <nav class="admin-nav">
                 <a href="#dashboard" class="admin-nav-item active" data-section="dashboard">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -192,20 +202,120 @@
             <section id="users-section" class="admin-section">
                 <div class="admin-section-header">
                     <h2 data-lang="nav_users">Users</h2>
+                    <!-- Search Box -->
+                    <div class="users-search-container">
+                        <input 
+                            type="text" 
+                            id="usersSearch" 
+                            class="users-search-input" 
+                            data-lang-placeholder="users_search_placeholder"
+                            placeholder="Search by name, code, email or phone..."
+                        >
+                    </div>
                 </div>
-                <div class="coming-soon-card">
-                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
-                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+
+                <!-- Loading State -->
+                <div id="usersLoading" class="loading-state" style="display: none;">
+                    <p data-lang="users_loading">Loading users...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="usersError" class="error-state" style="display: none;">
+                    <p data-lang="users_error">Error loading users.</p>
+                </div>
+
+                <!-- No Data State -->
+                <div id="usersNoData" class="no-data-state" style="display: none;">
+                    <p data-lang="users_no_data">No users found.</p>
+                </div>
+
+                <!-- No Search Results -->
+                <div id="usersNoResults" class="no-data-state" style="display: none;">
+                    <p data-lang="users_no_results">No results found.</p>
+                </div>
+
+                <!-- Users Table -->
+                <div id="usersTableContainer" class="table-container" style="display: none;">
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th data-lang="users_table_number">#</th>
+                                    <th data-lang="users_table_fullname">Full Name</th>
+                                    <th data-lang="users_table_participant">Participant Code</th>
+                                    <th data-lang="users_table_phone">Phone</th>
+                                    <th data-lang="users_table_status">Status</th>
+                                    <th data-lang="users_table_details">Details</th>
+                                    <th data-lang="users_table_delete">Delete Account</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
             <section id="flights-section" class="admin-section">
                 <div class="admin-section-header">
                     <h2 data-lang="nav_flights">Flights</h2>
+                    <!-- Search Box -->
+                    <div class="flights-search-container">
+                        <input 
+                            type="text" 
+                            id="flightsSearch" 
+                            class="flights-search-input" 
+                            data-lang-placeholder="flights_search_placeholder"
+                            placeholder="Search by flight, route or aircraft..."
+                        >
+                    </div>
                 </div>
-                <div class="coming-soon-card">
-                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
-                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+
+                <!-- Loading State -->
+                <div id="flightsLoading" class="loading-state" style="display: none;">
+                    <p data-lang="flights_loading">Loading flights...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="flightsError" class="error-state" style="display: none;">
+                    <p data-lang="flights_error">Error loading flights.</p>
+                </div>
+
+                <!-- No Data State -->
+                <div id="flightsNoData" class="no-data-state" style="display: none;">
+                    <p data-lang="flights_no_data">No flights found.</p>
+                </div>
+
+                <!-- No Search Results -->
+                <div id="flightsNoResults" class="no-data-state" style="display: none;">
+                    <p data-lang="flights_no_results">No results found.</p>
+                </div>
+
+                <!-- Flights Table -->
+                <div id="flightsTableContainer" class="table-container" style="display: none;">
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th data-lang="flights_table_number">#</th>
+                                    <th data-lang="flights_table_flight">Flight</th>
+                                    <th data-lang="flights_table_route">Route</th>
+                                    <th data-lang="flights_table_type">Type</th>
+                                    <th data-lang="flights_table_aircraft">Aircraft</th>
+                                    <th data-lang="flights_table_departure_date">Departure Date</th>
+                                    <th data-lang="flights_table_departure_time">Departure Time</th>
+                                    <th data-lang="flights_table_arrival_date">Arrival Date</th>
+                                    <th data-lang="flights_table_arrival_time">Arrival Time</th>
+                                    <th data-lang="flights_table_status">Status</th>
+                                    <th data-lang="flights_table_details">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="flightsTableBody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
@@ -213,9 +323,42 @@
                 <div class="admin-section-header">
                     <h2 data-lang="nav_bookings">Bookings</h2>
                 </div>
-                <div class="coming-soon-card">
-                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
-                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+
+                <!-- Loading State -->
+                <div id="bookingsLoading" class="loading-state" style="display: none;">
+                    <p data-lang="bookings_loading">Loading bookings...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="bookingsError" class="error-state" style="display: none;">
+                    <p data-lang="bookings_error">Error loading bookings.</p>
+                </div>
+
+                <!-- Bookings Table -->
+                <div id="bookingsTableContainer" class="table-container" style="display: none;">
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th data-lang="bookings_table_number">#</th>
+                                    <th data-lang="bookings_table_booking">Booking</th>
+                                    <th data-lang="bookings_table_owner">Owner</th>
+                                    <th data-lang="bookings_table_passengers">Passengers</th>
+                                    <th data-lang="bookings_table_flight">Flight</th>
+                                    <th data-lang="bookings_table_status">Status</th>
+                                    <th data-lang="bookings_table_details">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingsTableBody">
+                                <!-- Rows will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- No Data State -->
+                <div id="bookingsNoData" class="no-data-state" style="display: none;">
+                    <p data-lang="bookings_no_data">No bookings found.</p>
                 </div>
             </section>
 
@@ -260,6 +403,114 @@
             </section>
         </div>
     </main>
+
+    <!-- User Details Modal -->
+    <div id="userDetailsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-lang="users_modal_title">User Details</h3>
+                <button type="button" class="modal-close" id="closeUserModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-field">
+                    <label data-lang="users_modal_email">Email</label>
+                    <span id="modalUserEmail">-</span>
+                </div>
+                <div class="modal-field">
+                    <label data-lang="users_modal_birthdate">Date of Birth</label>
+                    <span id="modalUserBirthdate">-</span>
+                </div>
+                <div class="modal-field">
+                    <label data-lang="users_modal_gender">Gender</label>
+                    <span id="modalUserGender">-</span>
+                </div>
+                <div class="modal-field">
+                    <label data-lang="users_modal_nationality">Nationality</label>
+                    <span id="modalUserNationality">-</span>
+                </div>
+                <div class="modal-field">
+                    <label data-lang="users_modal_document_type">Document Type</label>
+                    <span id="modalUserDocType">-</span>
+                </div>
+                <div class="modal-field">
+                    <label data-lang="users_modal_document_number">Document Number</label>
+                    <span id="modalUserDocNumber">-</span>
+                </div>
+                <div class="modal-field">
+                    <label data-lang="users_modal_expiry_date">Expiry Date</label>
+                    <span id="modalUserExpiryDate">-</span>
+                </div>
+                <div class="modal-field">
+                    <label data-lang="users_modal_registered_at">Registered At</label>
+                    <span id="modalUserRegisteredAt">-</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn-close" id="closeUserModalBtn" data-lang="users_modal_close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flight Details Modal -->
+    <div id="flightDetailsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-lang="flights_modal_title">Flight Details</h3>
+                <button type="button" class="modal-close" id="closeFlightModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <h4 data-lang="flights_modal_duration">Flight Duration</h4>
+                    <div class="modal-field">
+                        <span id="modalFlightDuration">-</span>
+                    </div>
+                </div>
+                
+                <div class="modal-section">
+                    <h4 data-lang="flights_modal_capacity">Capacity</h4>
+                    <div class="modal-field">
+                        <label data-lang="flights_modal_total_seats">Total Seats</label>
+                        <span id="modalTotalSeats">-</span>
+                    </div>
+                    <div class="modal-field">
+                        <label data-lang="flights_modal_available_seats">Available Seats</label>
+                        <span id="modalAvailableSeats">-</span>
+                    </div>
+                    <div class="modal-field">
+                        <label data-lang="flights_modal_reserved_seats">Reserved Seats</label>
+                        <span id="modalReservedSeats">-</span>
+                    </div>
+                    <div class="modal-field">
+                        <label data-lang="flights_modal_checkedin_passengers">Checked-In Passengers</label>
+                        <span id="modalCheckedInPassengers">-</span>
+                    </div>
+                </div>
+                
+                <div class="modal-section">
+                    <h4 data-lang="flights_modal_booking_stats">Booking Statistics</h4>
+                    <div class="modal-field">
+                        <label data-lang="flights_modal_total_bookings">Total Bookings</label>
+                        <span id="modalTotalBookings">-</span>
+                    </div>
+                    <div class="modal-field">
+                        <label data-lang="flights_modal_confirmed_bookings">Confirmed Bookings</label>
+                        <span id="modalConfirmedBookings">-</span>
+                    </div>
+                    <div class="modal-field">
+                        <label data-lang="flights_modal_checkedin_bookings">Checked-In Bookings</label>
+                        <span id="modalCheckedInBookings">-</span>
+                    </div>
+                    <div class="modal-field">
+                        <label data-lang="flights_modal_cancelled_bookings">Cancelled Bookings</label>
+                        <span id="modalCancelledBookings">-</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn-close" id="closeFlightModalBtn" data-lang="flights_modal_close">Close</button>
+            </div>
+        </div>
+    </div>
 
     <script src="../../scripts/languages/language.js"></script>
     <script src="../../scripts/api.js"></script>

@@ -397,10 +397,237 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════════════════
+   HAMBURGER MENU (Mobile)
+   ═══════════════════════════════════════════════════════════════ */
+
+.hamburger-menu {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+}
+
+.hamburger-menu span {
+    display: block;
+    width: 24px;
+    height: 3px;
+    background-color: var(--text-primary);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+.hamburger-menu.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+
+.hamburger-menu.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger-menu.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -6px);
+}
+
+/* Sidebar Overlay */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 998;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BOOKINGS TABLE
+   ═══════════════════════════════════════════════════════════════ */
+
+.loading-state,
+.error-state,
+.no-data-state {
+    background-color: var(--background);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 3rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+}
+
+.loading-state p,
+.error-state p,
+.no-data-state p {
+    font-size: 1rem;
+    color: var(--text-secondary);
+}
+
+.error-state {
+    border-color: var(--danger-color);
+    background-color: #fee;
+}
+
+.error-state p {
+    color: var(--danger-color);
+}
+
+.table-container {
+    background-color: var(--background);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.admin-table thead {
+    background-color: var(--sidebar-bg);
+}
+
+.admin-table thead th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.admin-table thead th:first-child {
+    width: 60px;
+    text-align: center;
+}
+
+.admin-table thead th:last-child {
+    text-align: center;
+}
+
+.admin-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s ease;
+}
+
+.admin-table tbody tr:hover {
+    background-color: var(--hover-bg);
+}
+
+.admin-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.admin-table tbody td {
+    padding: 1rem;
+    color: var(--text-primary);
+}
+
+.admin-table tbody td:first-child {
+    text-align: center;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.admin-table tbody td:last-child {
+    text-align: center;
+}
+
+.booking-reference {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.booking-owner {
+    color: var(--text-primary);
+}
+
+.booking-passengers {
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.booking-flight {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.booking-status {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.booking-status.status-pending {
+    background-color: #fff3e0;
+    color: #e65100;
+}
+
+.booking-status.status-confirmed {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.booking-status.status-checkedin {
+    background-color: #e3f2fd;
+    color: #1565c0;
+}
+
+.booking-status.status-cancelled {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.booking-details-btn {
+    padding: 0.5rem 1rem;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.booking-details-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+.booking-details-btn:disabled {
+    background-color: var(--border-color);
+    cursor: not-allowed;
+}
+
+/* ═══════════════════════════════════════════════════════════════
    RESPONSIVE
    ═══════════════════════════════════════════════════════════════ */
 
 @media (max-width: 768px) {
+    .hamburger-menu {
+        display: flex;
+    }
+
     .admin-header-container {
         padding: 0.75rem 1rem;
     }
@@ -432,5 +659,461 @@ body {
 
     .admin-section-header h2 {
         font-size: 1.5rem;
+    }
+
+    /* Table responsive adjustments */
+    .admin-table {
+        font-size: 0.8125rem;
+    }
+
+    .admin-table thead th,
+    .admin-table tbody td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .booking-details-btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-header-right {
+        gap: 0.5rem;
+    }
+
+    .language-button,
+    .account-button {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.8125rem;
+    }
+
+    .admin-title {
+        display: none;
+    }
+
+    .admin-table {
+        font-size: 0.75rem;
+    }
+
+    .admin-table thead th,
+    .admin-table tbody td {
+        padding: 0.5rem 0.35rem;
+    }
+
+    .booking-status {
+        padding: 0.2rem 0.5rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   USERS SECTION
+   ═══════════════════════════════════════════════════════════════ */
+
+.users-search-container {
+    margin-top: 1rem;
+}
+
+.users-search-input {
+    width: 100%;
+    max-width: 400px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+}
+
+.users-search-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+}
+
+.user-status {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.user-status.status-registered {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.user-status.status-online {
+    background-color: #e3f2fd;
+    color: #1565c0;
+}
+
+.user-details-btn {
+    padding: 0.5rem 1rem;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.user-details-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+.user-delete-btn {
+    padding: 0.5rem 1rem;
+    background-color: var(--danger-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.user-delete-btn:hover {
+    background-color: #c5221f;
+}
+
+.user-delete-btn:disabled {
+    background-color: var(--border-color);
+    cursor: not-allowed;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODAL
+   ═══════════════════════════════════════════════════════════════ */
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.modal-content {
+    background-color: var(--background);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.modal-close:hover {
+    background-color: var(--hover-bg);
+    color: var(--text-primary);
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-field {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.modal-field:last-child {
+    border-bottom: none;
+}
+
+.modal-field label {
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.modal-field span {
+    color: var(--text-primary);
+    font-size: 0.875rem;
+}
+
+.modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.modal-btn-close {
+    padding: 0.75rem 1.5rem;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.modal-btn-close:hover {
+    background-color: var(--primary-hover);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE UPDATES FOR USERS
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    .users-search-container {
+        margin-bottom: 1rem;
+    }
+
+    .users-search-input {
+        max-width: 100%;
+    }
+
+    .modal-content {
+        max-width: 100%;
+        margin: 1rem;
+    }
+
+    .modal-field {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .modal-field label {
+        font-weight: 700;
+    }
+}
+
+@media (max-width: 480px) {
+    .user-details-btn,
+    .user-delete-btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .modal-header {
+        padding: 1rem;
+    }
+
+    .modal-body {
+        padding: 1rem;
+    }
+
+    .modal-footer {
+        padding: 0.75rem 1rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FLIGHTS SECTION
+   ═══════════════════════════════════════════════════════════════ */
+
+.flights-search-container {
+    margin-top: 1rem;
+}
+
+.flights-search-input {
+    width: 100%;
+    max-width: 400px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+}
+
+.flights-search-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+}
+
+.flight-code {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.flight-route {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.flight-type {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    background-color: #f5f5f5;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.flight-aircraft {
+    color: var(--text-primary);
+}
+
+.flight-time-info {
+    font-size: 0.875rem;
+    color: var(--text-primary);
+}
+
+.flight-time-details {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 0.125rem;
+}
+
+.flight-status {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.flight-status.status-scheduled {
+    background-color: #e3f2fd;
+    color: #1565c0;
+}
+
+.flight-status.status-boarding {
+    background-color: #fff3e0;
+    color: #e65100;
+}
+
+.flight-status.status-departed {
+    background-color: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.flight-status.status-completed {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.flight-status.status-cancelled {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.flight-status.status-delayed {
+    background-color: #fff9c4;
+    color: #f57f17;
+}
+
+.flight-details-btn {
+    padding: 0.5rem 1rem;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    white-space: nowrap;
+}
+
+.flight-details-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+/* Modal sections for flights */
+.modal-section {
+    margin-bottom: 1.5rem;
+}
+
+.modal-section:last-child {
+    margin-bottom: 0;
+}
+
+.modal-section h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESPONSIVE UPDATES FOR FLIGHTS
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    .flights-search-container {
+        margin-bottom: 1rem;
+    }
+
+    .flights-search-input {
+        max-width: 100%;
+    }
+
+    .flight-time-details {
+        font-size: 0.7rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .flight-details-btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .flight-type,
+    .flight-status {
+        padding: 0.2rem 0.5rem;
+        font-size: 0.75rem;
     }
 }
