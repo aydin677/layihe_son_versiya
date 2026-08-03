@@ -28,6 +28,9 @@ public class BookingService : IBookingService
     private readonly IFlightRepository        _flightRepository;
     private readonly ISeatRepository          _seatRepository;
     private readonly IRepository<ExtraOption> _extraOptionRepository;
+    private readonly IRepository<SeatReservation> _seatReservationRepository;
+    private readonly IRepository<BookingExtra> _bookingExtraRepository;
+    private readonly IRepository<SeatHold>    _seatHoldRepository;
     private readonly IUnitOfWork              _unitOfWork;
 
     public BookingService(
@@ -35,13 +38,19 @@ public class BookingService : IBookingService
         IFlightRepository        flightRepository,
         ISeatRepository          seatRepository,
         IRepository<ExtraOption> extraOptionRepository,
+        IRepository<SeatReservation> seatReservationRepository,
+        IRepository<BookingExtra> bookingExtraRepository,
+        IRepository<SeatHold>    seatHoldRepository,
         IUnitOfWork              unitOfWork)
     {
-        _bookingRepository     = bookingRepository;
-        _flightRepository      = flightRepository;
-        _seatRepository        = seatRepository;
-        _extraOptionRepository = extraOptionRepository;
-        _unitOfWork            = unitOfWork;
+        _bookingRepository         = bookingRepository;
+        _flightRepository          = flightRepository;
+        _seatRepository            = seatRepository;
+        _extraOptionRepository     = extraOptionRepository;
+        _seatReservationRepository = seatReservationRepository;
+        _bookingExtraRepository    = bookingExtraRepository;
+        _seatHoldRepository        = seatHoldRepository;
+        _unitOfWork                = unitOfWork;
     }
 
     // ── Create ───────────────────────────────────────────────────────
@@ -306,6 +315,7 @@ public class BookingService : IBookingService
         booking.Status    = BookingStatus.Cancelled;
         booking.UpdatedAt = DateTime.UtcNow;
 
+        // 1. Release seats and mark them as Available
         if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
         {
             foreach (var code in booking.SelectedSeat.Split(',',
@@ -318,6 +328,16 @@ public class BookingService : IBookingService
                     seat.Status = SeatStatus.Available;
                     _seatRepository.Update(seat);
                 }
+            }
+        }
+
+        // 2. Delete all SeatReservations for this booking
+        // This prevents "Seat already reserved" errors when the seat is re-booked
+        if (booking.SeatReservations?.Any() == true)
+        {
+            foreach (var seatReservation in booking.SeatReservations.ToList())
+            {
+                _seatReservationRepository.Remove(seatReservation);
             }
         }
 
@@ -441,7 +461,13 @@ public class BookingService : IBookingService
 
     // ── Delete (permanent) ───────────────────────────────────────────
     /// <summary>
-    /// Permanently removes a Cancelled booking from the database.
+    /// Permanently removes a Cancelled booking from the database following the
+    /// proper deletion order to ensure no orphan records remain:
+    /// 1. Delete BookingExtras
+    /// 2. Delete SeatReservations
+    /// 3. Delete SeatHolds (only for seats belonging to this specific booking)
+    /// 4. Release Seats (Status = Available)
+    /// 5. Delete the Booking
     /// Only the owner may delete their own booking.
     /// Only bookings already in Cancelled status may be deleted.
     /// </summary>
@@ -461,7 +487,74 @@ public class BookingService : IBookingService
                 "Only cancelled bookings may be permanently deleted. " +
                 "Cancel the booking first, then delete it.");
 
+        // ── Delete all child entities in the correct order ────────────
+
+        // 1. Delete BookingExtras
+        if (booking.Extras?.Any() == true)
+        {
+            foreach (var extra in booking.Extras.ToList())
+            {
+                _bookingExtraRepository.Remove(extra);
+            }
+        }
+
+        // 2. Delete SeatReservations
+        if (booking.SeatReservations?.Any() == true)
+        {
+            foreach (var seatReservation in booking.SeatReservations.ToList())
+            {
+                _seatReservationRepository.Remove(seatReservation);
+            }
+        }
+
+        // 3. Delete SeatHolds related to this booking's specific seats
+        // Important: Delete by FlightId + SeatCode to avoid affecting other bookings
+        // by the same user on the same flight
+        if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
+        {
+            var seatCodes = booking.SelectedSeat.Split(',',
+                StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            foreach (var code in seatCodes)
+            {
+                // Get the seat ID first
+                var seat = await _seatRepository.GetSeatByCodeAsync(
+                    booking.FlightId, code, cancellationToken);
+                
+                if (seat is not null)
+                {
+                    // Find any holds for this specific seat on this flight
+                    var holds = (await _seatHoldRepository.GetAllAsync(cancellationToken))
+                        .Where(h => h.FlightId == booking.FlightId && h.SeatId == seat.Id)
+                        .ToList();
+                    
+                    foreach (var hold in holds)
+                    {
+                        _seatHoldRepository.Remove(hold);
+                    }
+                }
+            }
+        }
+
+        // 4. Release Seats (mark as Available)
+        if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
+        {
+            foreach (var code in booking.SelectedSeat.Split(',',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var seat = await _seatRepository.GetSeatByCodeAsync(
+                    booking.FlightId, code, cancellationToken);
+                if (seat is not null)
+                {
+                    seat.Status = SeatStatus.Available;
+                    _seatRepository.Update(seat);
+                }
+            }
+        }
+
+        // 5. Delete the Booking itself
         _bookingRepository.Remove(booking);
+        
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 

@@ -105,6 +105,35 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
+    /// Validates a password reset token and marks it as used (single-use behavior).
+    /// Called when the user lands on reset_password.html.
+    /// POST /api/auth/validate-reset-token
+    /// </summary>
+    [HttpPost("validate-reset-token")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ValidateResetToken(
+        [FromBody] ValidateResetTokenRequest request,
+        CancellationToken cancellationToken)
+    {
+        var isValid = await _authService.ValidatePasswordResetTokenAsync(
+            request.Email, request.Token, cancellationToken);
+
+        if (!isValid)
+        {
+            return BadRequest(new { 
+                message = "Invalid or expired reset link.",
+                isValid = false 
+            });
+        }
+
+        return Ok(new { 
+            message = "Token is valid.",
+            isValid = true 
+        });
+    }
+
+    /// <summary>
     /// E-posta kullanımda mı kontrol eder (kayıt formu duplicate check).
     /// GET /api/auth/check-email?email=...
     /// </summary>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="az">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Eiphorus Airlines</title>
+    <link rel="stylesheet" href="../../styles/pages/admin_panel/admin_panel.css">
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="admin-header" id="header">
+        <div class="admin-header-container">
+            <!-- LOGO -->
+            <div class="logo">
+                <img src="../../assets/images/logo/logo.jpeg" alt="Eiphorus Airlines">
+            </div>
+
+            <!-- TITLE -->
+            <h1 class="admin-title" data-lang="admin_panel_title">Admin Panel</h1>
+
+            <!-- RIGHT -->
+            <div class="admin-header-right">
+                <!-- LANGUAGE DROPDOWN -->
+                <div class="language-dropdown">
+                    <button type="button" class="language-button" id="langToggle">
+                        <img src="../../assets/images/icons/globe-language.svg" alt="Language">
+                        <span id="currentLanguage">EN</span>
+                        <span class="language-arrow">▼</span>
+                    </button>
+                    <div class="language-menu" id="languageMenu">
+                        <button type="button" data-lang-btn="az">
+                            <img src="../../assets/images/flags/az.png" alt="AZ">
+                            Azərbaycan
+                        </button>
+                        <button type="button" data-lang-btn="en">
+                            <img src="../../assets/images/flags/en.svg" alt="EN">
+                            English
+                        </button>
+                        <button type="button" data-lang-btn="ru">
+                            <img src="../../assets/images/flags/ru.png" alt="RU">
+                            Русский
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ACCOUNT DROPDOWN -->
+                <div class="account-dropdown" id="accountDropdown">
+                    <button type="button" class="account-button" id="accountToggle">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                        </svg>
+                        <span id="accountBtnLabel">Admin</span>
+                        <span class="account-arrow">▼</span>
+                    </button>
+                    <div class="account-menu" id="accountMenu">
+                        <div class="account-menu-user">
+                            <span class="account-menu-name" id="accountFullName"></span>
+                            <span class="account-menu-participant" id="accountParticipantNumber"></span>
+                        </div>
+                        <div class="account-menu-divider"></div>
+                        <button type="button" class="account-menu-logout" id="logoutBtn" data-lang="nav_logout">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <nav class="admin-nav">
+                <a href="#dashboard" class="admin-nav-item active" data-section="dashboard">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>
+                    </svg>
+                    <span data-lang="nav_dashboard">Dashboard</span>
+                </a>
+                <a href="#users" class="admin-nav-item" data-section="users">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span data-lang="nav_users">Users</span>
+                </a>
+                <a href="#flights" class="admin-nav-item" data-section="flights">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                    </svg>
+                    <span data-lang="nav_flights">Flights</span>
+                </a>
+                <a href="#bookings" class="admin-nav-item" data-section="bookings">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    <span data-lang="nav_bookings">Bookings</span>
+                </a>
+                <a href="#aircrafts" class="admin-nav-item" data-section="aircrafts">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                    </svg>
+                    <span data-lang="nav_aircrafts">Aircrafts</span>
+                </a>
+                <a href="#airports" class="admin-nav-item" data-section="airports">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20M2 12h20"/>
+                    </svg>
+                    <span data-lang="nav_airports">Airports</span>
+                </a>
+                <a href="#reports" class="admin-nav-item" data-section="reports">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                    </svg>
+                    <span data-lang="nav_reports">Reports</span>
+                </a>
+                <a href="#settings" class="admin-nav-item" data-section="settings">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m6-12h-6m-6 0H1m11 6h6m-6 0H1m11 6h6m-6 0H1"/>
+                    </svg>
+                    <span data-lang="nav_settings">Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- CONTENT -->
+        <div class="admin-content">
+            <!-- DASHBOARD SECTION -->
+            <section id="dashboard-section" class="admin-section active">
+                <div class="admin-section-header">
+                    <h2 data-lang="nav_dashboard">Dashboard</h2>
+                    <p data-lang="admin_panel_description">System Management Panel</p>
+                </div>
+
+                <div class="admin-stats-grid">
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon" style="background-color: #e3f2fd;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1976d2" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                        <div class="admin-stat-content">
+                            <h3 data-lang="dashboard_total_users">Total Users</h3>
+                            <p class="admin-stat-value" id="totalUsers">-</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon" style="background-color: #e8f5e9;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#388e3c" stroke-width="2">
+                                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                            </svg>
+                        </div>
+                        <div class="admin-stat-content">
+                            <h3 data-lang="dashboard_total_flights">Total Flights</h3>
+                            <p class="admin-stat-value" id="totalFlights">-</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon" style="background-color: #fff3e0;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f57c00" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                        </div>
+                        <div class="admin-stat-content">
+                            <h3 data-lang="dashboard_total_bookings">Total Bookings</h3>
+                            <p class="admin-stat-value" id="totalBookings">-</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-stat-card">
+                        <div class="admin-stat-icon" style="background-color: #f3e5f5;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7b1fa2" stroke-width="2">
+                                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                        </div>
+                        <div class="admin-stat-content">
+                            <h3 data-lang="dashboard_total_revenue">Total Revenue</h3>
+                            <p class="admin-stat-value" id="totalRevenue">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="coming-soon-card">
+                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
+                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+                </div>
+            </section>
+
+            <!-- OTHER SECTIONS (Users, Flights, etc.) -->
+            <section id="users-section" class="admin-section">
+                <div class="admin-section-header">
+                    <h2 data-lang="nav_users">Users</h2>
+                </div>
+                <div class="coming-soon-card">
+                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
+                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+                </div>
+            </section>
+
+            <section id="flights-section" class="admin-section">
+                <div class="admin-section-header">
+                    <h2 data-lang="nav_flights">Flights</h2>
+                </div>
+                <div class="coming-soon-card">
+                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
+                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+                </div>
+            </section>
+
+            <section id="bookings-section" class="admin-section">
+                <div class="admin-section-header">
+                    <h2 data-lang="nav_bookings">Bookings</h2>
+                </div>
+                <div class="coming-soon-card">
+                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
+                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+                </div>
+            </section>
+
+            <section id="aircrafts-section" class="admin-section">
+                <div class="admin-section-header">
+                    <h2 data-lang="nav_aircrafts">Aircrafts</h2>
+                </div>
+                <div class="coming-soon-card">
+                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
+                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+                </div>
+            </section>
+
+            <section id="airports-section" class="admin-section">
+                <div class="admin-section-header">
+                    <h2 data-lang="nav_airports">Airports</h2>
+                </div>
+                <div class="coming-soon-card">
+                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
+                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+                </div>
+            </section>
+
+            <section id="reports-section" class="admin-section">
+                <div class="admin-section-header">
+                    <h2 data-lang="nav_reports">Reports</h2>
+                </div>
+                <div class="coming-soon-card">
+                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
+                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+                </div>
+            </section>
+
+            <section id="settings-section" class="admin-section">
+                <div class="admin-section-header">
+                    <h2 data-lang="nav_settings">Settings</h2>
+                </div>
+                <div class="coming-soon-card">
+                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
+                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="../../scripts/languages/language.js"></script>
+    <script src="../../scripts/api.js"></script>
+    <script src="../../scripts/pages/admin_panel/admin_panel.js"></script>
+</body>
+
+</html>

@@ -16,6 +16,13 @@ public interface IAuthService
 
     Task ResetPasswordAsync(ResetPasswordRequest request, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Validates that a password reset token is current and unused.
+    /// Marks the token as consumed (single-use) when the user lands on reset_password.html.
+    /// Returns false if token is invalid, expired, or already used.
+    /// </summary>
+    Task<bool> ValidatePasswordResetTokenAsync(string email, string token, CancellationToken cancellationToken = default);
+
     Task<bool> FindByEmailAsync(string email);
     Task<bool> FindByPhoneAsync(string phone);
     Task<bool> FindByDocumentNumberAsync(string documentNumber);

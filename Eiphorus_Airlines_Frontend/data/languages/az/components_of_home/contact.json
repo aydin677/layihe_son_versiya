@@ -17,5 +17,9 @@
   "contact_message_label": "Mesaj",
   "contact_message_placeholder": "Mesaj",
 
-  "contact_send_button": "Mesaj göndər"
+  "contact_send_button": "Mesaj göndər",
+
+  "contact_must_sign_in": "Mesaj göndərmək üçün hesabınıza daxil olmalısınız.",
+  "contact_success_line1": "Mesajınız uğurla eiphorus.airlines@gmail.com e-poçt ünvanına göndərildi.",
+  "contact_success_line2": "Sizinlə qısa zamanda əlaqə saxlanılacaq."
 }

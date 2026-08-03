@@ -19,4 +19,12 @@ public interface IEmailService
         string verificationLink,
         string language           = "en",
         CancellationToken cancellationToken = default);
+
+    /// <summary>İletişim formu mesajını eiphorus.airlines@gmail.com'a gönderir.</summary>
+    Task SendContactFormEmailAsync(
+        string fromName,
+        string fromEmail,
+        string subject,
+        string message,
+        CancellationToken cancellationToken = default);
 }

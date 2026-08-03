@@ -1,0 +1,28 @@
+{
+  "admin_panel_title": "Admin Paneli",
+  "admin_panel_welcome": "Xoş gəldiniz",
+  "admin_panel_description": "Sistem idarəetmə paneli",
+  
+  "nav_dashboard": "İdarə paneli",
+  "nav_users": "İstifadəçilər",
+  "nav_flights": "Uçuşlar",
+  "nav_bookings": "Rezervasiyalar",
+  "nav_aircrafts": "Təyyarələr",
+  "nav_airports": "Hava limanları",
+  "nav_reports": "Hesabatlar",
+  "nav_settings": "Parametrlər",
+  "nav_logout": "Çıxış",
+  
+  "dashboard_stats_title": "Sistem Statistikası",
+  "dashboard_total_users": "Cəmi İstifadəçilər",
+  "dashboard_total_flights": "Cəmi Uçuşlar",
+  "dashboard_total_bookings": "Cəmi Rezervasiyalar",
+  "dashboard_total_revenue": "Cəmi Gəlir",
+  
+  "coming_soon_title": "Tezliklə",
+  "coming_soon_description": "Bu funksiya hazırda inkişaf mərhələsindədir və tezliklə əlçatan olacaq.",
+  
+  "access_denied_title": "Giriş qadağandır",
+  "access_denied_message": "Bu səhifəyə girmək üçün administrator icazəsiniz yoxdur.",
+  "go_to_home": "Ana səhifəyə qayıt"
+}

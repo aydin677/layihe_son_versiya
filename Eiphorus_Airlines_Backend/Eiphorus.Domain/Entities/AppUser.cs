@@ -63,6 +63,25 @@ public class AppUser : IdentityUser
     /// <summary>Doğrulama token'ının geçerlilik süresi</summary>
     public DateTime? VerificationTokenExpiration { get; set; }
 
+    // Password reset tracking fields
+    /// <summary>
+    /// Hash of the currently valid password reset token.
+    /// Used to track which token is active and detect when it's been used.
+    /// </summary>
+    public string? PasswordResetTokenHash { get; set; }
+
+    /// <summary>
+    /// When the password reset token was generated.
+    /// Used to invalidate old tokens when a new one is requested.
+    /// </summary>
+    public DateTime? PasswordResetTokenCreatedAt { get; set; }
+
+    /// <summary>
+    /// Whether the current password reset token has been consumed (single-use).
+    /// Set to true when the user successfully opens reset_password.html.
+    /// </summary>
+    public bool PasswordResetTokenUsed { get; set; } = false;
+
     // Navigation properties
     public ICollection<Booking>          Bookings          { get; set; } = new List<Booking>();
     public ICollection<RefreshToken>     RefreshTokens     { get; set; } = new List<RefreshToken>();

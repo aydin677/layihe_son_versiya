@@ -981,8 +981,45 @@ document.addEventListener("DOMContentLoaded", () => {
    PROFILE MODAL — READ-ONLY
 ========================= */
 
+// Cache for country names across languages
+let _countryNamesCache = { az: null, en: null, ru: null };
+
+/**
+ * Load country names from the same JSON files used by Register page.
+ * Returns a map of { countryCode: localizedName }.
+ */
+async function loadCountryNames(lang = "az") {
+    // Return cached if already loaded
+    if (_countryNamesCache[lang]) {
+        return _countryNamesCache[lang];
+    }
+
+    const files = { az: "countries_az.json", en: "countries_en.json", ru: "countries_ru.json" };
+    try {
+        const response = await fetch(`../../data/config/${files[lang]}`);
+        const names = await response.json();
+        _countryNamesCache[lang] = names;
+        return names;
+    } catch (error) {
+        console.error(`Failed to load country names for ${lang}:`, error);
+        return {};
+    }
+}
+
+/**
+ * Convert country code (e.g. "AZ") to localized country name (e.g. "Azərbaycan").
+ * Falls back to the country code if name not found.
+ */
+async function getCountryName(countryCode, lang = "az") {
+    if (!countryCode) return "—";
+    
+    const names = await loadCountryNames(lang);
+    return names[countryCode] || countryCode;
+}
+
 /**
  * Load user profile data from backend and display in read-only format.
+ * Displays all registration information except password.
  */
 async function loadProfileData() {
     try {
@@ -994,19 +1031,74 @@ async function loadProfileData() {
 
         const user = result.data;
         const t = window.translations || {};
+        const lang = localStorage.getItem("lang") || "en";
 
-        document.getElementById("profileFirstName").textContent      = user.firstName || "—";
-        document.getElementById("profileLastName").textContent       = user.lastName || "—";
-        document.getElementById("profileEmail").textContent          = user.email || "—";
-        document.getElementById("profilePhone").textContent          = user.phoneNumber || "—";
-        document.getElementById("profileBirthDate").textContent      = user.birthDate || "—";
-        document.getElementById("profileCitizenship").textContent    = user.citizenship || "—";
-        document.getElementById("profileDocumentType").textContent   = user.documentType || "—";
+        // Basic Information
+        document.getElementById("profileParticipantNumber").textContent = user.participantNumber || user.ParticipantNumber || "—";
+        document.getElementById("profileFirstName").textContent         = user.firstName || "—";
+        document.getElementById("profileLastName").textContent          = user.lastName || "—";
+        document.getElementById("profileEmail").textContent             = user.email || "—";
+
+        // Phone Number - Format: CallingCode + SubscriberPhone
+        const phone = (user.callingCode && user.subscriberPhone)
+            ? `${user.callingCode} ${user.subscriberPhone}`
+            : (user.phoneNumber || user.subscriberPhone || "—");
+        document.getElementById("profilePhone").textContent = phone;
+
+        // Birth Date - Already in ISO format (yyyy-MM-dd)
+        document.getElementById("profileBirthDate").textContent = user.birthDate || "—";
+
+        // Gender - Localize and capitalize first letter
+        let genderText = "—";
+        if (user.gender) {
+            const genderLower = user.gender.toLowerCase();
+            if (genderLower === "male") {
+                genderText = t.profile_gender_male || t.check_out_gender_male || "Male";
+            } else if (genderLower === "female") {
+                genderText = t.profile_gender_female || t.check_out_gender_female || "Female";
+            } else {
+                // Capitalize first letter as fallback
+                genderText = user.gender.charAt(0).toUpperCase() + user.gender.slice(1);
+            }
+        }
+        document.getElementById("profileGender").textContent = genderText;
+
+        // Citizenship - Convert country code to localized name
+        const citizenshipCode = user.citizenshipCountryCode || null;
+        const citizenshipName = citizenshipCode ? await getCountryName(citizenshipCode, lang) : "—";
+        document.getElementById("profileCitizenship").textContent = citizenshipName;
+
+        // Document Type - Localize
+        let docTypeText = "—";
+        if (user.documentType) {
+            if (user.documentType.toLowerCase() === "passport") {
+                docTypeText = t.profile_doc_passport || t.check_out_doc_passport || "Passport";
+            } else if (user.documentType.toLowerCase() === "idcard") {
+                docTypeText = t.profile_doc_idcard || t.check_out_doc_idcard || "ID Card";
+            } else {
+                docTypeText = user.documentType;
+            }
+        }
+        document.getElementById("profileDocumentType").textContent = docTypeText;
+
+        // Document Number
         document.getElementById("profileDocumentNumber").textContent = user.documentNumber || "—";
+
+        // Document Expiry Date - Already in ISO format (yyyy-MM-dd)
+        document.getElementById("profileExpiryDate").textContent = user.expiryDate || "—";
+
     } catch (e) {
         console.error("[Profile] Error loading profile:", e);
     }
 }
+
+// Reload profile data when language changes to update localized values
+document.addEventListener("languageChanged", () => {
+    const modal = document.getElementById("profileModal");
+    if (modal?.classList.contains("active")) {
+        loadProfileData();
+    }
+});
 
 /* =========================
    SECURITY MODAL — CHANGE PASSWORD

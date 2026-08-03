@@ -14,8 +14,11 @@ public class Booking
     public string BookingReference { get; set; } = string.Empty;
 
     // Foreign keys
-    public string UserId { get; set; } = string.Empty;
-    public AppUser User  { get; set; } = null!;
+    /// <summary>
+    /// User who created the booking. Nullable to allow account deletion while preserving checked-in bookings.
+    /// </summary>
+    public string? UserId { get; set; }
+    public AppUser? User  { get; set; }
 
     public int    FlightId { get; set; }
     public Flight Flight   { get; set; } = null!;

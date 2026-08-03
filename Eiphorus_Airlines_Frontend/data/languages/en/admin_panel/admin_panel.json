@@ -1,0 +1,28 @@
+{
+  "admin_panel_title": "Admin Panel",
+  "admin_panel_welcome": "Welcome",
+  "admin_panel_description": "System Management Panel",
+  
+  "nav_dashboard": "Dashboard",
+  "nav_users": "Users",
+  "nav_flights": "Flights",
+  "nav_bookings": "Bookings",
+  "nav_aircrafts": "Aircrafts",
+  "nav_airports": "Airports",
+  "nav_reports": "Reports",
+  "nav_settings": "Settings",
+  "nav_logout": "Logout",
+  
+  "dashboard_stats_title": "System Statistics",
+  "dashboard_total_users": "Total Users",
+  "dashboard_total_flights": "Total Flights",
+  "dashboard_total_bookings": "Total Bookings",
+  "dashboard_total_revenue": "Total Revenue",
+  
+  "coming_soon_title": "Coming Soon",
+  "coming_soon_description": "This feature is currently under development and will be available soon.",
+  
+  "access_denied_title": "Access Denied",
+  "access_denied_message": "You do not have administrator permissions to access this page.",
+  "go_to_home": "Go to Home"
+}

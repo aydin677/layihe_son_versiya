@@ -32,7 +32,7 @@ public class JwtService : IJwtService
         var expiryM  = int.TryParse(jwtSection["AccessTokenExpirationMinutes"], out var m) ? m : 60;
         var expires  = DateTime.UtcNow.AddMinutes(expiryM);
 
-        var claims = new[]
+        var claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub,   user.Id),
             new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
@@ -40,6 +40,16 @@ public class JwtService : IJwtService
             new Claim("participantNumber",            user.ParticipantNumber),
             new Claim("fullName",                     $"{user.FirstName} {user.LastName}")
         };
+
+        // Add role claim - check if user is admin
+        if (user.ParticipantNumber == "EP-11111111" || user.Email == "eiphorus.airlines@gmail.com")
+        {
+            claims.Add(new Claim(ClaimTypes.Role, "Admin"));
+        }
+        else
+        {
+            claims.Add(new Claim(ClaimTypes.Role, "Passenger"));
+        }
 
         var jwt = new JwtSecurityToken(
             issuer:             jwtSection["Issuer"],

@@ -17,5 +17,9 @@
   "contact_message_label": "Сообщение",
   "contact_message_placeholder": "Сообщение",
 
-  "contact_send_button": "Отправить сообщение"
+  "contact_send_button": "Отправить сообщение",
+
+  "contact_must_sign_in": "Чтобы отправить сообщение, необходимо войти в свою учетную запись.",
+  "contact_success_line1": "Ваше сообщение успешно отправлено на адрес электронной почты eiphorus.airlines@gmail.com.",
+  "contact_success_line2": "Мы свяжемся с вами в ближайшее время."
 }

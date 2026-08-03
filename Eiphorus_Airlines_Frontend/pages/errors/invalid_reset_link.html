@@ -1,74 +1,52 @@
 <!DOCTYPE html>
-<html lang="az">
-
+<html lang="en">
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Invalid Reset Link</title>
-
-    <link rel="stylesheet" href="../../styles/pages/errors/invalid_reset_links.css">
+    <title>Invalid Reset Link | Eiphorus Airlines</title>
+    <link rel="stylesheet" href="../../styles/pages/auth/verify_email.css">
     <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
-
 </head>
-
 <body>
-
     <!-- LANGUAGE -->
-
-    <div class="lang-switch" id="langToggle">
-
-        <button data-lang-btn="az">
+    <div class="lang-switch">
+        <button type="button" data-lang-btn="az">
             <img src="../../assets/images/flags/az.png" alt="AZ">
-            AZ
+            <span>AZ</span>
         </button>
-
-        <button data-lang-btn="en">
+        <button type="button" data-lang-btn="en">
             <img src="../../assets/images/flags/en.svg" alt="EN">
-            EN
+            <span>EN</span>
         </button>
-
-        <button data-lang-btn="ru">
+        <button type="button" data-lang-btn="ru">
             <img src="../../assets/images/flags/ru.png" alt="RU">
-            RU
+            <span>RU</span>
         </button>
-
     </div>
 
-    <div class="auth-container">
-
-        <!-- LEFT -->
-
-        <section class="auth-visual">
-
-            <video id="hostessVideo" class="hostess-video" autoplay muted playsinline>
-
-                <source src="../../assets/videos/hostess/error.mp4" type="video/mp4">
-
-            </video>
-
-        </section>
-
-        <!-- RIGHT -->
-
-        <section class="auth-form">
-
-            <div class="error-card">
-
-                <h1 class="error-title" data-lang="invalid_link_title"></h1>
-
-                <p class="subtitle" data-lang="invalid_password_reset_link_subtitle"></p>
-
+    <div class="verify-container">
+        <div class="verify-card">
+            <div class="verify-icon error">⚠️</div>
+            
+            <h1 data-lang="invalid_reset_link_title">Invalid Reset Link</h1>
+            
+            <div class="verify-instructions">
+                <p data-lang="invalid_reset_link_message">
+                    This password reset link is invalid, expired, or has already been used.
+                </p>
+                <p data-lang="invalid_reset_link_instructions">
+                    Please request a new password reset link to continue.
+                </p>
             </div>
 
-        </section>
-
+            <div class="verify-actions">
+                <a href="../../pages/auth/forgot_account.html" class="btn-primary" data-lang="request_new_link">
+                    Request New Reset Link
+                </a>
+            </div>
+        </div>
     </div>
 
     <script src="../../scripts/languages/language.js"></script>
-    <script src="../../scripts/pages/errors/invalid_reset_links.js"></script>
-
 </body>
-
 </html>

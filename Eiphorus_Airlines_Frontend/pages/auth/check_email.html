@@ -8,50 +8,62 @@
 
     <title>Check Your Email | Eiphorus Airlines</title>
 
-    <link rel="stylesheet" href="../../styles/pages/auth/check_email.css">
+    <link rel="stylesheet" href="../../styles/pages/auth/verify_email.css">
     <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
 
 </head>
 
 <body>
 
-    <div class="page-wrapper">
+    <!-- LANGUAGE SWITCH -->
+    <div class="lang-switch" id="langToggle">
 
-        <!-- LANGUAGE SWITCH -->
-        <div class="lang-switch" id="langToggle">
+        <button type="button" data-lang-btn="az">
+            <img src="../../assets/images/flags/az.png" alt="AZ">
+            <span>AZ</span>
+        </button>
 
-            <button type="button" data-lang-btn="az">
-                <img src="../../assets/images/flags/az.png" alt="AZ">
-                <span>AZ</span>
-            </button>
+        <button type="button" data-lang-btn="en">
+            <img src="../../assets/images/flags/en.svg" alt="EN">
+            <span>EN</span>
+        </button>
 
-            <button type="button" data-lang-btn="en">
-                <img src="../../assets/images/flags/en.svg" alt="EN">
-                <span>EN</span>
-            </button>
+        <button type="button" data-lang-btn="ru">
+            <img src="../../assets/images/flags/ru.png" alt="RU">
+            <span>RU</span>
+        </button>
 
-            <button type="button" data-lang-btn="ru">
-                <img src="../../assets/images/flags/ru.png" alt="RU">
-                <span>RU</span>
-            </button>
+    </div>
 
+    <div class="verify-container">
+        <div class="verify-card">
+            <div class="verify-icon">📧</div>
+            
+            <h1 data-lang="check_email_title">Check Your Email</h1>
+            
+            <p class="verify-message">
+                <span data-lang="check_email_sent_to">A password reset email has been sent to</span>
+                <strong id="emailDisplay"></strong>
+            </p>
+            
+            <div class="verify-instructions">
+                <p data-lang="check_email_message">
+                    A password reset link has been sent to your email address from eiphorus.airlines@gmail.com.
+                </p>
+                <p data-lang="check_email_link">
+                    Click the password reset link in the email to create a new password.
+                </p>
+                <p class="spam-reminder" data-lang="check_email_spam">
+                    If you cannot find the email in your inbox, please check the «Spam» folder as well.
+                </p>
+            </div>
+
+            <div class="verify-actions">
+                <button id="resendBtn" class="btn-secondary" data-lang="resend_reset_email">
+                    Resend Reset Email
+                </button>
+            </div>
         </div>
-
-        <!-- CARD -->
-        <div class="check-email-card">
-
-            <!-- Title -->
-            <h1 data-lang="check_email_title"></h1>
-
-            <!-- Messages -->
-            <p data-lang="check_email_message"></p>
-            <p data-lang="check_email_link"></p>
-
-            <!-- Spam notice -->
-            <p class="check-email-spam" data-lang="check_email_spam"></p>
-
-        </div>
-
     </div>
 
     <script src="../../scripts/languages/language.js"></script>

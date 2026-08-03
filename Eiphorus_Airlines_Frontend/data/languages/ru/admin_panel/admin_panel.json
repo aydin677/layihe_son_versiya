@@ -1,0 +1,28 @@
+{
+  "admin_panel_title": "Панель Администратора",
+  "admin_panel_welcome": "Добро пожаловать",
+  "admin_panel_description": "Панель управления системой",
+  
+  "nav_dashboard": "Панель управления",
+  "nav_users": "Пользователи",
+  "nav_flights": "Рейсы",
+  "nav_bookings": "Бронирования",
+  "nav_aircrafts": "Самолёты",
+  "nav_airports": "Аэропорты",
+  "nav_reports": "Отчёты",
+  "nav_settings": "Настройки",
+  "nav_logout": "Выйти",
+  
+  "dashboard_stats_title": "Статистика системы",
+  "dashboard_total_users": "Всего пользователей",
+  "dashboard_total_flights": "Всего рейсов",
+  "dashboard_total_bookings": "Всего бронирований",
+  "dashboard_total_revenue": "Общий доход",
+  
+  "coming_soon_title": "Скоро",
+  "coming_soon_description": "Эта функция находится в разработке и скоро будет доступна.",
+  
+  "access_denied_title": "Доступ запрещён",
+  "access_denied_message": "У вас нет прав администратора для доступа к этой странице.",
+  "go_to_home": "Вернуться на главную"
+}

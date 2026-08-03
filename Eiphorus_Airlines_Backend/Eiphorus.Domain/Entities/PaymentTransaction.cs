@@ -8,6 +8,8 @@ namespace Eiphorus.Domain.Entities;
 ///
 /// Relation: one Booking → many PaymentTransactions
 /// (a failed attempt is kept so a second attempt can be made on the same booking).
+/// 
+/// TransactionType distinguishes between Payments (customer → airline) and Refunds (airline → customer).
 /// </summary>
 public class PaymentTransaction
 {
@@ -17,6 +19,13 @@ public class PaymentTransaction
     /// <summary>FK to the booking this payment is for.</summary>
     public int    BookingId { get; set; }
     public Booking Booking  { get; set; } = null!;
+
+    // ── Transaction Type ──────────────────────────────────────────────
+    /// <summary>
+    /// Type of transaction: Payment (customer pays airline) or Refund (airline refunds customer).
+    /// Default: Payment for backward compatibility.
+    /// </summary>
+    public PaymentTransactionType TransactionType { get; set; } = PaymentTransactionType.Payment;
 
     // ── Stripe identifiers (no card data ever stored) ─────────────────
     /// <summary>Stripe PaymentIntent ID — pi_xxx format.</summary>

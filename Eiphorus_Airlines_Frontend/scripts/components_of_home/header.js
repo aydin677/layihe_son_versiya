@@ -150,6 +150,35 @@ function isAuthValid() {
 }
 
 /**
+ * Parse JWT to extract role claim.
+ * Returns null if token is invalid or role not found.
+ */
+function parseJwtRole(token) {
+    try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        const payload = JSON.parse(jsonPayload);
+        return payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || payload.role || null;
+    } catch (e) {
+        return null;
+    }
+}
+
+/**
+ * Check if the current user is an administrator.
+ * Returns true if user has Admin role in JWT token.
+ */
+function isAdmin() {
+    const token = localStorage.getItem("access_token");
+    if (!token) return false;
+    const role = parseJwtRole(token);
+    return role === "Admin";
+}
+
+/**
  * Read the stored user object.
  * Returns null when not present.
  */
@@ -163,11 +192,23 @@ function getStoredUser() {
  * Switch the navbar between the unauthenticated (login button)
  * and authenticated (account dropdown) states.
  * Safe to call multiple times — idempotent.
+ * 
+ * Special handling for administrators:
+ * - If user is admin, redirect to admin panel (they shouldn't be on home.html)
+ * - Do not show admin account in normal user dropdown
  */
 function updateNavbarAuthState() {
 
     const authenticated = isAuthValid();
     const user          = authenticated ? getStoredUser() : null;
+    const userIsAdmin   = authenticated && isAdmin();
+
+    // ── ADMIN REDIRECT ───────────────────────────────────────────────
+    // If administrator is on home.html, redirect them to admin panel
+    if (userIsAdmin) {
+        window.location.href = "../admin_panel/admin_panel.html";
+        return;
+    }
 
     if (authenticated && user) {
 
@@ -293,6 +334,9 @@ function performLogout() {
 
     // Close the dropdown
     accountDropdown?.classList.remove("active");
+
+    // Reload the page to reset all components to guest state
+    window.location.reload();
 
 }
 

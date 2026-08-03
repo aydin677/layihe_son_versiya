@@ -1,7 +1,6 @@
 /**
  * forgot_my_account.js
- * E-posta gönderimi sadece email alır.
- * Backend generic mesaj döner — hesap var/yok bilgisi sızdırılmaz.
+ * Silent error handling - no user-facing messages.
  */
 
 const form    = document.getElementById("forgotForm");
@@ -9,10 +8,6 @@ const video   = document.getElementById("forgotVideo");
 const goLogin = document.getElementById("goLogin");
 
 const API_BASE = "http://localhost:5123/api";
-
-function t(key, fallback = "") {
-    return window.translations?.[key] ?? fallback;
-}
 
 /* =========================
    INIT
@@ -48,23 +43,6 @@ async function playTransition(src, callback) {
 }
 
 /* =========================
-   HELPERS
-========================= */
-function showMsg(text, isError = true) {
-    const el = document.getElementById("forgotMsg");
-    if (!el) return;
-    el.textContent   = text;
-    el.style.display = "block";
-    el.style.background = isError ? "#ffeef0" : "#eaffea";
-    el.style.color      = isError ? "#e63946"  : "#2e7d32";
-}
-
-function setFieldError(id, msg) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = msg;
-}
-
-/* =========================
    FORM SUBMIT
 ========================= */
 function initFormSubmit() {
@@ -75,17 +53,13 @@ function initFormSubmit() {
 
         const emailVal = document.getElementById("identifier")?.value.trim();
 
-        // Sadece e-posta formatı kontrolü
+        // Silent validation - just don't proceed if invalid
         if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-            setFieldError("errorEmail", t("error_email_format", "Please enter a valid email address."));
             return;
         }
-        setFieldError("errorEmail", "");
 
         const submitBtn = form.querySelector("button[type=submit]");
-        const origText  = submitBtn.textContent;
-        submitBtn.disabled    = true;
-        submitBtn.textContent = "…";
+        submitBtn.disabled = true;
 
         try {
             await fetch(`${API_BASE}/auth/forgot-password`, {
@@ -94,17 +68,13 @@ function initFormSubmit() {
                 body:    JSON.stringify({ email: emailVal })
             });
 
-            // Her durumda aynı mesaj — hesap varlığı sızdırılmaz
-            showMsg(
-                t("forgot_success", "If this account exists, a reset link has been sent to your email."),
-                false
-            );
+            // Generate a unique session ID for this reset request
+            const resetSessionId = `reset_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+            sessionStorage.setItem("currentResetSessionId", resetSessionId);
+            sessionStorage.removeItem("passwordResetCompleted"); // Clear old completion flag
 
-            // Butonu devre dışı bırak — tekrar gönderim engelle
-            submitBtn.disabled = true;
-
-            // forgot_2.mp4 → bitince check_email.html
-            const REDIRECT = "check_email.html";
+            // Silent success - proceed to check_email
+            const REDIRECT = `check_email.html?email=${encodeURIComponent(emailVal)}&sid=${resetSessionId}`;
             if (video) {
                 video.pause();
                 video.src = "../../assets/videos/hostess/forgot_2.mp4";
@@ -122,9 +92,8 @@ function initFormSubmit() {
             }
 
         } catch {
-            showMsg(t("network_error", "Network error. Please try again."));
-        } finally {
-            submitBtn.textContent = origText;
+            // Silent error - just re-enable button
+            submitBtn.disabled = false;
         }
     });
 }

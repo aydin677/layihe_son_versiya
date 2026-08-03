@@ -126,19 +126,33 @@ function checkMatch() {
 }
 
 /* =========================
-   INVALID LINK CHECK
+   INVALID LINK CHECK & TOKEN VALIDATION
 ========================= */
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     if (!EMAIL || !TOKEN) {
-        const el = document.getElementById("errorFormGlobal");
-        if (el) {
-            el.textContent = t(
-                "error_invalid_reset_link",
-                "Invalid or expired reset link. Please request a new one."
-            );
+        window.location.href = "http://127.0.0.1:5500/Eiphorus_Airlines_Frontend/pages/errors/invalid_verify_email.html";
+        return;
+    }
+
+    // Validate token with backend (marks it as used - single-use)
+    try {
+        const res = await fetch(`${API_BASE}/auth/validate-reset-token`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: EMAIL,
+                token: decodeURIComponent(TOKEN)
+            })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.isValid) {
+            window.location.href = "http://127.0.0.1:5500/Eiphorus_Airlines_Frontend/pages/errors/invalid_verify_email.html";
+            return;
         }
-        form?.querySelectorAll("input, button[type=submit]")
-            .forEach(el => { el.disabled = true; });
+    } catch (error) {
+        window.location.href = "http://127.0.0.1:5500/Eiphorus_Airlines_Frontend/pages/errors/invalid_verify_email.html";
     }
 });
 
@@ -149,15 +163,12 @@ if (form) {
     form.addEventListener("submit", async e => {
         e.preventDefault();
 
-        const globalEl = document.getElementById("errorFormGlobal");
-        if (globalEl) globalEl.textContent = "";
-
         const newPwd = newPasswordInp?.value || "";
         const confPwd = confirmPwdInp?.value || "";
 
+        // Silent validation - just don't proceed if invalid
         if (!allRulesPass(newPwd)) {
             updateRules(newPwd);
-            if (globalEl) globalEl.textContent = t("error_password_rules", "Password must meet all requirements.");
             return;
         }
 
@@ -167,9 +178,7 @@ if (form) {
         }
 
         const submitBtn = form.querySelector("button[type=submit]");
-        const origText = submitBtn.textContent;
         submitBtn.disabled = true;
-        submitBtn.textContent = "…";
 
         try {
             const res = await fetch(`${API_BASE}/auth/reset-password`, {
@@ -183,13 +192,24 @@ if (form) {
                 })
             });
 
-            const data = await res.json();
-
             if (!res.ok) {
-                if (globalEl) globalEl.textContent =
-                    data.message || t("error_reset_failed", "Password reset failed. The link may have expired.");
+                // Silent error - redirect to invalid link page
+                window.location.href = "http://127.0.0.1:5500/Eiphorus_Airlines_Frontend/pages/errors/invalid_verify_email.html";
                 return;
             }
+
+            // Mark THIS reset session as completed
+            // Get session ID from check_email.html URL or current page URL
+            const currentParams = new URLSearchParams(window.location.search);
+            const referrerParams = new URLSearchParams(document.referrer.split('?')[1] || '');
+            const sessionId = currentParams.get("sid") || referrerParams.get("sid") || sessionStorage.getItem("currentResetSessionId");
+            
+            if (sessionId) {
+                sessionStorage.setItem("completedResetSessionId", sessionId);
+            }
+            // Also keep the old flag for backward compatibility
+            sessionStorage.setItem("passwordResetCompleted", "true");
+            sessionStorage.removeItem("resetEmail");
 
             // Password reset success → continue video first
             if (video) {
@@ -210,10 +230,8 @@ if (form) {
             }
 
         } catch {
-            if (globalEl) globalEl.textContent = t("network_error", "Network error. Please try again.");
-        } finally {
-            submitBtn.disabled = false;
-            submitBtn.textContent = origText;
+            // Silent error - redirect to invalid link page
+            window.location.href = "http://127.0.0.1:5500/Eiphorus_Airlines_Frontend/pages/errors/invalid_verify_email.html";
         }
     });
 }

@@ -41,11 +41,12 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
             .IsRequired(false)
             .OnDelete(DeleteBehavior.SetNull);
 
-        // Booking ilişkisi
+        // Booking ilişkisi — SetNull allows user deletion while preserving checked-in bookings
         builder.HasMany(u => u.Bookings)
             .WithOne(b => b.User)
             .HasForeignKey(b => b.UserId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .IsRequired(false)
+            .OnDelete(DeleteBehavior.SetNull);
 
         // RefreshToken ilişkisi — Cascade ile temizlenir
         builder.HasMany(u => u.RefreshTokens)

@@ -39,7 +39,8 @@ public class GlobalExceptionMiddleware
             KeyNotFoundException         => (HttpStatusCode.NotFound,      exception.Message),
             ArgumentException            => (HttpStatusCode.BadRequest,    exception.Message),
             InvalidOperationException    => (HttpStatusCode.BadRequest,    exception.Message),
-            _ => (HttpStatusCode.InternalServerError, exception.ToString())
+            // Never expose raw SQL exceptions, stack traces, or internal errors to users
+            _ => (HttpStatusCode.InternalServerError, "An unexpected error occurred. Please try again later.")
         };
 
         context.Response.ContentType = "application/json";

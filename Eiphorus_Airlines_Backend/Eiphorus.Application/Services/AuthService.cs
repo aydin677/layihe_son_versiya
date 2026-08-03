@@ -24,6 +24,11 @@ public class AuthService : IAuthService
     private readonly IConfiguration        _config;
     private readonly ILogger<AuthService>  _logger;
     private readonly IBookingRepository    _bookingRepository;
+    private readonly ISeatRepository       _seatRepository;
+    private readonly IRepository<SeatReservation> _seatReservationRepository;
+    private readonly IRepository<BookingExtra> _bookingExtraRepository;
+    private readonly IRepository<SeatHold> _seatHoldRepository;
+    private readonly IPaymentTransactionRepository _paymentTransactionRepository;
 
     // ── Static ISO-3166 alpha-2 → E.164 calling code map ──────────────
     // Mirrors the phone_code values in countries.json so GetCurrentUserAsync
@@ -82,15 +87,25 @@ public class AuthService : IAuthService
         IEmailService         emailService,
         IConfiguration        config,
         ILogger<AuthService>  logger,
-        IBookingRepository    bookingRepository)
+        IBookingRepository    bookingRepository,
+        ISeatRepository       seatRepository,
+        IRepository<SeatReservation> seatReservationRepository,
+        IRepository<BookingExtra> bookingExtraRepository,
+        IRepository<SeatHold> seatHoldRepository,
+        IPaymentTransactionRepository paymentTransactionRepository)
     {
-        _userManager       = userManager;
-        _unitOfWork        = unitOfWork;
-        _jwtService        = jwtService;
-        _emailService      = emailService;
-        _config            = config;
-        _logger            = logger;
-        _bookingRepository = bookingRepository;
+        _userManager               = userManager;
+        _unitOfWork                = unitOfWork;
+        _jwtService                = jwtService;
+        _emailService              = emailService;
+        _config                    = config;
+        _logger                    = logger;
+        _bookingRepository         = bookingRepository;
+        _seatRepository            = seatRepository;
+        _seatReservationRepository = seatReservationRepository;
+        _bookingExtraRepository    = bookingExtraRepository;
+        _seatHoldRepository        = seatHoldRepository;
+        _paymentTransactionRepository = paymentTransactionRepository;
     }
 
     // ── Register ─────────────────────────────────────────────
@@ -247,9 +262,19 @@ public class AuthService : IAuthService
 
         try
         {
+            // Generate a new password reset token
             var rawToken     = await _userManager.GeneratePasswordResetTokenAsync(user);
             var encodedToken = Uri.EscapeDataString(rawToken);
             var encodedEmail = Uri.EscapeDataString(user.Email ?? "");
+
+            // Hash the token and store it for validation
+            // This allows us to track which token is currently valid
+            user.PasswordResetTokenHash = ComputeTokenHash(rawToken);
+            user.PasswordResetTokenCreatedAt = DateTime.UtcNow;
+            user.PasswordResetTokenUsed = false; // New token is unused
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _userManager.UpdateAsync(user);
 
             var frontendBase = (_config["Email:FrontendBaseUrl"] ?? "http://127.0.0.1:5500")
                 .TrimEnd('/');
@@ -289,12 +314,110 @@ public class AuthService : IAuthService
         var user = await _userManager.FindByEmailAsync(request.Email)
             ?? throw new KeyNotFoundException("User not found.");
 
+        // Validate token exists and matches
+        var tokenHash = ComputeTokenHash(request.Token);
+        
+        if (string.IsNullOrEmpty(user.PasswordResetTokenHash) ||
+            user.PasswordResetTokenHash != tokenHash)
+        {
+            throw new InvalidOperationException(
+                "Invalid or expired reset link. Please request a new one.");
+        }
+
+        // Check if token has expired (1 hour validity)
+        if (user.PasswordResetTokenCreatedAt.HasValue)
+        {
+            var tokenAge = DateTime.UtcNow - user.PasswordResetTokenCreatedAt.Value;
+            if (tokenAge.TotalHours > 1)
+            {
+                throw new InvalidOperationException(
+                    "This reset link has expired. Please request a new one.");
+            }
+        }
+
+        // Note: PasswordResetTokenUsed is already set to true by ValidatePasswordResetTokenAsync
+        // when the user opened the reset page. We don't check it here because this is the
+        // legitimate password reset operation following that validation.
+
+        // ASP.NET Identity will also validate the token
         var result = await _userManager.ResetPasswordAsync(
             user, request.Token, request.NewPassword);
 
         if (!result.Succeeded)
             throw new InvalidOperationException(
                 string.Join("; ", result.Errors.Select(e => e.Description)));
+
+        // Clear tracking fields after successful reset
+        // This prevents resend from generating new tokens for this completed reset
+        user.PasswordResetTokenHash = null;
+        user.PasswordResetTokenCreatedAt = null;
+        user.PasswordResetTokenUsed = false;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await _userManager.UpdateAsync(user);
+    }
+
+    /// <summary>
+    /// Validates that a password reset token is current and unused.
+    /// Called when the user lands on reset_password.html to mark the token as consumed (single-use).
+    /// </summary>
+    public async Task<bool> ValidatePasswordResetTokenAsync(
+        string email,
+        string token,
+        CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user is null)
+            return false;
+
+        // Check if token matches the current one
+        var tokenHash = ComputeTokenHash(token);
+        
+        if (string.IsNullOrEmpty(user.PasswordResetTokenHash) ||
+            user.PasswordResetTokenHash != tokenHash)
+        {
+            return false;
+        }
+
+        // Check if token has expired (1 hour validity)
+        if (user.PasswordResetTokenCreatedAt.HasValue)
+        {
+            var tokenAge = DateTime.UtcNow - user.PasswordResetTokenCreatedAt.Value;
+            if (tokenAge.TotalHours > 1)
+            {
+                // Token expired - clear it
+                user.PasswordResetTokenHash = null;
+                user.PasswordResetTokenCreatedAt = null;
+                user.PasswordResetTokenUsed = false;
+                await _userManager.UpdateAsync(user);
+                return false;
+            }
+        }
+
+        // Check if token has already been used
+        if (user.PasswordResetTokenUsed)
+        {
+            return false;
+        }
+
+        // Mark token as used (single-use behavior)
+        user.PasswordResetTokenUsed = true;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _userManager.UpdateAsync(user);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Computes SHA256 hash of a token for storage and comparison.
+    /// We don't store tokens in plain text for security.
+    /// </summary>
+    private static string ComputeTokenHash(string token)
+    {
+        using var sha256 = System.Security.Cryptography.SHA256.Create();
+        var bytes = System.Text.Encoding.UTF8.GetBytes(token);
+        var hash = sha256.ComputeHash(bytes);
+        return Convert.ToBase64String(hash);
     }
 
     // ── Private ──────────────────────────────────────────────
@@ -651,14 +774,20 @@ public class AuthService : IAuthService
     // ══════════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// Permanently deletes the user account and all related data EXCEPT checked-in bookings.
+    /// Permanently deletes the user account and processes all related bookings.
     /// 
     /// Logic:
-    /// - Deletes Waiting/Cancelled bookings completely (including child records: BookingExtras, PaymentTransactions, SeatReservations)
-    /// - Keeps CheckedIn bookings but anonymizes them (UserId → null, PassengerFullName → "Deleted User")
-    /// - Deletes the User record from AspNetUsers
+    /// 1. Pending/Confirmed bookings: Cancel and release seats (keep booking record for history)
+    /// 2. CheckedIn bookings: Keep (UserId set to null automatically via FK SetNull cascade)
+    /// 3. Already Cancelled bookings: Keep (no further action needed)
+    /// 4. Delete user account
     /// 
-    /// This allows the same email/phone/document to be re-used for future registrations.
+    /// After deletion, the same email/phone/document can be used for new registrations.
+    /// CheckedIn and Cancelled bookings remain in the system with UserId=null.
+    /// 
+    /// Note: Cleanup of finished checked-in bookings is handled separately by
+    /// BookingCleanupService (scheduled background job), not during account deletion.
+    /// This keeps account deletion and historical trip cleanup as separate concerns.
     /// </summary>
     public async Task DeleteAccountAsync(
         string userId,
@@ -670,26 +799,30 @@ public class AuthService : IAuthService
         // ── 1. Fetch all user bookings ────────────────────────────────
         var bookings = await _bookingRepository.GetByUserIdAsync(userId, cancellationToken);
 
-        // ── 2. Separate by status ─────────────────────────────────────
-        var toDelete    = bookings.Where(b => b.Status != Domain.Enums.BookingStatus.CheckedIn).ToList();
-        var toAnonymize = bookings.Where(b => b.Status == Domain.Enums.BookingStatus.CheckedIn).ToList();
+        // ── 2. Process active bookings (Pending/Confirmed) ────────────
+        // Cancel these bookings and release seats, but keep booking records for history
+        await CancelActiveBookingsAsync(bookings, cancellationToken);
 
-        // ── 3. Delete non-checked-in bookings ─────────────────────────
-        // Cascade delete will remove BookingExtras, SeatReservations, PaymentTransactions
-        foreach (var booking in toDelete)
+        // ── 3. CheckedIn bookings ──────────────────────────────────────
+        // Keep in database. UserId will be set to null automatically via FK SetNull cascade.
+        // Finished trips will be cleaned up later by BookingCleanupService.
+        var checkedInCount = bookings.Count(b => b.Status == Domain.Enums.BookingStatus.CheckedIn);
+        if (checkedInCount > 0)
         {
-            _bookingRepository.Remove(booking);
+            _logger.LogInformation(
+                "DeleteAccount: Preserving {Count} checked-in bookings (UserId will be nulled)",
+                checkedInCount);
         }
 
-        // ── 4. Anonymize checked-in bookings ──────────────────────────
-        // Keep the booking record but remove personal ownership
-        foreach (var booking in toAnonymize)
+        // ── 4. Already Cancelled bookings ─────────────────────────────
+        // Keep in database as historical records. UserId will be nulled by FK cascade.
+        var cancelledCount = bookings.Count(b => b.Status == Domain.Enums.BookingStatus.Cancelled);
+        if (cancelledCount > 0)
         {
-            booking.UserId    = null!; // Disconnect from user (anonymize)
-            booking.UpdatedAt = DateTime.UtcNow;
+            _logger.LogInformation(
+                "DeleteAccount: Preserving {Count} already cancelled bookings (UserId will be nulled)",
+                cancelledCount);
         }
-
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // ── 5. Delete the user account ────────────────────────────────
         var deleteResult = await _userManager.DeleteAsync(user);
@@ -698,5 +831,158 @@ public class AuthService : IAuthService
             var errors = string.Join(", ", deleteResult.Errors.Select(e => e.Description));
             throw new InvalidOperationException($"Account deletion failed: {errors}");
         }
+
+        _logger.LogInformation(
+            "DeleteAccount: User {UserId} deleted. Bookings preserved: {CheckedIn} checked-in, {Cancelled} cancelled",
+            userId, checkedInCount, cancelledCount);
+    }
+
+    /// <summary>
+    /// Cancels active bookings (Pending/Confirmed) during account deletion.
+    /// - Marks bookings as Cancelled (keeps booking record for history)
+    /// - Releases seats back to available
+    /// - Removes seat holds and reservations
+    /// - Creates refund transaction records for paid bookings
+    /// </summary>
+    private async Task CancelActiveBookingsAsync(
+        IEnumerable<Booking> bookings,
+        CancellationToken cancellationToken)
+    {
+        var activeBookings = bookings
+            .Where(b => b.Status == Domain.Enums.BookingStatus.Pending || 
+                       b.Status == Domain.Enums.BookingStatus.Confirmed)
+            .ToList();
+
+        if (!activeBookings.Any())
+        {
+            _logger.LogInformation("DeleteAccount: No active bookings to cancel");
+            return;
+        }
+
+        foreach (var booking in activeBookings)
+        {
+            _logger.LogInformation(
+                "DeleteAccount: Cancelling booking {BookingRef} with status {Status}",
+                booking.BookingReference, booking.Status);
+
+            // ── 1. Delete SeatHolds (temporary holds during checkout) ─────
+            if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
+            {
+                var seatCodes = booking.SelectedSeat.Split(',',
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+                foreach (var code in seatCodes)
+                {
+                    var seat = await _seatRepository.GetSeatByCodeAsync(
+                        booking.FlightId, code, cancellationToken);
+                    
+                    if (seat is not null)
+                    {
+                        // Find any holds for this specific seat on this flight
+                        var holds = (await _seatHoldRepository.GetAllAsync(cancellationToken))
+                            .Where(h => h.FlightId == booking.FlightId && h.SeatId == seat.Id)
+                            .ToList();
+                        
+                        if (holds.Any())
+                        {
+                            _logger.LogInformation(
+                                "DeleteAccount: Deleting {Count} SeatHolds for seat {SeatCode} on booking {BookingRef}",
+                                holds.Count, code, booking.BookingReference);
+                            
+                            foreach (var hold in holds)
+                            {
+                                _seatHoldRepository.Remove(hold);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ── 2. Delete SeatReservations (confirmed seat assignments) ───
+            if (booking.SeatReservations?.Any() == true)
+            {
+                _logger.LogInformation(
+                    "DeleteAccount: Deleting {Count} SeatReservations for booking {BookingRef}",
+                    booking.SeatReservations.Count, booking.BookingReference);
+                
+                foreach (var seatReservation in booking.SeatReservations.ToList())
+                {
+                    _seatReservationRepository.Remove(seatReservation);
+                }
+            }
+
+            // ── 3. Release Seats back to Available ────────────────────────
+            if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
+            {
+                var seatCodes = booking.SelectedSeat.Split(',',
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                
+                _logger.LogInformation(
+                    "DeleteAccount: Releasing {Count} seats for booking {BookingRef}: {Seats}",
+                    seatCodes.Length, booking.BookingReference, string.Join(", ", seatCodes));
+
+                foreach (var code in seatCodes)
+                {
+                    var seat = await _seatRepository.GetSeatByCodeAsync(
+                        booking.FlightId, code, cancellationToken);
+                    if (seat is not null)
+                    {
+                        _logger.LogInformation(
+                            "DeleteAccount: Releasing seat {SeatCode} on flight {FlightId} (was {OldStatus})",
+                            code, booking.FlightId, seat.Status);
+                        
+                        seat.Status = Domain.Enums.SeatStatus.Available;
+                        _seatRepository.Update(seat);
+                    }
+                }
+            }
+            
+            // ── 4. Create Refund Transaction ──────────────────────────────
+            // Only create refund for Confirmed bookings (Pending bookings haven't been paid yet)
+            if (booking.Status == Domain.Enums.BookingStatus.Confirmed)
+            {
+                // Full refund for account deletion (100% refund regardless of time until departure)
+                var refundAmountCents = (long)(booking.GrandTotal * 100); // Convert USD to cents
+
+                var refundTransaction = new PaymentTransaction
+                {
+                    BookingId = booking.Id,
+                    TransactionType = Domain.Enums.PaymentTransactionType.Refund,
+                    PaymentIntentId = $"refund_account_deletion_{booking.BookingReference}_{DateTime.UtcNow:yyyyMMddHHmmss}",
+                    TransactionId = null, // Will be set when actual refund is processed with payment gateway
+                    AmountCents = refundAmountCents,
+                    Currency = "usd",
+                    Status = Domain.Enums.PaymentTransactionStatus.Pending,
+                    FailureReason = null,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                await _paymentTransactionRepository.AddAsync(refundTransaction);
+
+                _logger.LogInformation(
+                    "DeleteAccount: Created refund transaction for booking {BookingRef} - Amount: ${Amount:F2} ({AmountCents} cents)",
+                    booking.BookingReference, booking.GrandTotal, refundAmountCents);
+            }
+            else
+            {
+                _logger.LogInformation(
+                    "DeleteAccount: Skipping refund creation for Pending booking {BookingRef} (not yet paid)",
+                    booking.BookingReference);
+            }
+            
+            // ── 5. Mark Booking as Cancelled (keep record for history) ────
+            booking.Status = Domain.Enums.BookingStatus.Cancelled;
+            booking.UpdatedAt = DateTime.UtcNow;
+            _bookingRepository.Update(booking);
+            
+            _logger.LogInformation(
+                "DeleteAccount: Booking {BookingRef} marked as Cancelled (preserved for history)",
+                booking.BookingReference);
+        }
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation(
+            "DeleteAccount: Successfully cancelled {Count} active bookings (preserved for history)",
+            activeBookings.Count);
     }
 }

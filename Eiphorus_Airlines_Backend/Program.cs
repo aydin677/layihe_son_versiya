@@ -117,17 +117,61 @@ builder.Services.AddSwaggerGen(options =>
 // ── Build ─────────────────────────────────────────────────────
 var app = builder.Build();
 
-// ── Seed Identity Roles ───────────────────────────────────────
+// ── Seed Identity Roles & Administrator User ──────────────────
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider
         .GetRequiredService<Microsoft.AspNetCore.Identity.RoleManager<
             Microsoft.AspNetCore.Identity.IdentityRole>>();
 
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<
+            Eiphorus.Domain.Entities.AppUser>>();
+
     foreach (var role in new[] { "Passenger", "Admin" })
     {
         if (!await roleManager.RoleExistsAsync(role))
             await roleManager.CreateAsync(new Microsoft.AspNetCore.Identity.IdentityRole(role));
+    }
+
+    // ── Seed Administrator User ──────────────────────────────
+    var adminEmail = "eiphorus.airlines@gmail.com";
+    var existingAdmin = await userManager.FindByEmailAsync(adminEmail);
+    
+    if (existingAdmin == null)
+    {
+        var adminUser = new Eiphorus.Domain.Entities.AppUser
+        {
+            ParticipantNumber      = "EP-11111111",
+            UserName               = "EP-11111111",
+            Email                  = adminEmail,
+            NormalizedEmail        = adminEmail.ToUpper(),
+            NormalizedUserName     = "EP-11111111",
+            FirstName              = "Eiphorus Airlines",
+            LastName               = "Admin",
+            PhoneNumber            = "+994508252092",  // Combined value
+            PhoneCountryCode       = "AZ",             // ISO 3166-1 alpha-2
+            EmailConfirmed         = true,
+            // Minimum required fields (with default values):
+            BirthDate              = new DateOnly(2000, 1, 1),
+            Gender                 = Eiphorus.Domain.Enums.Gender.Male,
+            DocumentType           = Eiphorus.Domain.Enums.DocumentType.Passport,
+            DocumentNumber         = string.Empty,
+            ExpiryDate             = new DateOnly(2099, 12, 31),
+            CitizenshipCountryCode = string.Empty,
+            CreatedAt              = DateTime.UtcNow
+        };
+
+        var result = await userManager.CreateAsync(adminUser, "Salam123_");
+        
+        if (result.Succeeded)
+        {
+            await userManager.AddToRoleAsync(adminUser, "Admin");
+            var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+            logger.LogInformation(
+                "Administrator user created: {Email} | Participant: {PartNo} | Phone: {Phone}",
+                adminEmail, adminUser.ParticipantNumber, adminUser.PhoneNumber);
+        }
     }
 
     // ── Generate Seat rows for every flight from AircraftCabin data ──

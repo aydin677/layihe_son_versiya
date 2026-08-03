@@ -147,7 +147,11 @@ if (form) {
             const data = await res.json();
 
             if (!res.ok) {
-                showError(data.message || t.invalid_credentials || "Invalid participant number or password.");
+                // Always use localized message for auth failures, ignore backend English message
+                const errorMessage = res.status === 401 
+                    ? (t.invalid_credentials || "Invalid participant number or password.")
+                    : (data.message || t.network_error || "An error occurred.");
+                showError(errorMessage);
                 return;
             }
 
@@ -167,6 +171,32 @@ if (form) {
                 localStorage.setItem("remembered_participant", data.participantNumber);
             } else {
                 localStorage.removeItem("remembered_participant");
+            }
+
+            // ── CHECK FOR ADMIN ROLE ────────────────────────────────────────
+            // Parse JWT to check if user is admin
+            function parseJwt(token) {
+                try {
+                    const base64Url = token.split('.')[1];
+                    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                    const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => {
+                        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                    }).join(''));
+                    return JSON.parse(jsonPayload);
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            const payload = parseJwt(data.token);
+            const userRole = payload ? 
+                (payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || payload.role) 
+                : null;
+
+            // If user is Admin, redirect to admin panel
+            if (userRole === "Admin") {
+                window.location.href = "../admin_panel/admin_panel.html";
+                return;
             }
 
             // ── RESTORE PENDING BOOKING ────────────────────────────────────

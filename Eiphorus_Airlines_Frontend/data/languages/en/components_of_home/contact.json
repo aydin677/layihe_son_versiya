@@ -17,5 +17,9 @@
   "contact_message_label": "Message",
   "contact_message_placeholder": "Message",
 
-  "contact_send_button": "Send message"
+  "contact_send_button": "Send message",
+
+  "contact_must_sign_in": "You must be signed in to send a message.",
+  "contact_success_line1": "Your message has been successfully sent to eiphorus.airlines@gmail.com.",
+  "contact_success_line2": "We will contact you as soon as possible."
 }
