@@ -89,6 +89,9 @@ builder.Services.AddSwaggerGen(options =>
         Description = "Eiphorus Airlines rezervasyon sistemi REST API"
     });
 
+    // Custom schema ID to prevent conflicts
+    options.CustomSchemaIds(type => type.FullName);
+
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name         = "Authorization",
@@ -199,5 +202,19 @@ app.MapControllers();
 
 // ── SignalR hub ───────────────────────────────────────────────
 app.MapHub<SeatHub>("/hubs/seat");
+
+// ── Configure graceful shutdown ──────────────────────────────
+var lifetime = app.Services.GetRequiredService<IHostApplicationLifetime>();
+lifetime.ApplicationStopping.Register(() =>
+{
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    logger.LogInformation("Application is stopping gracefully...");
+});
+
+lifetime.ApplicationStopped.Register(() =>
+{
+    var logger = app.Services.GetRequiredService<ILogger<Program>>();
+    logger.LogInformation("Application has stopped.");
+});
 
 app.Run();

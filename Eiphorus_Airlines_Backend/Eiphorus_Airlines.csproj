@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Eiphorus_Airlines</RootNamespace>
     <UserSecretsId>eiphorus-airlines-2026</UserSecretsId>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
 
   <!-- SDK Web, alt klasörlerdeki *.cs dosyalarını otomatik include eder.
@@ -32,5 +33,10 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
+
+  <!-- Kill orphaned processes before build -->
+  <Target Name="KillOrphanedProcesses" BeforeTargets="PreBuildEvent">
+    <Exec Command="taskkill /F /IM Eiphorus_Airlines.exe /T" IgnoreExitCode="true" ContinueOnError="true" />
+  </Target>
 
 </Project>

@@ -110,6 +110,9 @@ async function apiFetch(endpoint, options = {}) {
     return res;
 }
 
+// Expose apiFetch globally for admin panel and other pages
+window.apiFetch = apiFetch;
+
 /** Refresh token ile yeni access token al */
 async function tryRefreshToken() {
     const refreshToken = Auth.getRefreshToken();

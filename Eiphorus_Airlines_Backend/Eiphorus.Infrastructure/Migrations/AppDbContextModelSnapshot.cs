@@ -2245,6 +2245,15 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("PasswordResetTokenCreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PasswordResetTokenHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("PasswordResetTokenUsed")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PhoneCountryCode")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -2331,17 +2340,18 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Property<DateOnly?>("ReturnDate")
                         .HasColumnType("date");
 
+                    b.Property<decimal>("SeatExtraTotal")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<string>("SelectedSeat")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<int?>("SelectedSeatType")
                         .HasColumnType("int");
-
-                    b.Property<decimal>("SeatExtraTotal")
-                        .HasPrecision(10, 2)
-                        .HasDefaultValue(0m)
-                        .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -2357,7 +2367,6 @@ namespace Eiphorus.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("UserId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -2370,60 +2379,6 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Bookings");
-                });
-
-            modelBuilder.Entity("Eiphorus.Domain.Entities.PaymentTransaction", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<long>("AmountCents")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("BookingId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Currency")
-                        .IsRequired()
-                        .HasMaxLength(3)
-                        .HasColumnType("nvarchar(3)");
-
-                    b.Property<string>("FailureReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("PaymentIntentId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<string>("TransactionId")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int>("TransactionType")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("BookingId");
-
-                    b.HasIndex("PaymentIntentId")
-                        .IsUnique();
-
-                    b.ToTable("PaymentTransactions");
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.BookingExtra", b =>
@@ -3027,7 +2982,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 2,
                             ArrivalTime = new TimeOnly(11, 30, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7260),
+                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6533),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 1,
                             DepartureTime = new TimeOnly(9, 0, 0),
@@ -3054,7 +3009,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 2,
                             ArrivalTime = new TimeOnly(10, 30, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7387),
+                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6652),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 1,
                             DepartureTime = new TimeOnly(9, 0, 0),
@@ -3087,7 +3042,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 10,
                             ArrivalTime = new TimeOnly(13, 15, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7404),
+                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6669),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 4,
                             DepartureTime = new TimeOnly(8, 30, 0),
@@ -3121,7 +3076,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 5,
                             ArrivalTime = new TimeOnly(11, 10, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7417),
+                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6682),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 4,
                             DepartureTime = new TimeOnly(10, 0, 0),
@@ -3148,7 +3103,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 15,
                             ArrivalTime = new TimeOnly(13, 20, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7424),
+                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6688),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 2,
                             DepartureTime = new TimeOnly(9, 30, 0),
@@ -3176,7 +3131,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 7,
                             ArrivalTime = new TimeOnly(12, 15, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 1, 4, 15, 10, 492, DateTimeKind.Utc).AddTicks(7432),
+                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6695),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 10,
                             DepartureTime = new TimeOnly(9, 45, 0),
@@ -3299,6 +3254,60 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.HasIndex("ValidFrom", "ValidTo");
 
                     b.ToTable("FlightSchedules");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.PaymentTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<long>("AmountCents")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PaymentIntentId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TransactionId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("TransactionType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("PaymentIntentId")
+                        .IsUnique();
+
+                    b.ToTable("PaymentTransactions");
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.RefreshToken", b =>
@@ -3512,6 +3521,68 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.ToTable("SeatReservations");
                 });
 
+            modelBuilder.Entity("Eiphorus.Domain.Entities.SystemSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AllowCancellationAfterCheckin")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AllowCancellationUnder3h")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DefaultCurrency")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DefaultLanguage")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DefaultTimezone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Refund24hTo7d")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Refund3hTo24h")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RefundOver7Days")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SystemSettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AllowCancellationAfterCheckin = false,
+                            AllowCancellationUnder3h = false,
+                            CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DefaultCurrency = "USD",
+                            DefaultLanguage = "en",
+                            DefaultTimezone = "UTC",
+                            Refund24hTo7d = 80,
+                            Refund3hTo24h = 50,
+                            RefundOver7Days = 100,
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
                     b.Property<string>("Id")
@@ -3677,23 +3748,11 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.HasOne("Eiphorus.Domain.Entities.AppUser", "User")
                         .WithMany("Bookings")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Flight");
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Eiphorus.Domain.Entities.PaymentTransaction", b =>
-                {
-                    b.HasOne("Eiphorus.Domain.Entities.Booking", "Booking")
-                        .WithMany()
-                        .HasForeignKey("BookingId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Booking");
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.BookingExtra", b =>
@@ -3820,6 +3879,17 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Navigation("ArrivalAirport");
 
                     b.Navigation("DepartureAirport");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.PaymentTransaction", b =>
+                {
+                    b.HasOne("Eiphorus.Domain.Entities.Booking", "Booking")
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.RefreshToken", b =>

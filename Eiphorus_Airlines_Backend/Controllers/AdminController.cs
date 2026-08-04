@@ -1,3 +1,4 @@
+using Eiphorus.Application.DTOs.Admin;
 using Eiphorus.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -149,6 +150,379 @@ public class AdminController : ControllerBase
         {
             _logger.LogError(ex, "Failed to retrieve flights");
             return StatusCode(500, new { message = "Failed to retrieve flights." });
+        }
+    }
+
+    /// <summary>
+    /// Gets all aircrafts for the admin panel aircrafts table.
+    /// </summary>
+    /// <returns>List of all aircrafts with details.</returns>
+    [HttpGet("aircrafts")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetAllAircrafts(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var aircrafts = await _adminService.GetAllAircraftsAsync(cancellationToken);
+            return Ok(aircrafts);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to retrieve aircrafts");
+            return StatusCode(500, new { message = "Failed to retrieve aircrafts." });
+        }
+    }
+
+    /// <summary>
+    /// Gets all airports for the admin panel airports table.
+    /// </summary>
+    /// <param name="language">Language code (az, en, ru) for localized fields. Defaults to 'en'.</param>
+    /// <returns>List of all airports with localized fields.</returns>
+    [HttpGet("airports")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetAllAirports([FromQuery] string language = "en", CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var airports = await _adminService.GetAllAirportsAsync(language, cancellationToken);
+            return Ok(airports);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to retrieve airports");
+            return StatusCode(500, new { message = "Failed to retrieve airports." });
+        }
+    }
+
+    /// <summary>
+    /// Creates a new airport.
+    /// </summary>
+    /// <param name="request">Airport creation data with multilingual fields.</param>
+    /// <returns>Created airport ID.</returns>
+    [HttpPost("airports")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CreateAirport([FromBody] CreateAirportRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var airportId = await _adminService.CreateAirportAsync(request, cancellationToken);
+            return CreatedAtAction(nameof(GetAllAirports), new { id = airportId }, new { id = airportId, message = "Airport created successfully." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to create airport: {Message}", ex.Message);
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to create airport");
+            return StatusCode(500, new { message = "Failed to create airport." });
+        }
+    }
+
+    /// <summary>
+    /// Updates an existing airport.
+    /// </summary>
+    /// <param name="id">Airport ID.</param>
+    /// <param name="request">Airport update data with multilingual fields.</param>
+    /// <returns>Success message.</returns>
+    [HttpPut("airports/{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateAirport(int id, [FromBody] UpdateAirportRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            await _adminService.UpdateAirportAsync(id, request, cancellationToken);
+            return Ok(new { message = "Airport updated successfully." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Airport not found: {AirportId}", id);
+            return NotFound(new { message = "Airport not found." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to update airport: {Message}", ex.Message);
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update airport: {AirportId}", id);
+            return StatusCode(500, new { message = "Failed to update airport." });
+        }
+    }
+
+    /// <summary>
+    /// Deletes an airport.
+    /// </summary>
+    /// <param name="id">Airport ID.</param>
+    /// <returns>Success or error message.</returns>
+    [HttpDelete("airports/{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteAirport(int id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _adminService.DeleteAirportAsync(id, cancellationToken);
+            return Ok(new { message = "Airport deleted successfully." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Airport not found: {AirportId}", id);
+            return NotFound(new { message = "Airport not found." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Cannot delete airport: {Message}", ex.Message);
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to delete airport: {AirportId}", id);
+            return StatusCode(500, new { message = "Failed to delete airport." });
+        }
+    }
+
+    /// <summary>
+    /// Generates comprehensive admin reports with optional date filtering.
+    /// GET /api/admin/reports?dateFrom=2024-01-01&dateTo=2024-12-31
+    /// </summary>
+    /// <param name="dateFrom">Optional start date filter (UTC).</param>
+    /// <param name="dateTo">Optional end date filter (UTC).</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Comprehensive reports including booking, revenue, flight, passenger, airport, and aircraft statistics.</returns>
+    [HttpGet("reports")]
+    [ProducesResponseType(typeof(AdminReportsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetReports(
+        [FromQuery] DateTime? dateFrom,
+        [FromQuery] DateTime? dateTo,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var filter = new ReportFilterRequest
+            {
+                DateFrom = dateFrom,
+                DateTo = dateTo
+            };
+
+            var reports = await _adminService.GenerateReportsAsync(filter, cancellationToken);
+            return Ok(reports);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error generating admin reports");
+            return StatusCode(500, new { message = "An error occurred while generating reports." });
+        }
+    }
+
+    /// <summary>
+    /// Gets all admin settings (profile, system settings, reservation rules).
+    /// </summary>
+    /// <returns>Admin settings including profile, system defaults, and reservation rules.</returns>
+    [HttpGet("settings")]
+    [ProducesResponseType(typeof(AdminSettingsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetSettings(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized(new { message = "User ID not found in token." });
+            }
+
+            var settings = await _adminService.GetSettingsAsync(userId, cancellationToken);
+            return Ok(settings);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Admin user not found");
+            return NotFound(new { message = "Admin user not found." });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to retrieve admin settings");
+            return StatusCode(500, new { message = "Failed to retrieve admin settings." });
+        }
+    }
+
+    /// <summary>
+    /// Updates admin profile information.
+    /// </summary>
+    /// <param name="request">Profile update data (first name, last name, email, phone).</param>
+    /// <returns>Success message.</returns>
+    [HttpPut("settings/profile")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateProfile([FromBody] AdminProfileRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized(new { message = "User ID not found in token." });
+            }
+
+            await _adminService.UpdateProfileAsync(userId, request, cancellationToken);
+            return Ok(new { message = "Profile updated successfully." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Admin user not found");
+            return NotFound(new { message = "Admin user not found." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to update profile: {Message}", ex.Message);
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update admin profile");
+            return StatusCode(500, new { message = "Failed to update profile." });
+        }
+    }
+
+    /// <summary>
+    /// Changes admin password.
+    /// </summary>
+    /// <param name="request">Password change data (current password, new password, confirm password).</param>
+    /// <returns>Success message.</returns>
+    [HttpPut("settings/password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized(new { message = "User ID not found in token." });
+            }
+
+            await _adminService.ChangePasswordAsync(userId, request, cancellationToken);
+            return Ok(new { message = "Password changed successfully." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Admin user not found");
+            return NotFound(new { message = "Admin user not found." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Failed to change password: {Message}", ex.Message);
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to change admin password");
+            return StatusCode(500, new { message = "Failed to change password." });
+        }
+    }
+
+    /// <summary>
+    /// Updates system default settings (language, currency, timezone).
+    /// </summary>
+    /// <param name="request">System settings data.</param>
+    /// <returns>Success message.</returns>
+    [HttpPut("settings/system")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> UpdateSystemSettings([FromBody] SystemSettingsDto request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            await _adminService.UpdateSystemSettingsAsync(request, cancellationToken);
+            return Ok(new { message = "System settings updated successfully." });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update system settings");
+            return StatusCode(500, new { message = "Failed to update system settings." });
+        }
+    }
+
+    /// <summary>
+    /// Updates reservation cancellation and refund rules.
+    /// </summary>
+    /// <param name="request">Reservation rules data (refund percentages, cancellation policies).</param>
+    /// <returns>Success message.</returns>
+    [HttpPut("settings/reservation-rules")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> UpdateReservationRules([FromBody] ReservationRulesDto request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            await _adminService.UpdateReservationRulesAsync(request, cancellationToken);
+            return Ok(new { message = "Reservation rules updated successfully." });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update reservation rules");
+            return StatusCode(500, new { message = "Failed to update reservation rules." });
         }
     }
 }

@@ -58,6 +58,7 @@ public static class InfrastructureServiceRegistration
         services.AddScoped<IBookingRepository,         BookingRepository>();
         services.AddScoped<IChatRepository,            ChatRepository>();
         services.AddScoped<IPaymentTransactionRepository, PaymentTransactionRepository>();
+        services.AddScoped<ISystemSettingsRepository,  SystemSettingsRepository>();
 
         // Specific repository for Aircraft (includes Cabins)
         services.AddScoped<IRepository<Aircraft>,      AircraftRepository>();

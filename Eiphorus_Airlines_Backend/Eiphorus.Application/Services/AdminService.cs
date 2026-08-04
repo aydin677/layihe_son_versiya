@@ -19,19 +19,34 @@ public class AdminService : IAdminService
     private readonly IFlightRepository _flightRepository;
     private readonly IRepository<PaymentTransaction> _paymentTransactionRepository;
     private readonly IRepository<SeatReservation> _seatReservationRepository;
+    private readonly IRepository<Aircraft> _aircraftRepository;
+    private readonly IRepository<AircraftCabin> _aircraftCabinRepository;
+    private readonly IRepository<Airport> _airportRepository;
+    private readonly ISystemSettingsRepository _systemSettingsRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
     public AdminService(
         UserManager<AppUser> userManager,
         IBookingRepository bookingRepository,
         IFlightRepository flightRepository,
         IRepository<PaymentTransaction> paymentTransactionRepository,
-        IRepository<SeatReservation> seatReservationRepository)
+        IRepository<SeatReservation> seatReservationRepository,
+        IRepository<Aircraft> aircraftRepository,
+        IRepository<AircraftCabin> aircraftCabinRepository,
+        IRepository<Airport> airportRepository,
+        ISystemSettingsRepository systemSettingsRepository,
+        IUnitOfWork unitOfWork)
     {
         _userManager = userManager;
         _bookingRepository = bookingRepository;
         _flightRepository = flightRepository;
         _paymentTransactionRepository = paymentTransactionRepository;
         _seatReservationRepository = seatReservationRepository;
+        _aircraftRepository = aircraftRepository;
+        _aircraftCabinRepository = aircraftCabinRepository;
+        _airportRepository = airportRepository;
+        _systemSettingsRepository = systemSettingsRepository;
+        _unitOfWork = unitOfWork;
     }
 
     /// <summary>
@@ -297,5 +312,686 @@ public class AdminService : IAdminService
         {
             return "UTC+0";
         }
+    }
+
+    /// <summary>
+    /// Gets all aircrafts for the admin panel aircrafts table.
+    /// </summary>
+    public async Task<List<AdminAircraftListItemResponse>> GetAllAircraftsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        // Get all aircrafts
+        var aircrafts = await _aircraftRepository.GetAllAsync(cancellationToken);
+        
+        // Get all cabins
+        var allCabins = await _aircraftCabinRepository.GetAllAsync(cancellationToken);
+        
+        // Get all flights
+        var allFlights = await _flightRepository.GetAllAsync(cancellationToken);
+
+        var result = new List<AdminAircraftListItemResponse>();
+
+        foreach (var aircraft in aircrafts)
+        {
+            // Get cabins for this aircraft
+            var cabins = allCabins.Where(c => c.AircraftId == aircraft.Id).ToList();
+
+            // Calculate seat counts per cabin class
+            int economySeats = 0;
+            int businessSeats = 0;
+            int premiumEconomySeats = 0;
+            int firstClassSeats = 0;
+            int totalCapacity = 0;
+
+            var cabinInfoList = new List<CabinInfo>();
+
+            foreach (var cabin in cabins)
+            {
+                // Calculate seat count for this cabin
+                // Parse seat letters from JSON
+                var seatLetters = System.Text.Json.JsonSerializer.Deserialize<List<string>>(cabin.SeatLettersJson) ?? new List<string>();
+                int seatCount = cabin.Rows * seatLetters.Count;
+
+                totalCapacity += seatCount;
+
+                // Add to appropriate cabin class total
+                switch (cabin.CabinClass)
+                {
+                    case CabinClass.Economy:
+                        economySeats += seatCount;
+                        break;
+                    case CabinClass.Business:
+                        businessSeats += seatCount;
+                        break;
+                    case CabinClass.PremiumEconomy:
+                        premiumEconomySeats += seatCount;
+                        break;
+                    case CabinClass.First:
+                        firstClassSeats += seatCount;
+                        break;
+                }
+
+                // Add cabin info for modal
+                cabinInfoList.Add(new CabinInfo
+                {
+                    CabinClass = cabin.CabinClass.ToString(),
+                    Layout = cabin.Layout,
+                    Rows = cabin.Rows,
+                    SeatCount = seatCount
+                });
+            }
+
+            // Count flights using this aircraft
+            int totalFlights = allFlights.Count(f => f.AircraftId == aircraft.Id);
+
+            // Extract manufacturer from model name
+            string manufacturer = ExtractManufacturer(aircraft.Model);
+
+            result.Add(new AdminAircraftListItemResponse
+            {
+                Id = aircraft.Id,
+                Model = aircraft.Model,
+                Manufacturer = manufacturer,
+                TotalCapacity = totalCapacity,
+                TotalFlights = totalFlights,
+                EconomySeats = economySeats,
+                BusinessSeats = businessSeats,
+                PremiumEconomySeats = premiumEconomySeats,
+                FirstClassSeats = firstClassSeats,
+                Cabins = cabinInfoList
+            });
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Extracts manufacturer name from aircraft model.
+    /// </summary>
+    private string ExtractManufacturer(string model)
+    {
+        if (model.StartsWith("Airbus", StringComparison.OrdinalIgnoreCase))
+            return "Airbus";
+        if (model.StartsWith("Boeing", StringComparison.OrdinalIgnoreCase))
+            return "Boeing";
+        if (model.StartsWith("Embraer", StringComparison.OrdinalIgnoreCase))
+            return "Embraer";
+        if (model.StartsWith("Bombardier", StringComparison.OrdinalIgnoreCase))
+            return "Bombardier";
+        
+        // Default: return first word
+        var parts = model.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length > 0 ? parts[0] : "-";
+    }
+
+    /// <summary>
+    /// Gets all airports for the admin panel airports table.
+    /// </summary>
+    public async Task<List<AdminAirportListItemResponse>> GetAllAirportsAsync(
+        string language = "en",
+        CancellationToken cancellationToken = default)
+    {
+        // Get all airports
+        var airports = await _airportRepository.GetAllAsync(cancellationToken);
+        
+        // Get all flights to count usage
+        var allFlights = await _flightRepository.GetAllAsync(cancellationToken);
+
+        var result = new List<AdminAirportListItemResponse>();
+
+        foreach (var airport in airports)
+        {
+            // Count flights using this airport (departure or arrival)
+            int flightCount = allFlights.Count(f => 
+                f.DepartureAirportId == airport.Id || 
+                f.ArrivalAirportId == airport.Id);
+
+            // Determine if airport is active (has flights)
+            bool isActive = flightCount > 0;
+
+            // Get localized name, city, country based on language
+            string name = language.ToLower() switch
+            {
+                "az" => airport.NameAz,
+                "ru" => airport.NameRu,
+                _ => airport.NameEn
+            };
+
+            string city = language.ToLower() switch
+            {
+                "az" => airport.CityAz,
+                "ru" => airport.CityRu,
+                _ => airport.CityEn
+            };
+
+            string country = language.ToLower() switch
+            {
+                "az" => airport.CountryAz,
+                "ru" => airport.CountryRu,
+                _ => airport.CountryEn
+            };
+
+            result.Add(new AdminAirportListItemResponse
+            {
+                Id = airport.Id,
+                Code = airport.Code,
+                Name = name,
+                City = city,
+                Country = country,
+                TimeZoneId = airport.TimeZoneId,
+                FlightCount = flightCount,
+                IsActive = isActive
+            });
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Creates a new airport.
+    /// Validates that IATA code is unique.
+    /// </summary>
+    public async Task<int> CreateAirportAsync(
+        CreateAirportRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        // Check if IATA code already exists
+        var existingAirports = await _airportRepository.GetAllAsync(cancellationToken);
+        if (existingAirports.Any(a => a.Code.Equals(request.Code, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new InvalidOperationException($"Airport with IATA code '{request.Code}' already exists.");
+        }
+
+        // Create new airport entity
+        var airport = new Airport
+        {
+            Code = request.Code.ToUpper(),
+            NameAz = request.NameAz,
+            NameEn = request.NameEn,
+            NameRu = request.NameRu,
+            CityAz = request.CityAz,
+            CityEn = request.CityEn,
+            CityRu = request.CityRu,
+            CountryAz = request.CountryAz,
+            CountryEn = request.CountryEn,
+            CountryRu = request.CountryRu,
+            TimeZoneId = request.TimeZoneId
+        };
+
+        await _airportRepository.AddAsync(airport, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return airport.Id;
+    }
+
+    /// <summary>
+    /// Updates an existing airport.
+    /// Validates that IATA code is unique (excluding current airport).
+    /// </summary>
+    public async Task UpdateAirportAsync(
+        int id,
+        UpdateAirportRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        // Find the airport
+        var airport = await _airportRepository.GetByIdAsync(id, cancellationToken);
+        if (airport == null)
+        {
+            throw new KeyNotFoundException($"Airport with ID {id} not found.");
+        }
+
+        // Check if IATA code is being changed and if new code already exists
+        if (!airport.Code.Equals(request.Code, StringComparison.OrdinalIgnoreCase))
+        {
+            var existingAirports = await _airportRepository.GetAllAsync(cancellationToken);
+            if (existingAirports.Any(a => a.Id != id && a.Code.Equals(request.Code, StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new InvalidOperationException($"Airport with IATA code '{request.Code}' already exists.");
+            }
+        }
+
+        // Update airport fields
+        airport.Code = request.Code.ToUpper();
+        airport.NameAz = request.NameAz;
+        airport.NameEn = request.NameEn;
+        airport.NameRu = request.NameRu;
+        airport.CityAz = request.CityAz;
+        airport.CityEn = request.CityEn;
+        airport.CityRu = request.CityRu;
+        airport.CountryAz = request.CountryAz;
+        airport.CountryEn = request.CountryEn;
+        airport.CountryRu = request.CountryRu;
+        airport.TimeZoneId = request.TimeZoneId;
+
+        _airportRepository.Update(airport);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Deletes an airport.
+    /// Prevents deletion if airport is currently used by flights.
+    /// </summary>
+    public async Task DeleteAirportAsync(
+        int id,
+        CancellationToken cancellationToken = default)
+    {
+        // Find the airport
+        var airport = await _airportRepository.GetByIdAsync(id, cancellationToken);
+        if (airport == null)
+        {
+            throw new KeyNotFoundException($"Airport with ID {id} not found.");
+        }
+
+        // Check if airport is used by any flights
+        var allFlights = await _flightRepository.GetAllAsync(cancellationToken);
+        bool isInUse = allFlights.Any(f => 
+            f.DepartureAirportId == id || 
+            f.ArrivalAirportId == id);
+
+        if (isInUse)
+        {
+            throw new InvalidOperationException("Cannot delete airport that is currently used by flights.");
+        }
+
+        // Delete the airport
+        _airportRepository.Remove(airport);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Generates comprehensive admin reports with optional date filtering.
+    /// </summary>
+    public async Task<AdminReportsResponse> GenerateReportsAsync(ReportFilterRequest? filter = null, CancellationToken cancellationToken = default)
+    {
+        var dateFrom = filter?.DateFrom ?? DateTime.UtcNow.AddYears(-1);
+        var dateTo = filter?.DateTo ?? DateTime.UtcNow;
+
+        // Get all bookings with details
+        var allBookingsWithDetails = await _bookingRepository.GetAllWithDetailsAsync(cancellationToken);
+        var bookings = allBookingsWithDetails
+            .Where(b => b.CreatedAt >= dateFrom && b.CreatedAt <= dateTo)
+            .ToList();
+
+        // Get all flights (don't filter by date yet - we need all flights for active counts)
+        var allFlights = await _flightRepository.GetAllAsync(cancellationToken);
+        
+        // For flight report, filter by FlightDate
+        var dateFromOnly = DateOnly.FromDateTime(dateFrom);
+        var dateToOnly = DateOnly.FromDateTime(dateTo);
+        var flightsInRange = allFlights
+            .Where(f => f.FlightDate >= dateFromOnly && f.FlightDate <= dateToOnly)
+            .ToList();
+
+        // Get all payment transactions for filtered bookings
+        var allTransactions = await _paymentTransactionRepository.GetAllAsync(cancellationToken);
+        var bookingIds = bookings.Select(b => b.Id).ToHashSet();
+        var transactions = allTransactions
+            .Where(pt => bookingIds.Contains(pt.BookingId))
+            .ToList();
+
+        // Booking Report
+        var bookingReport = new BookingReportDto
+        {
+            TotalBookings = bookings.Count,
+            ConfirmedBookings = bookings.Count(b => b.Status == BookingStatus.Confirmed),
+            CheckedInBookings = bookings.Count(b => b.Status == BookingStatus.CheckedIn),
+            CancelledBookings = bookings.Count(b => b.Status == BookingStatus.Cancelled),
+            PendingBookings = bookings.Count(b => b.Status == BookingStatus.Pending)
+        };
+
+        // Revenue Report - use PaymentTransactionStatus and AmountCents
+        var successfulPayments = transactions
+            .Where(pt => pt.Status == PaymentTransactionStatus.Succeeded && 
+                        pt.TransactionType == PaymentTransactionType.Payment)
+            .Sum(pt => (long?)pt.AmountCents) ?? 0;
+
+        var refunds = transactions
+            .Where(pt => pt.Status == PaymentTransactionStatus.Succeeded && 
+                        pt.TransactionType == PaymentTransactionType.Refund)
+            .Sum(pt => (long?)pt.AmountCents) ?? 0;
+
+        var revenueReport = new RevenueReportDto
+        {
+            TotalIncome = successfulPayments / 100.0m, // Convert cents to dollars
+            TotalRefunds = refunds / 100.0m,
+            CurrentBalance = (successfulPayments - refunds) / 100.0m
+        };
+
+        // Flight Report - use flightsInRange for date-based report
+        var flightReport = new FlightReportDto
+        {
+            TotalFlights = flightsInRange.Count,
+            ScheduledFlights = flightsInRange.Count(f => f.Status == FlightStatus.Scheduled),
+            CompletedFlights = flightsInRange.Count(f => f.Status == FlightStatus.Completed),
+            CancelledFlights = flightsInRange.Count(f => f.Status == FlightStatus.Cancelled),
+            DelayedFlights = flightsInRange.Count(f => f.Status == FlightStatus.Delayed)
+        };
+
+        // Passenger Report
+        var totalPassengers = bookings
+            .Where(b => b.Status != BookingStatus.Cancelled)
+            .Sum(b => b.PassengerCount);
+
+        var checkedInPassengers = bookings
+            .Where(b => b.Status == BookingStatus.CheckedIn)
+            .Sum(b => b.PassengerCount);
+
+        var passengerReport = new PassengerReportDto
+        {
+            TotalPassengers = totalPassengers,
+            CheckedInPassengers = checkedInPassengers,
+            PendingPassengers = totalPassengers - checkedInPassengers
+        };
+
+        // Airport Report - use ALL flights (not date-filtered) to determine active airports
+        var allAirports = await _airportRepository.GetAllAsync(cancellationToken);
+        var activeAirportsCount = allAirports.Count(a => 
+            allFlights.Any(f => f.DepartureAirportId == a.Id || f.ArrivalAirportId == a.Id));
+        var airportReport = new AirportReportDto
+        {
+            TotalAirports = allAirports.Count(),
+            ActiveAirports = activeAirportsCount
+        };
+
+        // Aircraft Report - use ALL flights (not date-filtered) to determine active aircraft
+        var allAircraft = await _aircraftRepository.GetAllAsync(cancellationToken);
+        var activeAircraftCount = allAircraft.Count(a => allFlights.Any(f => f.AircraftId == a.Id));
+        var aircraftReport = new AircraftReportDto
+        {
+            TotalAircraft = allAircraft.Count(),
+            ActiveAircraft = activeAircraftCount
+        };
+
+        // Revenue by Month
+        var revenueByMonth = transactions
+            .Where(pt => pt.Status == PaymentTransactionStatus.Succeeded && 
+                        pt.TransactionType == PaymentTransactionType.Payment)
+            .GroupBy(pt => new { pt.CreatedAt.Year, pt.CreatedAt.Month })
+            .Select(g => new MonthlyRevenueDto
+            {
+                Year = g.Key.Year,
+                Month = g.Key.Month,
+                MonthName = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMMM yyyy"),
+                Revenue = g.Sum(pt => (long?)pt.AmountCents ?? 0) / 100.0m, // Convert cents to dollars
+                BookingCount = g.Select(pt => pt.BookingId).Distinct().Count()
+            })
+            .OrderBy(m => m.Year)
+            .ThenBy(m => m.Month)
+            .ToList();
+
+        // Bookings by Status
+        var totalBookingsCount = bookings.Count > 0 ? bookings.Count : 1;
+        var bookingsByStatus = bookings
+            .GroupBy(b => b.Status)
+            .Select(g => new BookingStatusCountDto
+            {
+                Status = g.Key.ToString(),
+                Count = g.Count(),
+                Percentage = (decimal)g.Count() / totalBookingsCount * 100
+            })
+            .OrderByDescending(b => b.Count)
+            .ToList();
+
+        // Top Flights - use bookings with their flight data
+        var flightIdToBookings = bookings
+            .Where(b => b.Status != BookingStatus.Cancelled && b.Flight != null)
+            .GroupBy(b => b.FlightId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        var topFlights = flightIdToBookings
+            .Select(kvp =>
+            {
+                var flightId = kvp.Key;
+                var flightBookings = kvp.Value;
+                var flight = flightBookings.FirstOrDefault()?.Flight;
+                
+                if (flight == null) return null;
+
+                var flightTransactions = transactions
+                    .Where(pt => flightBookings.Any(b => b.Id == pt.BookingId) && 
+                                pt.Status == PaymentTransactionStatus.Succeeded && 
+                                pt.TransactionType == PaymentTransactionType.Payment)
+                    .ToList();
+
+                return new TopFlightDto
+                {
+                    FlightNumber = flight.FlightNumber,
+                    Route = $"{flight.DepartureAirport?.Code ?? flight.RouteFrom} → {flight.ArrivalAirport?.Code ?? flight.RouteTo}",
+                    BookingCount = flightBookings.Count,
+                    Revenue = flightTransactions.Sum(pt => (long?)pt.AmountCents ?? 0) / 100.0m
+                };
+            })
+            .Where(f => f != null)
+            .OrderByDescending(f => f.Revenue)
+            .Take(10)
+            .ToList();
+
+        // Top Airports - use bookings with their flight data
+        var airportStats = new Dictionary<int, (int flights, int passengers, long revenue)>();
+
+        foreach (var booking in bookings.Where(b => b.Status != BookingStatus.Cancelled && b.Flight != null))
+        {
+            var flight = booking.Flight;
+            var bookingTransactions = transactions
+                .Where(pt => pt.BookingId == booking.Id && 
+                            pt.Status == PaymentTransactionStatus.Succeeded && 
+                            pt.TransactionType == PaymentTransactionType.Payment)
+                .Sum(pt => (long?)pt.AmountCents) ?? 0;
+
+            // Departure airport
+            if (!airportStats.ContainsKey(flight.DepartureAirportId))
+                airportStats[flight.DepartureAirportId] = (0, 0, 0);
+            
+            var depStats = airportStats[flight.DepartureAirportId];
+            airportStats[flight.DepartureAirportId] = (
+                depStats.flights + 1,
+                depStats.passengers + booking.PassengerCount,
+                depStats.revenue + bookingTransactions
+            );
+
+            // Arrival airport
+            if (!airportStats.ContainsKey(flight.ArrivalAirportId))
+                airportStats[flight.ArrivalAirportId] = (0, 0, 0);
+            
+            var arrStats = airportStats[flight.ArrivalAirportId];
+            airportStats[flight.ArrivalAirportId] = (
+                arrStats.flights + 1,
+                arrStats.passengers + booking.PassengerCount,
+                arrStats.revenue + bookingTransactions
+            );
+        }
+
+        var topAirports = allAirports
+            .Where(a => airportStats.ContainsKey(a.Id))
+            .Select(a =>
+            {
+                var stats = airportStats[a.Id];
+                return new TopAirportDto
+                {
+                    AirportCode = a.Code,
+                    AirportName = a.NameEn, // Default to English, frontend can request localized version
+                    FlightCount = stats.flights,
+                    PassengerCount = stats.passengers,
+                    Revenue = stats.revenue / 100.0m // Convert cents to dollars
+                };
+            })
+            .OrderByDescending(a => a.Revenue)
+            .Take(10)
+            .ToList();
+
+        return new AdminReportsResponse
+        {
+            BookingReport = bookingReport,
+            RevenueReport = revenueReport,
+            FlightReport = flightReport,
+            PassengerReport = passengerReport,
+            AirportReport = airportReport,
+            AircraftReport = aircraftReport,
+            RevenueByMonth = revenueByMonth,
+            BookingsByStatus = bookingsByStatus,
+            TopFlights = topFlights,
+            TopAirports = topAirports,
+            GeneratedAt = DateTime.UtcNow
+        };
+    }
+
+    /// <summary>
+    /// Gets all admin settings (profile, system settings, reservation rules).
+    /// </summary>
+    public async Task<AdminSettingsResponse> GetSettingsAsync(
+        string adminUserId,
+        CancellationToken cancellationToken = default)
+    {
+        // Get admin user profile
+        var adminUser = await _userManager.FindByIdAsync(adminUserId);
+        if (adminUser == null)
+        {
+            throw new KeyNotFoundException($"Admin user with ID {adminUserId} not found.");
+        }
+
+        // Get system settings (will create if not exists)
+        var systemSettings = await _systemSettingsRepository.GetSettingsAsync(cancellationToken);
+        
+        // Ensure systemSettings is not null (defensive programming)
+        if (systemSettings == null)
+        {
+            throw new InvalidOperationException("Failed to retrieve or create system settings.");
+        }
+
+        return new AdminSettingsResponse
+        {
+            Profile = new AdminProfileDto
+            {
+                FirstName = adminUser.FirstName ?? string.Empty,
+                LastName = adminUser.LastName ?? string.Empty,
+                Email = adminUser.Email ?? string.Empty,
+                Phone = adminUser.PhoneNumber
+            },
+            System = new SystemSettingsDto
+            {
+                DefaultLanguage = systemSettings.DefaultLanguage ?? "en",
+                DefaultCurrency = systemSettings.DefaultCurrency ?? "USD",
+                DefaultTimezone = systemSettings.DefaultTimezone ?? "UTC"
+            },
+            ReservationRules = new ReservationRulesDto
+            {
+                RefundOver7Days = systemSettings.RefundOver7Days,
+                Refund24hTo7d = systemSettings.Refund24hTo7d,
+                Refund3hTo24h = systemSettings.Refund3hTo24h,
+                AllowCancellationUnder3h = systemSettings.AllowCancellationUnder3h,
+                AllowCancellationAfterCheckin = systemSettings.AllowCancellationAfterCheckin
+            }
+        };
+    }
+
+    /// <summary>
+    /// Updates admin profile information.
+    /// </summary>
+    public async Task UpdateProfileAsync(
+        string adminUserId,
+        AdminProfileRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        // Find admin user
+        var adminUser = await _userManager.FindByIdAsync(adminUserId);
+        if (adminUser == null)
+        {
+            throw new KeyNotFoundException($"Admin user with ID {adminUserId} not found.");
+        }
+
+        // Check if email is being changed and if it's already in use
+        if (!adminUser.Email!.Equals(request.Email, StringComparison.OrdinalIgnoreCase))
+        {
+            var existingUser = await _userManager.FindByEmailAsync(request.Email);
+            if (existingUser != null && existingUser.Id != adminUserId)
+            {
+                throw new InvalidOperationException("Email address is already in use.");
+            }
+
+            adminUser.Email = request.Email;
+            adminUser.UserName = request.Email;
+            adminUser.NormalizedEmail = request.Email.ToUpperInvariant();
+            adminUser.NormalizedUserName = request.Email.ToUpperInvariant();
+        }
+
+        // Update profile fields
+        adminUser.FirstName = request.FirstName;
+        adminUser.LastName = request.LastName;
+        adminUser.PhoneNumber = request.Phone;
+
+        var result = await _userManager.UpdateAsync(adminUser);
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            throw new InvalidOperationException($"Failed to update profile: {errors}");
+        }
+    }
+
+    /// <summary>
+    /// Changes admin password.
+    /// </summary>
+    public async Task ChangePasswordAsync(
+        string adminUserId,
+        ChangePasswordRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        // Find admin user
+        var adminUser = await _userManager.FindByIdAsync(adminUserId);
+        if (adminUser == null)
+        {
+            throw new KeyNotFoundException($"Admin user with ID {adminUserId} not found.");
+        }
+
+        // Verify current password
+        var isCurrentPasswordCorrect = await _userManager.CheckPasswordAsync(adminUser, request.CurrentPassword);
+        if (!isCurrentPasswordCorrect)
+        {
+            throw new InvalidOperationException("Current password is incorrect.");
+        }
+
+        // Change password
+        var result = await _userManager.ChangePasswordAsync(adminUser, request.CurrentPassword, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+            throw new InvalidOperationException($"Failed to change password: {errors}");
+        }
+    }
+
+    /// <summary>
+    /// Updates system default settings (language, currency, timezone).
+    /// </summary>
+    public async Task UpdateSystemSettingsAsync(
+        SystemSettingsDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var settings = await _systemSettingsRepository.GetSettingsAsync(cancellationToken);
+
+        settings.DefaultLanguage = request.DefaultLanguage;
+        settings.DefaultCurrency = request.DefaultCurrency;
+        settings.DefaultTimezone = request.DefaultTimezone;
+        settings.UpdatedAt = DateTime.UtcNow;
+
+        _systemSettingsRepository.Update(settings);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Updates reservation cancellation and refund rules.
+    /// </summary>
+    public async Task UpdateReservationRulesAsync(
+        ReservationRulesDto request,
+        CancellationToken cancellationToken = default)
+    {
+        var settings = await _systemSettingsRepository.GetSettingsAsync(cancellationToken);
+
+        settings.RefundOver7Days = request.RefundOver7Days;
+        settings.Refund24hTo7d = request.Refund24hTo7d;
+        settings.Refund3hTo24h = request.Refund3hTo24h;
+        settings.AllowCancellationUnder3h = request.AllowCancellationUnder3h;
+        settings.AllowCancellationAfterCheckin = request.AllowCancellationAfterCheckin;
+        settings.UpdatedAt = DateTime.UtcNow;
+
+        _systemSettingsRepository.Update(settings);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

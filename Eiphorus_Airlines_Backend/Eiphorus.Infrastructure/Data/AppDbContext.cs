@@ -30,6 +30,9 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<ChatConversation> ChatConversations { get; set; }
     public DbSet<ChatMessage>      ChatMessages      { get; set; }
 
+    // ── System configuration ─────────────────────────────────
+    public DbSet<SystemSettings>   SystemSettings    { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

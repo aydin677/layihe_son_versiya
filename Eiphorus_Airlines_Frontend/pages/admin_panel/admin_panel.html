@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel - Eiphorus Airlines</title>
     <link rel="stylesheet" href="../../styles/pages/admin_panel/admin_panel.css">
+    <!-- Chart.js for reports visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 
 <body>
@@ -59,7 +61,7 @@
                             <circle cx="12" cy="8" r="4"/>
                             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
                         </svg>
-                        <span id="accountBtnLabel">Admin</span>
+                        <span id="accountBtnLabel" data-lang="admin">Admin</span>
                         <span class="account-arrow">▼</span>
                     </button>
                     <div class="account-menu" id="accountMenu">
@@ -365,30 +367,352 @@
             <section id="aircrafts-section" class="admin-section">
                 <div class="admin-section-header">
                     <h2 data-lang="nav_aircrafts">Aircrafts</h2>
+                    <!-- Search Box -->
+                    <div class="aircrafts-search-container">
+                        <input 
+                            type="text" 
+                            id="aircraftsSearch" 
+                            class="aircrafts-search-input" 
+                            data-lang-placeholder="aircrafts_search_placeholder"
+                            placeholder="Search by aircraft model or manufacturer..."
+                        >
+                    </div>
                 </div>
-                <div class="coming-soon-card">
-                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
-                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+
+                <!-- Loading State -->
+                <div id="aircraftsLoading" class="loading-state" style="display: none;">
+                    <p data-lang="aircrafts_loading">Loading aircrafts...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="aircraftsError" class="error-state" style="display: none;">
+                    <p data-lang="aircrafts_error">Error loading aircrafts.</p>
+                </div>
+
+                <!-- No Data State -->
+                <div id="aircraftsNoData" class="no-data-state" style="display: none;">
+                    <p data-lang="aircrafts_no_data">No aircrafts found.</p>
+                </div>
+
+                <!-- No Search Results -->
+                <div id="aircraftsNoResults" class="no-data-state" style="display: none;">
+                    <p data-lang="aircrafts_no_results">No results found.</p>
+                </div>
+
+                <!-- Aircrafts Table -->
+                <div id="aircraftsTableContainer" class="table-container" style="display: none;">
+                    <div class="table-wrapper">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th data-lang="aircrafts_table_number">#</th>
+                                    <th data-lang="aircrafts_table_aircraft">Aircraft</th>
+                                    <th data-lang="aircrafts_table_manufacturer">Manufacturer</th>
+                                    <th data-lang="aircrafts_table_capacity">Capacity</th>
+                                    <th data-lang="aircrafts_table_flights">Flights</th>
+                                    <th data-lang="aircrafts_table_details">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="aircraftsTableBody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
             <section id="airports-section" class="admin-section">
                 <div class="admin-section-header">
                     <h2 data-lang="nav_airports">Airports</h2>
+                    <div class="admin-section-actions">
+                        <input 
+                            type="text" 
+                            id="airportsSearchInput" 
+                            class="airports-search-input" 
+                            data-lang-placeholder="airports_search_placeholder"
+                            placeholder="Search by airport, IATA, country or city...">
+                        <button type="button" class="add-btn" id="addAirportBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span data-lang="airports_add_button">Add Airport</span>
+                        </button>
+                    </div>
                 </div>
-                <div class="coming-soon-card">
-                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
-                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+
+                <div class="table-container">
+                    <div id="airportsLoadingState" class="loading-state">
+                        <div class="loading-spinner"></div>
+                        <p data-lang="airports_loading">Loading airports...</p>
+                    </div>
+
+                    <div id="airportsErrorState" class="error-state" style="display: none;">
+                        <p data-lang="airports_error">Error loading airports.</p>
+                    </div>
+
+                    <div id="airportsEmptyState" class="empty-state" style="display: none;">
+                        <p data-lang="airports_no_data">No airports found.</p>
+                    </div>
+
+                    <div id="airportsNoResultsState" class="empty-state" style="display: none;">
+                        <p data-lang="airports_no_results">No results found.</p>
+                    </div>
+
+                    <table id="airportsTable" class="admin-table" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th data-lang="airports_table_number">#</th>
+                                <th data-lang="airports_table_airport">Airport</th>
+                                <th data-lang="airports_table_iata">IATA</th>
+                                <th data-lang="airports_table_country">Country</th>
+                                <th data-lang="airports_table_city">City</th>
+                                <th data-lang="airports_table_timezone">Timezone</th>
+                                <th data-lang="airports_table_flights">Flights</th>
+                                <th data-lang="airports_table_status">Status</th>
+                                <th data-lang="airports_table_delete">Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody id="airportsTableBody">
+                            <!-- Rows populated by JavaScript -->
+                        </tbody>
+                    </table>
                 </div>
             </section>
 
             <section id="reports-section" class="admin-section">
                 <div class="admin-section-header">
-                    <h2 data-lang="nav_reports">Reports</h2>
+                    <h2 data-lang="reports_title">Reports & Analytics</h2>
+                    <p data-lang="reports_description">Comprehensive business intelligence and performance metrics</p>
                 </div>
-                <div class="coming-soon-card">
-                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
-                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+
+                <!-- Report Filters and Export -->
+                <div class="reports-toolbar">
+                    <div class="reports-filters">
+                        <div class="reports-filter-group">
+                            <label data-lang="reports_date_from">Date From</label>
+                            <input type="date" id="reportsDateFrom" class="reports-date-input">
+                        </div>
+                        <div class="reports-filter-group">
+                            <label data-lang="reports_date_to">Date To</label>
+                            <input type="date" id="reportsDateTo" class="reports-date-input">
+                        </div>
+                    </div>
+                    <div class="reports-export-actions">
+                        <button type="button" class="export-btn" id="exportPdfBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                            <span data-lang="reports_export_pdf">Export PDF</span>
+                        </button>
+                        <button type="button" class="export-btn" id="exportExcelBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                            <span data-lang="reports_export_excel">Export Excel</span>
+                        </button>
+                        <button type="button" class="export-btn" id="printReportBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                <rect x="6" y="14" width="12" height="8"></rect>
+                            </svg>
+                            <span data-lang="reports_print">Print</span>
+                        </button>
+                        <span class="reports-last-updated" id="reportsLastUpdated"></span>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="reportsLoading" class="loading-state">
+                    <p data-lang="reports_loading">Loading reports...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="reportsError" class="error-state" style="display: none;">
+                    <p data-lang="reports_error">Error loading reports.</p>
+                </div>
+
+                <!-- Reports Content -->
+                <div id="reportsContent">
+                    <!-- Summary Cards Grid -->
+                    <div class="reports-summary-grid">
+                        <!-- Booking Report Card -->
+                        <div class="report-card">
+                            <h3 data-lang="reports_booking_title">Booking Report</h3>
+                            <div class="report-card-main">
+                                <span class="report-card-label" data-lang="reports_booking_total">Total Bookings</span>
+                                <span class="report-card-value" id="reportBookingTotal">0</span>
+                            </div>
+                            <div class="report-card-stats">
+                                <div class="report-stat">
+                                    <span data-lang="reports_booking_confirmed">Confirmed</span>
+                                    <strong id="reportBookingConfirmed">0</strong>
+                                </div>
+                                <div class="report-stat">
+                                    <span data-lang="reports_booking_checkedin">Checked In</span>
+                                    <strong id="reportBookingCheckedIn">0</strong>
+                                </div>
+                                <div class="report-stat">
+                                    <span data-lang="reports_booking_cancelled">Cancelled</span>
+                                    <strong id="reportBookingCancelled">0</strong>
+                                </div>
+                                <div class="report-stat">
+                                    <span data-lang="reports_booking_pending">Pending</span>
+                                    <strong id="reportBookingPending">0</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Revenue Report Card -->
+                        <div class="report-card report-card-revenue">
+                            <h3 data-lang="reports_revenue_title">Revenue Report</h3>
+                            <div class="report-card-revenue-item">
+                                <span data-lang="reports_revenue_income">Total Income</span>
+                                <strong id="reportRevenueIncome" class="revenue-positive">$0</strong>
+                            </div>
+                            <div class="report-card-revenue-item">
+                                <span data-lang="reports_revenue_refunds">Total Refunds</span>
+                                <strong id="reportRevenueRefunds" class="revenue-negative">$0</strong>
+                            </div>
+                            <div class="report-card-revenue-balance">
+                                <span data-lang="reports_revenue_balance">Current Balance</span>
+                                <strong id="reportRevenueBalance">$0</strong>
+                            </div>
+                        </div>
+
+                        <!-- Flight Report Card -->
+                        <div class="report-card">
+                            <h3 data-lang="reports_flight_title">Flight Report</h3>
+                            <div class="report-card-main">
+                                <span class="report-card-label" data-lang="reports_flight_total">Total Flights</span>
+                                <span class="report-card-value" id="reportFlightTotal">0</span>
+                            </div>
+                            <div class="report-card-stats">
+                                <div class="report-stat">
+                                    <span data-lang="reports_flight_scheduled">Scheduled</span>
+                                    <strong id="reportFlightScheduled">0</strong>
+                                </div>
+                                <div class="report-stat">
+                                    <span data-lang="reports_flight_completed">Completed</span>
+                                    <strong id="reportFlightCompleted">0</strong>
+                                </div>
+                                <div class="report-stat">
+                                    <span data-lang="reports_flight_cancelled">Cancelled</span>
+                                    <strong id="reportFlightCancelled">0</strong>
+                                </div>
+                                <div class="report-stat">
+                                    <span data-lang="reports_flight_delayed">Delayed</span>
+                                    <strong id="reportFlightDelayed">0</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Passenger Report Card -->
+                        <div class="report-card">
+                            <h3 data-lang="reports_passenger_title">Passenger Report</h3>
+                            <div class="report-card-main">
+                                <span class="report-card-label" data-lang="reports_passenger_total">Total Passengers</span>
+                                <span class="report-card-value" id="reportPassengerTotal">0</span>
+                            </div>
+                            <div class="report-card-stats">
+                                <div class="report-stat">
+                                    <span data-lang="reports_passenger_checkedin">Checked In</span>
+                                    <strong id="reportPassengerCheckedIn">0</strong>
+                                </div>
+                                <div class="report-stat">
+                                    <span data-lang="reports_passenger_pending">Pending</span>
+                                    <strong id="reportPassengerPending">0</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Airport Report Card -->
+                        <div class="report-card">
+                            <h3 data-lang="reports_airport_title">Airport Report</h3>
+                            <div class="report-card-main">
+                                <span class="report-card-label" data-lang="reports_airport_total">Total Airports</span>
+                                <span class="report-card-value" id="reportAirportTotal">0</span>
+                            </div>
+                            <div class="report-card-stats">
+                                <div class="report-stat">
+                                    <span data-lang="reports_airport_active">Active</span>
+                                    <strong id="reportAirportActive">0</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Aircraft Report Card -->
+                        <div class="report-card">
+                            <h3 data-lang="reports_aircraft_title">Aircraft Report</h3>
+                            <div class="report-card-main">
+                                <span class="report-card-label" data-lang="reports_aircraft_total">Total Aircraft</span>
+                                <span class="report-card-value" id="reportAircraftTotal">0</span>
+                            </div>
+                            <div class="report-card-stats">
+                                <div class="report-stat">
+                                    <span data-lang="reports_aircraft_active">Active</span>
+                                    <strong id="reportAircraftActive">0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="reports-charts-row">
+                        <div class="chart-card">
+                            <h3 data-lang="reports_chart_revenue_month">Revenue by Month</h3>
+                            <canvas id="revenueByMonthChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3 data-lang="reports_chart_booking_status">Booking Status Distribution</h3>
+                            <canvas id="bookingStatusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Top Flights Table -->
+                    <div class="reports-table-section">
+                        <h3 data-lang="reports_top_flights_title">Top Flights by Revenue</h3>
+                        <div class="table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th data-lang="reports_top_flights_flight">Flight</th>
+                                        <th data-lang="reports_top_flights_route">Route</th>
+                                        <th data-lang="reports_top_flights_bookings">Bookings</th>
+                                        <th data-lang="reports_top_flights_revenue">Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topFlightsTableBody">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Top Airports Table -->
+                    <div class="reports-table-section">
+                        <h3 data-lang="reports_top_airports_title">Top Airports by Revenue</h3>
+                        <div class="table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th data-lang="reports_top_airports_airport">Airport</th>
+                                        <th data-lang="reports_top_airports_flights">Flights</th>
+                                        <th data-lang="reports_top_airports_passengers">Passengers</th>
+                                        <th data-lang="reports_top_airports_revenue">Revenue</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topAirportsTableBody">
+                                    <!-- Populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -396,9 +720,144 @@
                 <div class="admin-section-header">
                     <h2 data-lang="nav_settings">Settings</h2>
                 </div>
-                <div class="coming-soon-card">
-                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
-                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
+
+                <!-- Settings Grid -->
+                <div class="settings-grid">
+                    <!-- Admin Profile Card -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <h3 data-lang="settings_profile_title">Admin Profile</h3>
+                        </div>
+                        <form id="profileForm" class="settings-form">
+                            <div class="settings-form-row">
+                                <div class="settings-form-group">
+                                    <label for="profile-firstname" data-lang="settings_firstname">First Name</label>
+                                    <input type="text" id="profile-firstname" required>
+                                </div>
+                                <div class="settings-form-group">
+                                    <label for="profile-lastname" data-lang="settings_lastname">Last Name</label>
+                                    <input type="text" id="profile-lastname" required>
+                                </div>
+                            </div>
+                            <div class="settings-form-group">
+                                <label for="profile-email" data-lang="settings_email">Email</label>
+                                <input type="email" id="profile-email" required>
+                            </div>
+                            <div class="settings-form-group">
+                                <label for="profile-phone" data-lang="settings_phone">Phone</label>
+                                <input type="tel" id="profile-phone">
+                            </div>
+                            <button type="submit" class="settings-btn-primary" data-lang="settings_save_profile">Save Profile</button>
+                        </form>
+
+                        <div class="settings-divider"></div>
+
+                        <div class="settings-card-header">
+                            <h3 data-lang="settings_change_password">Change Password</h3>
+                        </div>
+                        <form id="passwordForm" class="settings-form">
+                            <div class="settings-form-group">
+                                <label for="password-current" data-lang="settings_current_password">Current Password</label>
+                                <input type="password" id="password-current" required>
+                            </div>
+                            <div class="settings-form-group">
+                                <label for="password-new" data-lang="settings_new_password">New Password</label>
+                                <input type="password" id="password-new" required minlength="6">
+                            </div>
+                            <div class="settings-form-group">
+                                <label for="password-confirm" data-lang="settings_confirm_password">Confirm Password</label>
+                                <input type="password" id="password-confirm" required minlength="6">
+                            </div>
+                            <button type="submit" class="settings-btn-primary" data-lang="settings_change_password_btn">Change Password</button>
+                        </form>
+                    </div>
+
+                    <!-- System Settings Card -->
+                    <div class="settings-card">
+                        <div class="settings-card-header">
+                            <h3 data-lang="settings_system_title">System Settings</h3>
+                        </div>
+                        <form id="systemSettingsForm" class="settings-form">
+                            <div class="settings-form-group">
+                                <label for="system-language" data-lang="settings_default_language">Default Language</label>
+                                <select id="system-language" required>
+                                    <option value="az">Azərbaycan</option>
+                                    <option value="en">English</option>
+                                    <option value="ru">Русский</option>
+                                </select>
+                            </div>
+                            <div class="settings-form-group">
+                                <label for="system-currency" data-lang="settings_default_currency">Default Currency</label>
+                                <select id="system-currency" required>
+                                    <option value="USD">USD</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="AZN">AZN</option>
+                                    <option value="GBP">GBP</option>
+                                </select>
+                            </div>
+                            <div class="settings-form-group">
+                                <label for="system-timezone" data-lang="settings_default_timezone">Default Timezone</label>
+                                <select id="system-timezone" required>
+                                    <option value="UTC">UTC</option>
+                                    <option value="Asia/Baku">Asia/Baku</option>
+                                    <option value="Europe/Istanbul">Europe/Istanbul</option>
+                                    <option value="Europe/London">Europe/London</option>
+                                    <option value="America/New_York">America/New_York</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="settings-btn-primary" data-lang="settings_save_system">Save System Settings</button>
+                        </form>
+                    </div>
+
+                    <!-- Reservation Rules Card -->
+                    <div class="settings-card settings-card-full">
+                        <div class="settings-card-header">
+                            <h3 data-lang="settings_reservation_title">Reservation Rules</h3>
+                            <p class="settings-card-description" data-lang="settings_reservation_description">Configure cancellation and refund policies</p>
+                        </div>
+                        <form id="reservationRulesForm" class="settings-form">
+                            <div class="settings-section-title" data-lang="settings_refund_percentages">Refund Percentages</div>
+                            <div class="settings-form-row">
+                                <div class="settings-form-group">
+                                    <label for="refund-over7d" data-lang="settings_refund_over7d">More than 7 days (%)</label>
+                                    <input type="number" id="refund-over7d" min="0" max="100" required>
+                                    <small data-lang="settings_refund_over7d_hint">Full refund typically offered</small>
+                                </div>
+                                <div class="settings-form-group">
+                                    <label for="refund-24h7d" data-lang="settings_refund_24h7d">24 hours - 7 days (%)</label>
+                                    <input type="number" id="refund-24h7d" min="0" max="100" required>
+                                    <small data-lang="settings_refund_24h7d_hint">Partial refund with fees</small>
+                                </div>
+                                <div class="settings-form-group">
+                                    <label for="refund-3h24h" data-lang="settings_refund_3h24h">3 - 24 hours (%)</label>
+                                    <input type="number" id="refund-3h24h" min="0" max="100" required>
+                                    <small data-lang="settings_refund_3h24h_hint">Limited refund</small>
+                                </div>
+                            </div>
+
+                            <div class="settings-divider"></div>
+
+                            <div class="settings-section-title" data-lang="settings_cancellation_policies">Cancellation Policies</div>
+                            <div class="settings-form-row">
+                                <div class="settings-form-group settings-form-checkbox">
+                                    <label>
+                                        <input type="checkbox" id="allow-cancel-under3h">
+                                        <span data-lang="settings_allow_under3h">Allow cancellation less than 3 hours before departure</span>
+                                    </label>
+                                    <small data-lang="settings_allow_under3h_hint">No refund applies if enabled</small>
+                                </div>
+                                <div class="settings-form-group settings-form-checkbox">
+                                    <label>
+                                        <input type="checkbox" id="allow-cancel-checkin">
+                                        <span data-lang="settings_allow_after_checkin">Allow cancellation after online check-in</span>
+                                    </label>
+                                    <small data-lang="settings_allow_after_checkin_hint">Not recommended for operational reasons</small>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="settings-btn-primary" data-lang="settings_save_rules">Save Reservation Rules</button>
+                        </form>
+                    </div>
                 </div>
             </section>
         </div>
@@ -508,6 +967,172 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="modal-btn-close" id="closeFlightModalBtn" data-lang="flights_modal_close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aircraft Details Modal -->
+    <div id="aircraftDetailsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-lang="aircrafts_modal_title">Aircraft Details</h3>
+                <button type="button" class="modal-close" id="closeAircraftModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-section">
+                    <div class="modal-field">
+                        <label data-lang="aircrafts_modal_model">Model</label>
+                        <span id="modalAircraftModel">-</span>
+                    </div>
+                    <div class="modal-field">
+                        <label data-lang="aircrafts_modal_manufacturer">Manufacturer</label>
+                        <span id="modalAircraftManufacturer">-</span>
+                    </div>
+                    <div class="modal-field">
+                        <label data-lang="aircrafts_modal_total_flights">Total Flights</label>
+                        <span id="modalAircraftTotalFlights">-</span>
+                    </div>
+                </div>
+                
+                <div class="modal-section">
+                    <h4 data-lang="aircrafts_modal_capacity">Capacity</h4>
+                    <div class="modal-field">
+                        <label data-lang="aircrafts_modal_total_seats">Total Seats</label>
+                        <span id="modalAircraftTotalSeats">-</span>
+                    </div>
+                </div>
+                
+                <div class="modal-section">
+                    <h4 data-lang="aircrafts_modal_cabin_breakdown">Cabin Breakdown</h4>
+                    <div id="modalAircraftCabinBreakdown">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <div class="modal-section">
+                    <h4 data-lang="aircrafts_modal_cabin_config">Cabin Configuration</h4>
+                    <div class="aircraft-cabin-table-container">
+                        <table class="aircraft-cabin-table">
+                            <thead>
+                                <tr>
+                                    <th data-lang="aircrafts_modal_cabin_class">Class</th>
+                                    <th data-lang="aircrafts_modal_cabin_layout">Layout</th>
+                                    <th data-lang="aircrafts_modal_cabin_rows">Rows</th>
+                                    <th data-lang="aircrafts_modal_cabin_seats">Seats</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalAircraftCabinConfig">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn-close" id="closeAircraftModalBtn" data-lang="aircrafts_modal_close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Airport Modal -->
+    <div id="addEditAirportModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content modal-form">
+            <div class="modal-header">
+                <h3 id="addEditAirportModalTitle" data-lang="airports_modal_add_title">Add New Airport</h3>
+                <button type="button" class="modal-close" id="closeAddEditAirportModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="airportForm">
+                    <input type="hidden" id="airportFormId" value="">
+                    
+                    <div class="form-group">
+                        <label for="airportFormCode" data-lang="airports_modal_iata">IATA Code (3 letters)</label>
+                        <input type="text" id="airportFormCode" maxlength="3" required data-lang-placeholder="airports_modal_iata_placeholder">
+                        <span class="form-error" id="airportFormCodeError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="airportFormNameAz" data-lang="airports_modal_name_az">Airport Name (Azerbaijani)</label>
+                        <input type="text" id="airportFormNameAz" maxlength="200" required data-lang-placeholder="airports_modal_name_az_placeholder">
+                        <span class="form-error" id="airportFormNameAzError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="airportFormNameEn" data-lang="airports_modal_name_en">Airport Name (English)</label>
+                        <input type="text" id="airportFormNameEn" maxlength="200" required data-lang-placeholder="airports_modal_name_en_placeholder">
+                        <span class="form-error" id="airportFormNameEnError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="airportFormNameRu" data-lang="airports_modal_name_ru">Airport Name (Russian)</label>
+                        <input type="text" id="airportFormNameRu" maxlength="200" required data-lang-placeholder="airports_modal_name_ru_placeholder">
+                        <span class="form-error" id="airportFormNameRuError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="airportFormCityAz" data-lang="airports_modal_city_az">City (Azerbaijani)</label>
+                        <input type="text" id="airportFormCityAz" maxlength="100" required data-lang-placeholder="airports_modal_city_az_placeholder">
+                        <span class="form-error" id="airportFormCityAzError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="airportFormCityEn" data-lang="airports_modal_city_en">City (English)</label>
+                        <input type="text" id="airportFormCityEn" maxlength="100" required data-lang-placeholder="airports_modal_city_en_placeholder">
+                        <span class="form-error" id="airportFormCityEnError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="airportFormCityRu" data-lang="airports_modal_city_ru">City (Russian)</label>
+                        <input type="text" id="airportFormCityRu" maxlength="100" required data-lang-placeholder="airports_modal_city_ru_placeholder">
+                        <span class="form-error" id="airportFormCityRuError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="airportFormCountryAz" data-lang="airports_modal_country_az">Country (Azerbaijani)</label>
+                        <input type="text" id="airportFormCountryAz" maxlength="100" required data-lang-placeholder="airports_modal_country_az_placeholder">
+                        <span class="form-error" id="airportFormCountryAzError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="airportFormCountryEn" data-lang="airports_modal_country_en">Country (English)</label>
+                        <input type="text" id="airportFormCountryEn" maxlength="100" required data-lang-placeholder="airports_modal_country_en_placeholder">
+                        <span class="form-error" id="airportFormCountryEnError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="airportFormCountryRu" data-lang="airports_modal_country_ru">Country (Russian)</label>
+                        <input type="text" id="airportFormCountryRu" maxlength="100" required data-lang-placeholder="airports_modal_country_ru_placeholder">
+                        <span class="form-error" id="airportFormCountryRuError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="airportFormTimeZoneId" data-lang="airports_modal_timezone_id">IANA Timezone</label>
+                        <input type="text" id="airportFormTimeZoneId" maxlength="100" required data-lang-placeholder="airports_modal_timezone_id_placeholder">
+                        <span class="form-error" id="airportFormTimeZoneIdError"></span>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn-secondary" id="cancelAirportFormBtn" data-lang="airports_modal_cancel">Cancel</button>
+                <button type="button" class="modal-btn-primary" id="saveAirportBtn" data-lang="airports_modal_save">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Airport Confirmation Modal -->
+    <div id="deleteAirportModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3 data-lang="airports_table_delete">Delete Airport</h3>
+                <button type="button" class="modal-close" id="closeDeleteAirportModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteAirportMessage" data-lang="airports_delete_confirm">Are you sure you want to delete this airport?</p>
+                <p id="deleteAirportName" style="font-weight: 600; margin-top: 10px;"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn-secondary" id="cancelDeleteAirportBtn" data-lang="airports_modal_cancel">Cancel</button>
+                <button type="button" class="modal-btn-danger" id="confirmDeleteAirportBtn" data-lang="airports_table_delete">Delete</button>
             </div>
         </div>
     </div>

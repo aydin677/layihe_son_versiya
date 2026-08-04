@@ -19,6 +19,7 @@ public static class AppDbSeedData
         SeedAircraftCabins(modelBuilder);
         SeedFlights(modelBuilder);
         SeedExtraOptions(modelBuilder);
+        SeedSystemSettings(modelBuilder);
     }
 
     // ── Countries (sadece uçuşlarda kullanılan ülkeler + major) ──────────
@@ -598,6 +599,31 @@ public static class AppDbSeedData
             new ExtraOption { Id = 7, Category = ExtraCategory.Assistance, Title = "No assistance",       Description = "No additional service.",                      Price = 0   },
             new ExtraOption { Id = 8, Category = ExtraCategory.Assistance, Title = "Wheelchair Assistance",Description = "Airport wheelchair support.",                Price = 0   },
             new ExtraOption { Id = 9, Category = ExtraCategory.Assistance, Title = "Medical Assistance",  Description = "Additional airport assistance.",              Price = 0   }
+        );
+    }
+
+    // ── SystemSettings (default cancellation/refund rules and system defaults) ───
+    private static void SeedSystemSettings(ModelBuilder mb)
+    {
+        mb.Entity<SystemSettings>().HasData(
+            new SystemSettings
+            {
+                Id = 1,
+                // Refund percentages
+                RefundOver7Days = 100,
+                Refund24hTo7d = 80,
+                Refund3hTo24h = 50,
+                // Cancellation policies
+                AllowCancellationUnder3h = false,
+                AllowCancellationAfterCheckin = false,
+                // System defaults
+                DefaultLanguage = "en",
+                DefaultCurrency = "USD",
+                DefaultTimezone = "UTC",
+                // Timestamps
+                CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            }
         );
     }
 }

@@ -31,6 +31,7 @@ public class BookingService : IBookingService
     private readonly IRepository<SeatReservation> _seatReservationRepository;
     private readonly IRepository<BookingExtra> _bookingExtraRepository;
     private readonly IRepository<SeatHold>    _seatHoldRepository;
+    private readonly ISystemSettingsRepository _systemSettingsRepository;
     private readonly IUnitOfWork              _unitOfWork;
 
     public BookingService(
@@ -41,6 +42,7 @@ public class BookingService : IBookingService
         IRepository<SeatReservation> seatReservationRepository,
         IRepository<BookingExtra> bookingExtraRepository,
         IRepository<SeatHold>    seatHoldRepository,
+        ISystemSettingsRepository systemSettingsRepository,
         IUnitOfWork              unitOfWork)
     {
         _bookingRepository         = bookingRepository;
@@ -50,6 +52,7 @@ public class BookingService : IBookingService
         _seatReservationRepository = seatReservationRepository;
         _bookingExtraRepository    = bookingExtraRepository;
         _seatHoldRepository        = seatHoldRepository;
+        _systemSettingsRepository  = systemSettingsRepository;
         _unitOfWork                = unitOfWork;
     }
 
@@ -307,10 +310,12 @@ public class BookingService : IBookingService
                 "Cancellation is not allowed after online check-in has been completed.");
 
         // Check time-based cancellation eligibility
-        var eligibility = ComputeCancellationEligibility(booking);
+        var eligibility = await ComputeCancellationEligibilityAsync(booking, cancellationToken);
         if (!eligibility.CanCancel)
             throw new InvalidOperationException(
-                "Cancellation is not allowed less than 3 hours before departure.");
+                eligibility.ReasonKey == "cancel_reason_after_checkin"
+                    ? "Cancellation is not allowed after online check-in has been completed."
+                    : "Cancellation is not allowed at this time.");
 
         booking.Status    = BookingStatus.Cancelled;
         booking.UpdatedAt = DateTime.UtcNow;
@@ -357,21 +362,26 @@ public class BookingService : IBookingService
         if (booking.UserId != userId)
             throw new UnauthorizedAccessException("You can only check eligibility for your own bookings.");
 
-        return ComputeCancellationEligibility(booking);
+        return await ComputeCancellationEligibilityAsync(booking, cancellationToken);
     }
 
     /// <summary>
-    /// Pure computation — no DB access. Determines refund tier from time
-    /// remaining until departure. The booking's Flight must be loaded.
+    /// Determines refund tier from time remaining until departure and SystemSettings.
+    /// The booking's Flight must be loaded.
     /// </summary>
-    private static CancellationEligibilityResponse ComputeCancellationEligibility(Booking booking)
+    private async Task<CancellationEligibilityResponse> ComputeCancellationEligibilityAsync(
+        Booking booking,
+        CancellationToken cancellationToken = default)
     {
-        // After check-in: never cancellable
+        // Load system settings
+        var settings = await _systemSettingsRepository.GetSettingsAsync(cancellationToken);
+
+        // After check-in: check policy
         if (booking.Status == BookingStatus.CheckedIn)
         {
             return new CancellationEligibilityResponse
             {
-                CanCancel             = false,
+                CanCancel             = settings.AllowCancellationAfterCheckin,
                 RefundPercent         = 0,
                 RefundAmount          = 0,
                 ReasonKey             = "cancel_reason_after_checkin",
@@ -425,26 +435,30 @@ public class BookingService : IBookingService
         }
         else if (hoursLeft < 3)
         {
-            canCancel     = false;
+            // Less than 3 hours: check policy
+            canCancel     = settings.AllowCancellationUnder3h;
             refundPercent = 0;
             reasonKey     = "cancel_reason_under_3h";
         }
         else if (hoursLeft < 24)
         {
+            // 3-24 hours: use configured refund percentage
             canCancel     = true;
-            refundPercent = 50;
+            refundPercent = settings.Refund3hTo24h;
             reasonKey     = "cancel_reason_3h_24h";
         }
         else if (hoursLeft < 24 * 7)
         {
+            // 24 hours to 7 days: use configured refund percentage
             canCancel     = true;
-            refundPercent = 80;
+            refundPercent = settings.Refund24hTo7d;
             reasonKey     = "cancel_reason_24h_7d";
         }
         else
         {
+            // Over 7 days: use configured refund percentage
             canCancel     = true;
-            refundPercent = 100;
+            refundPercent = settings.RefundOver7Days;
             reasonKey     = "cancel_reason_over_7d";
         }
 
