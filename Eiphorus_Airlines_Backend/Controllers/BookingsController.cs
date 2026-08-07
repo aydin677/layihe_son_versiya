@@ -83,8 +83,29 @@ public class BookingsController : ControllerBase
         if (string.IsNullOrEmpty(userId))
             return Unauthorized();
 
-        await _bookingService.CancelBookingAsync(reference, userId, cancellationToken);
-        return Ok(new { message = $"Booking {reference} has been cancelled." });
+        try
+        {
+            await _bookingService.CancelBookingAsync(reference, userId, cancellationToken);
+            return Ok(new { message = $"Booking {reference} has been cancelled." });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { message = $"Booking {reference} not found." });
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Already cancelled → treat as success (idempotent)
+            if (ex.Message.Contains("already cancelled", StringComparison.OrdinalIgnoreCase))
+            {
+                return Ok(new { message = $"Booking {reference} is already cancelled." });
+            }
+            // Other validation errors (e.g., checked in, too late) → 400
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     /// <summary>
@@ -103,8 +124,25 @@ public class BookingsController : ControllerBase
         if (string.IsNullOrEmpty(userId))
             return Unauthorized();
 
-        await _bookingService.DeleteBookingAsync(reference, userId, cancellationToken);
-        return Ok(new { message = $"Booking {reference} has been permanently deleted." });
+        try
+        {
+            await _bookingService.DeleteBookingAsync(reference, userId, cancellationToken);
+            return Ok(new { message = $"Booking {reference} has been permanently deleted." });
+        }
+        catch (KeyNotFoundException)
+        {
+            // Already deleted → treat as success (idempotent)
+            return Ok(new { message = $"Booking {reference} has already been deleted." });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Not cancelled yet → 400
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     /// <summary>

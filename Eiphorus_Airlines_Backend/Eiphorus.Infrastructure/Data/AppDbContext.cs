@@ -32,6 +32,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
     // ── System configuration ─────────────────────────────────
     public DbSet<SystemSettings>   SystemSettings    { get; set; }
+    public DbSet<ExchangeRate>     ExchangeRates     { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

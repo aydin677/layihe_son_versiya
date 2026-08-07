@@ -631,7 +631,7 @@ const BookingsAPI = {
                 method: "DELETE"
             });
             if (!res || !res.ok) {
-                const data = await res?.json();
+                const data = await res?.json().catch(() => ({}));
                 return { ok: false, error: data?.message || "Cancel failed." };
             }
             return { ok: true };
@@ -739,6 +739,38 @@ const ContactAPI = {
 };
 
 window.ContactAPI = ContactAPI;
+
+// ─── Exchange Rates API ───────────────────────────────────────────────────────
+
+const ExchangeRatesAPI = {
+    async get() {
+        try {
+            const res = await fetch(`${API_BASE_URL}/exchange-rates`);
+            if (!res || !res.ok) return null;
+            return await res.json();
+        } catch {
+            return null;
+        }
+    },
+
+    async update(rates) {
+        try {
+            const res = await apiFetch("/exchange-rates", {
+                method: "PUT",
+                body: JSON.stringify(rates)
+            });
+            if (!res || !res.ok) {
+                const data = await res?.json().catch(() => ({}));
+                return { ok: false, error: data?.message || "Update failed." };
+            }
+            return { ok: true };
+        } catch {
+            return { ok: false, error: "Network error." };
+        }
+    }
+};
+
+window.ExchangeRatesAPI = ExchangeRatesAPI;
 
 // ─── Chat API ─────────────────────────────────────────────────────────────────
 

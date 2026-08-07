@@ -45,4 +45,22 @@ public interface IFlightService
         int flightId,
         int requiredSeats = 1,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Create a new flight (admin only).
+    /// </summary>
+    Task<FlightResponse> CreateFlightAsync(
+        CreateFlightRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Update an existing flight (admin only).
+    /// IMPORTANT: This NEVER modifies existing bookings.
+    /// Historical bookings remain immutable with their original prices and details.
+    /// Only future customers who haven't booked yet will see the updated information.
+    /// </summary>
+    Task<FlightResponse> UpdateFlightAsync(
+        int flightId,
+        UpdateFlightRequest request,
+        CancellationToken cancellationToken = default);
 }

@@ -25,6 +25,7 @@ public static class ApplicationServiceRegistration
         services.AddScoped<IContactService,           ContactService>();
         services.AddScoped<IChatService,              ChatService>();
         services.AddScoped<IAdminService,             AdminService>();
+        services.AddScoped<IExchangeRateService,      ExchangeRateService>();
 
         // Currency service — singleton so the in-memory rate cache is shared
         // across all requests. Registered in InfrastructureServiceRegistration

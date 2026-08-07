@@ -484,6 +484,7 @@ c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8
 c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8.0\Eiphorus.Infrastructure.pdb
 c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Fresh\net8.0\Eiphorus.Domain.pdb
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\appsettings.Development.json
+C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\appsettings.example.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\appsettings.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Application\obj\Eiphorus.Application.csproj.nuget.dgspec.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Application\obj\project.assets.json
@@ -637,6 +638,7 @@ C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\Eiphorus_Airlines.AssemblyInfoInputs.cache
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\Eiphorus_Airlines.AssemblyInfo.cs
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\Eiphorus_Airlines.csproj.CoreCompileInputs.cache
+C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\Eiphorus_Airlines.MvcApplicationPartsAssemblyInfo.cs
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\Eiphorus_Airlines.MvcApplicationPartsAssemblyInfo.cache
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\Eiphorus_Airlines.sourcelink.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\rjimswa.dswa.cache.json
@@ -654,10 +656,10 @@ C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\Eiphorus_Airlines.pdb
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\Eiphorus_Airlines.genruntimeconfig.cache
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\ref\Eiphorus_Airlines.dll
+C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Domain\obj\Debug\net8.0\Eiphorus.Domain.sourcelink.json
+C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Domain\bin\Debug\net8.0\Eiphorus.Domain.deps.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Application\bin\Debug\net8.0\Eiphorus.Application.deps.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Application\obj\Debug\net8.0\Eiphorus.Application.sourcelink.json
-C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Domain\bin\Debug\net8.0\Eiphorus.Domain.deps.json
-C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Domain\obj\Debug\net8.0\Eiphorus.Domain.sourcelink.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Infrastructure\bin\Debug\net8.0\Eiphorus.Infrastructure.deps.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Infrastructure\bin\Debug\net8.0\Eiphorus.Infrastructure.runtimeconfig.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Infrastructure\obj\Debug\net8.0\Eiphorus.Infrastructure.sourcelink.json
@@ -665,4 +667,3 @@ C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Tests\bin\Debug\net8.0\Eiphorus.Tests.runtimeconfig.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\bin\Debug\net8.0\Eiphorus.Tests\obj\Debug\net8.0\Eiphorus.Tests.sourcelink.json
 C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
-C:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\obj\Debug\net8.0\Eiphorus_Airlines.MvcApplicationPartsAssemblyInfo.cs

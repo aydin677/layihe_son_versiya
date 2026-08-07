@@ -2323,6 +2323,14 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Property<DateOnly>("DepartureDate")
                         .HasColumnType("date");
 
+                    b.Property<decimal?>("ExchangeRateAZN")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("ExchangeRateEUR")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<decimal>("ExtrasTotal")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
@@ -2335,6 +2343,24 @@ namespace Eiphorus.Infrastructure.Migrations
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<int>("PassengerCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("PolicyAcceptedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool?>("PolicyAllowCancellationAfterCheckin")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("PolicyAllowCancellationUnder3h")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("PolicyRefund24hTo7d")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PolicyRefund3hTo24h")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PolicyRefundOver7Days")
                         .HasColumnType("int");
 
                     b.Property<DateOnly?>("ReturnDate")
@@ -2717,6 +2743,50 @@ namespace Eiphorus.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Eiphorus.Domain.Entities.ExchangeRate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<decimal>("Rate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CurrencyCode")
+                        .IsUnique();
+
+                    b.ToTable("ExchangeRates", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CurrencyCode = "AZN",
+                            Rate = 1.7000m,
+                            UpdatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 172, DateTimeKind.Utc).AddTicks(4928)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CurrencyCode = "EUR",
+                            Rate = 0.8600m,
+                            UpdatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 172, DateTimeKind.Utc).AddTicks(4931)
+                        });
+                });
+
             modelBuilder.Entity("Eiphorus.Domain.Entities.ExtraOption", b =>
                 {
                     b.Property<int>("Id")
@@ -2982,7 +3052,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 2,
                             ArrivalTime = new TimeOnly(11, 30, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6533),
+                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7192),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 1,
                             DepartureTime = new TimeOnly(9, 0, 0),
@@ -3009,7 +3079,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 2,
                             ArrivalTime = new TimeOnly(10, 30, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6652),
+                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7313),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 1,
                             DepartureTime = new TimeOnly(9, 0, 0),
@@ -3042,7 +3112,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 10,
                             ArrivalTime = new TimeOnly(13, 15, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6669),
+                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7330),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 4,
                             DepartureTime = new TimeOnly(8, 30, 0),
@@ -3076,7 +3146,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 5,
                             ArrivalTime = new TimeOnly(11, 10, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6682),
+                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7343),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 4,
                             DepartureTime = new TimeOnly(10, 0, 0),
@@ -3103,7 +3173,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 15,
                             ArrivalTime = new TimeOnly(13, 20, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6688),
+                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7350),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 2,
                             DepartureTime = new TimeOnly(9, 30, 0),
@@ -3131,7 +3201,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 7,
                             ArrivalTime = new TimeOnly(12, 15, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 4, 16, 58, 27, 418, DateTimeKind.Utc).AddTicks(6695),
+                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7358),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 10,
                             DepartureTime = new TimeOnly(9, 45, 0),

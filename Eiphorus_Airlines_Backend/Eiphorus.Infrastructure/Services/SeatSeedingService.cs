@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Eiphorus.Application.Interfaces;
 using Eiphorus.Domain.Entities;
 using Eiphorus.Domain.Enums;
 using Eiphorus.Infrastructure.Data;
@@ -24,7 +25,7 @@ namespace Eiphorus.Infrastructure.Services;
 ///   Aisle seat   → $10
 ///   Middle seat  → $0
 /// </summary>
-public class SeatSeedingService
+public class SeatSeedingService : ISeatSeedingService
 {
     private readonly AppDbContext              _db;
     private readonly ILogger<SeatSeedingService> _logger;
@@ -50,63 +51,7 @@ public class SeatSeedingService
 
         foreach (var flight in flights)
         {
-            var cabins = flight.Aircraft?.Cabins ?? Enumerable.Empty<AircraftCabin>();
-
-            // Load all existing (CabinClass, Row, Letter) tuples for this flight.
-            // The unique index is now on (FlightId, CabinClass, Row, Letter), so
-            // Economy 1A and Business 1A on the same flight are distinct rows.
-            var existingKeys = await _db.Seats
-                .Where(s => s.FlightId == flight.Id)
-                .Select(s => new { s.CabinClass, s.Row, s.Letter })
-                .ToListAsync(ct);
-
-            var existingSet = existingKeys
-                .Select(k => $"{(int)k.CabinClass}:{k.Row}:{k.Letter}")
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            foreach (var cabin in cabins)
-            {
-                if (!HasPrice(flight, cabin.CabinClass)) continue;
-
-                var letters = ParseJson(cabin.SeatLettersJson);
-                var window  = ParseJson(cabin.WindowSeatsJson);
-                var aisle   = ParseJson(cabin.AisleSeatsJson);
-                var middle  = ParseJson(cabin.MiddleSeatsJson);
-
-                if (letters.Count == 0) continue;
-
-                for (int row = 1; row <= cabin.Rows; row++)
-                {
-                    foreach (var letter in letters)
-                    {
-                        var key = $"{(int)cabin.CabinClass}:{row}:{letter}";
-                        if (existingSet.Contains(key)) continue;
-
-                        var seatType = DetermineSeatType(letter, letters, window, aisle, middle);
-                        var price    = seatType switch
-                        {
-                            SeatType.Window => WindowPrice,
-                            SeatType.Aisle  => AislePrice,
-                            _               => MiddlePrice
-                        };
-
-                        _db.Seats.Add(new Seat
-                        {
-                            FlightId   = flight.Id,
-                            Row        = row,
-                            Letter     = letter,
-                            CabinClass = cabin.CabinClass,
-                            SeatType   = seatType,
-                            Status     = SeatStatus.Available,
-                            ExtraPrice = price
-                        });
-
-                        // Track it immediately so a second iteration cannot stage the same row+letter again.
-                        existingSet.Add(key);
-                        totalSeeded++;
-                    }
-                }
-            }
+            totalSeeded += await SeedFlightSeatsAsync(flight, ct);
         }
 
         if (totalSeeded > 0)
@@ -118,6 +63,72 @@ public class SeatSeedingService
         {
             _logger.LogInformation("SeatSeedingService: all seats already exist — nothing to seed.");
         }
+    }
+
+    /// <summary>
+    /// Generates seats for a specific flight based on its aircraft cabin configuration.
+    /// Returns the number of seats generated.
+    /// </summary>
+    public async Task<int> SeedFlightSeatsAsync(Flight flight, CancellationToken ct = default)
+    {
+        var cabins = flight.Aircraft?.Cabins ?? Enumerable.Empty<AircraftCabin>();
+
+        // Load all existing (CabinClass, Row, Letter) tuples for this flight.
+        var existingKeys = await _db.Seats
+            .Where(s => s.FlightId == flight.Id)
+            .Select(s => new { s.CabinClass, s.Row, s.Letter })
+            .ToListAsync(ct);
+
+        var existingSet = existingKeys
+            .Select(k => $"{(int)k.CabinClass}:{k.Row}:{k.Letter}")
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        int seededCount = 0;
+
+        foreach (var cabin in cabins)
+        {
+            if (!HasPrice(flight, cabin.CabinClass)) continue;
+
+            var letters = ParseJson(cabin.SeatLettersJson);
+            var window  = ParseJson(cabin.WindowSeatsJson);
+            var aisle   = ParseJson(cabin.AisleSeatsJson);
+            var middle  = ParseJson(cabin.MiddleSeatsJson);
+
+            if (letters.Count == 0) continue;
+
+            for (int row = 1; row <= cabin.Rows; row++)
+            {
+                foreach (var letter in letters)
+                {
+                    var key = $"{(int)cabin.CabinClass}:{row}:{letter}";
+                    if (existingSet.Contains(key)) continue;
+
+                    var seatType = DetermineSeatType(letter, letters, window, aisle, middle);
+                    var price    = seatType switch
+                    {
+                        SeatType.Window => WindowPrice,
+                        SeatType.Aisle  => AislePrice,
+                        _               => MiddlePrice
+                    };
+
+                    _db.Seats.Add(new Seat
+                    {
+                        FlightId   = flight.Id,
+                        Row        = row,
+                        Letter     = letter,
+                        CabinClass = cabin.CabinClass,
+                        SeatType   = seatType,
+                        Status     = SeatStatus.Available,
+                        ExtraPrice = price
+                    });
+
+                    existingSet.Add(key);
+                    seededCount++;
+                }
+            }
+        }
+
+        return seededCount;
     }
 
     // ── Helpers ───────────────────────────────────────────────────────

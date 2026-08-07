@@ -287,10 +287,18 @@ document.addEventListener("keydown", (e) => {
 window.addEventListener("currencyChanged", () => {
     document.querySelectorAll("[data-booking-price]").forEach(el => {
         const usd = parseFloat(el.dataset.usd);
+        const bookingData = el.dataset.booking ? JSON.parse(el.dataset.booking) : null;
+        
         if (!isNaN(usd)) {
-            el.textContent = window.CurrencyService
-                ? CurrencyService.format(usd)
-                : `$${usd.toFixed(2)}`;
+            if (bookingData && window.CurrencyService && typeof CurrencyService.formatWithSnapshot === "function") {
+                // Use immutable snapshot for historical bookings
+                el.textContent = CurrencyService.formatWithSnapshot(usd, bookingData);
+            } else if (window.CurrencyService) {
+                // Fallback to current rates
+                el.textContent = CurrencyService.format(usd);
+            } else {
+                el.textContent = `$${usd.toFixed(2)}`;
+            }
         }
     });
 });
@@ -361,9 +369,16 @@ async function loadReservations() {
 
     const t = window.translations || {};
 
-    // ── Currency formatter ────────────────────────────────────────────
-    const fmt = (usd) =>
-        window.CurrencyService ? CurrencyService.format(usd) : `$${Number(usd).toFixed(2)}`;
+    // ── Currency formatter using booking's immutable snapshot ─────────
+    // For historical bookings, always use the exchange rate that existed
+    // when the booking was created, never the current exchange rate.
+    const fmt = (usdAmount, booking) => {
+        if (window.CurrencyService && typeof CurrencyService.formatWithSnapshot === "function") {
+            return CurrencyService.formatWithSnapshot(usdAmount, booking);
+        }
+        // Fallback if CurrencyService not available
+        return `$${Number(usdAmount).toFixed(2)}`;
+    };
 
     // ── Cabin localisation ────────────────────────────────────────────
     // Uses check_out.json keys which are already loaded into window.translations
@@ -635,9 +650,10 @@ async function loadReservations() {
                 const price = idx === seatCodes.length - 1
                     ? Math.round((seatUsd - perSeat * (sc - 1)) * 100) / 100
                     : perSeat;
+                const bookingSnap = JSON.stringify({ exchangeRateAZN: b.exchangeRateAZN, exchangeRateEUR: b.exchangeRateEUR });
                 return `<div class="bk-breakdown-item">
                     <span>${code}</span>
-                    <span data-booking-price data-usd="${price}">${fmt(price)}</span>
+                    <span data-booking-price data-usd="${price}" data-booking='${bookingSnap}'>${fmt(price, b)}</span>
                 </div>`;
             }).join("") : "";
 
@@ -697,9 +713,10 @@ async function loadReservations() {
         const extraRowsHTML = [...extraAgg.values()].map(r => {
             const lineTotal = r.qty * r.unitPrice;
             const qStr      = r.qty > 1 ? ` ×${r.qty}` : "";
+            const bookingSnap = JSON.stringify({ exchangeRateAZN: b.exchangeRateAZN, exchangeRateEUR: b.exchangeRateEUR });
             return `<div class="bk-breakdown-item">
                 <span>${r.title}${qStr}</span>
-                <span data-booking-price data-usd="${lineTotal}">${fmt(lineTotal)}</span>
+                <span data-booking-price data-usd="${lineTotal}" data-booking='${bookingSnap}'>${fmt(lineTotal, b)}</span>
             </div>`;
         }).join("");
 
@@ -744,7 +761,7 @@ async function loadReservations() {
                     <div class="bk-breakdown-header">${t.check_out_success_flight_price_label || "Flight Price"}</div>
                     <div class="bk-breakdown-item">
                         <span>${b.flightNumber || "—"} × ${paxCount}</span>
-                        <span data-booking-price data-usd="${ticketUsd}">${fmt(ticketUsd)}</span>
+                        <span data-booking-price data-usd="${ticketUsd}" data-booking='${JSON.stringify({ exchangeRateAZN: b.exchangeRateAZN, exchangeRateEUR: b.exchangeRateEUR })}'>${fmt(ticketUsd, b)}</span>
                     </div>
                 </div>
                 ${seatRowsHTML ? `
@@ -753,7 +770,7 @@ async function loadReservations() {
                     ${seatRowsHTML}
                     <div class="bk-breakdown-subtotal">
                         <span>${t.check_out_success_seat_subtotal || "Seat Subtotal"}</span>
-                        <span data-booking-price data-usd="${seatUsd}">${fmt(seatUsd)}</span>
+                        <span data-booking-price data-usd="${seatUsd}" data-booking='${JSON.stringify({ exchangeRateAZN: b.exchangeRateAZN, exchangeRateEUR: b.exchangeRateEUR })}'>${fmt(seatUsd, b)}</span>
                     </div>
                 </div>` : ""}
                 ${extraRowsHTML ? `
@@ -762,13 +779,13 @@ async function loadReservations() {
                     ${extraRowsHTML}
                     <div class="bk-breakdown-subtotal">
                         <span>${t.check_out_success_extras_subtotal || "Extras Subtotal"}</span>
-                        <span data-booking-price data-usd="${extrasUsd}">${fmt(extrasUsd)}</span>
+                        <span data-booking-price data-usd="${extrasUsd}" data-booking='${JSON.stringify({ exchangeRateAZN: b.exchangeRateAZN, exchangeRateEUR: b.exchangeRateEUR })}'>${fmt(extrasUsd, b)}</span>
                     </div>
                 </div>` : ""}
                 <div class="bk-price-divider"></div>
                 <div class="bk-total-row">
                     <span>${t.check_out_success_total_label || "Total Paid"}</span>
-                    <strong data-booking-price data-usd="${totalUsd}">${fmt(totalUsd)}</strong>
+                    <strong data-booking-price data-usd="${totalUsd}" data-booking='${JSON.stringify({ exchangeRateAZN: b.exchangeRateAZN, exchangeRateEUR: b.exchangeRateEUR })}'>${fmt(totalUsd, b)}</strong>
                 </div>
             </div>
             <div class="bk-card-actions">
@@ -865,8 +882,11 @@ async function loadReservations() {
         const hasCards = !!list.querySelector(
             `.res-tab-panel[data-tab="${tab}"] .booking-card`);
 
-        // checkedin tab: cancellation is blocked after check-in — no bulk action
-        if (!hasCards || tab === "checkedin") {
+        // Hide bulk actions for checkedin, waiting, and cancelled tabs
+        // - checkedin: cancellation blocked after check-in
+        // - waiting: bulk cancel button removed per UI requirements
+        // - cancelled: bulk delete button removed per UI requirements
+        if (!hasCards || tab === "checkedin" || tab === "waiting" || tab === "cancelled") {
             actionBar.style.display = "none";
             return;
         }

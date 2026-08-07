@@ -106,7 +106,104 @@ document.addEventListener("languageChanged", () => {
         const t = window.translations || {};
         link.textContent = t.check_in_back_to_bookings || "Back to My Reservations";
     }
+    
+    // Re-render policy with new language
+    if (window.currentReservationPolicy) {
+        renderCheckinReservationPolicy(window.currentReservationPolicy);
+    }
 });
+
+/* =========================
+   DYNAMIC RESERVATION POLICY
+========================= */
+
+/**
+ * Fetches the current reservation policy from the backend
+ * and renders it dynamically on the check-in page.
+ */
+async function loadAndRenderCheckinReservationPolicy() {
+    try {
+        const response = await fetch(`${window.API_BASE_URL}/system-settings/reservation-policy`);
+        
+        if (!response.ok) {
+            console.error('Failed to load reservation policy');
+            return;
+        }
+
+        const policy = await response.json();
+        window.currentReservationPolicy = policy;
+        renderCheckinReservationPolicy(policy);
+    } catch (error) {
+        console.error('Error loading reservation policy:', error);
+    }
+}
+
+/**
+ * Renders the reservation policy using localized templates
+ * and injecting dynamic values.
+ */
+function renderCheckinReservationPolicy(policy) {
+    const policyList = document.getElementById('checkinPolicyList');
+    if (!policyList) return;
+
+    // Clear existing content
+    policyList.innerHTML = '';
+
+    const translations = window.translations || {};
+
+    // Refund percentages
+    const items = [];
+
+    // More than 7 days
+    if (translations.check_in_policy_refund_over_7_days) {
+        const text = translations.check_in_policy_refund_over_7_days.replace('{percent}', policy.refundOver7Days);
+        items.push(text);
+    }
+
+    // 24 hours to 7 days
+    if (translations.check_in_policy_refund_24h_to_7d) {
+        const text = translations.check_in_policy_refund_24h_to_7d.replace('{percent}', policy.refund24hTo7d);
+        items.push(text);
+    }
+
+    // 3 to 24 hours
+    if (translations.check_in_policy_refund_3h_to_24h) {
+        const text = translations.check_in_policy_refund_3h_to_24h.replace('{percent}', policy.refund3hTo24h);
+        items.push(text);
+    }
+
+    // Under 3 hours policy
+    if (policy.allowCancellationUnder3h) {
+        if (translations.check_in_policy_under_3h_allowed) {
+            items.push(translations.check_in_policy_under_3h_allowed);
+        }
+    } else {
+        if (translations.check_in_policy_under_3h_not_allowed) {
+            items.push(translations.check_in_policy_under_3h_not_allowed);
+        }
+    }
+
+    // After check-in policy
+    if (policy.allowCancellationAfterCheckin) {
+        if (translations.check_in_policy_after_checkin_allowed) {
+            items.push(translations.check_in_policy_after_checkin_allowed);
+        }
+    } else {
+        if (translations.check_in_policy_after_checkin_not_allowed) {
+            items.push(translations.check_in_policy_after_checkin_not_allowed);
+        }
+    }
+
+    // Create list items
+    items.forEach(text => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        policyList.appendChild(li);
+    });
+}
+
+// Load policy when page loads
+loadAndRenderCheckinReservationPolicy();
 
 /* =========================
    MAIN INIT

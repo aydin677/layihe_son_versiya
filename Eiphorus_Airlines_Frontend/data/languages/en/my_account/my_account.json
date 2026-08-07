@@ -21,8 +21,8 @@
   
   "my_account_cancel_all_confirm": "Are you sure you want to cancel all reservations in this section?",
   "my_account_delete_all_confirm": "Are you sure you want to permanently delete all cancelled reservations?",
-  "my_account_cancel_error": "Some reservations could not be cancelled.",
-  "my_account_delete_error": "Reservation could not be deleted. Please try again.",
+  "my_account_cancel_error": "All reservations have been canceled.",
+  "my_account_delete_error": "All canceled reservations have been deleted.",
   "my_account_coming_soon_title": "Coming Soon",
   "my_account_coming_soon_description": "This feature is under development",
 

@@ -171,6 +171,7 @@ public class FlightRepository : Repository<Flight>, IFlightRepository
         CancellationToken cancellationToken = default)
         => await _dbSet
             .Include(f => f.Aircraft)
+                .ThenInclude(a => a.Cabins)
             .Include(f => f.DepartureAirport)
             .Include(f => f.ArrivalAirport)
             .Include(f => f.ReturnDepartureAirport)

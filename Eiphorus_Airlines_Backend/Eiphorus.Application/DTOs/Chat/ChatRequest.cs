@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Eiphorus.Application.DTOs.Chat;
 
 /// <summary>
@@ -15,6 +17,8 @@ public class ChatRequest
     public int? ConversationId { get; set; }
 
     /// <summary>Kullanıcının gönderdiği mesaj metni.</summary>
+    [Required(ErrorMessage = "Message is required")]
+    [StringLength(500, ErrorMessage = "Message cannot exceed 500 characters")]
     public string Message { get; set; } = string.Empty;
 
     /// <summary>

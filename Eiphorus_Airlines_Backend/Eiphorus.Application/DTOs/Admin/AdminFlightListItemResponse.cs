@@ -27,6 +27,12 @@ public class AdminFlightListItemResponse
     
     public string Status { get; set; } = string.Empty;
     
+    // Prices (in USD)
+    public decimal? PriceEconomy { get; set; }
+    public decimal? PricePremiumEconomy { get; set; }
+    public decimal? PriceBusiness { get; set; }
+    public decimal? PriceFirst { get; set; }
+    
     // Details (for modal)
     public int DurationMinutes { get; set; }
     public int TotalSeats { get; set; }

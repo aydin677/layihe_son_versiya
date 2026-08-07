@@ -1,6 +1,7 @@
 using Eiphorus.Application.DTOs.Common;
 using Eiphorus.Application.DTOs.Flights;
 using Eiphorus.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eiphorus_Airlines.Controllers;
@@ -287,6 +288,95 @@ public class FlightsController : ControllerBase
             return StatusCode(
                 StatusCodes.Status500InternalServerError,
                 ApiResponse<object>.ErrorResponse(
+                    "Something went wrong. Please try again later."));
+        }
+    }
+
+    /// <summary>
+    /// Create a new flight (admin only).
+    /// </summary>
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(ApiResponse<FlightResponse>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse<FlightResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<FlightResponse>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<FlightResponse>), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> Create(
+        [FromBody] CreateFlightRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var flight = await _flightService.CreateFlightAsync(request, cancellationToken);
+            
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = flight.Id },
+                ApiResponse<FlightResponse>.SuccessResponse(
+                    flight,
+                    "Flight created successfully"));
+        }
+        catch (ArgumentException ex)
+        {
+            _logger.LogWarning(ex, "Invalid flight creation request: {Message}", ex.Message);
+            
+            return BadRequest(ApiResponse<FlightResponse>.ErrorResponse(ex.Message));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to create flight");
+            
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse<FlightResponse>.ErrorResponse(
+                    "Something went wrong. Please try again later."));
+        }
+    }
+
+    /// <summary>
+    /// Update an existing flight (admin only).
+    /// IMPORTANT: This NEVER modifies existing bookings.
+    /// Historical bookings remain immutable with their original prices and details.
+    /// </summary>
+    [HttpPut("{id}")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(ApiResponse<FlightResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<FlightResponse>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<FlightResponse>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<FlightResponse>), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse<FlightResponse>), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> Update(
+        int id,
+        [FromBody] UpdateFlightRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var flight = await _flightService.UpdateFlightAsync(id, request, cancellationToken);
+            
+            return Ok(ApiResponse<FlightResponse>.SuccessResponse(
+                flight,
+                "Flight updated successfully"));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Flight not found: {FlightId}", id);
+            
+            return NotFound(ApiResponse<FlightResponse>.ErrorResponse(ex.Message));
+        }
+        catch (ArgumentException ex)
+        {
+            _logger.LogWarning(ex, "Invalid flight update request: {Message}", ex.Message);
+            
+            return BadRequest(ApiResponse<FlightResponse>.ErrorResponse(ex.Message));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update flight {FlightId}", id);
+            
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse<FlightResponse>.ErrorResponse(
                     "Something went wrong. Please try again later."));
         }
     }

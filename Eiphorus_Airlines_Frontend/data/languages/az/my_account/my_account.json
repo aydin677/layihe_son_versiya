@@ -21,8 +21,8 @@
   
   "my_account_cancel_all_confirm": "Bu bölmədəki bütün rezervasiyaları ləğv etmək istədiyinizə əminsiniz?",
   "my_account_delete_all_confirm": "Bütün ləğv edilmiş rezervasiyaları birdəfəlik silmək istədiyinizə əminsiniz?",
-  "my_account_cancel_error": "Bəzi rezervasiyalar ləğv edilə bilmədi.",
-  "my_account_delete_error": "Rezervasiya silinə bilmədi. Təkrar cəhd edin.",
+  "my_account_cancel_error": "Bütün rezervasiyalar ləğv edildi.",
+  "my_account_delete_error": "Ləğv edilmiş bütün rezervasiyalar silindi.",
   "my_account_coming_soon_title": "Tezliklə",
   "my_account_coming_soon_description": "Bu funksiya hazırlanmaqdadır",
 

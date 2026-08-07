@@ -1,4 +1,5 @@
 using Eiphorus.Application.DTOs.Admin;
+using Eiphorus.Application.DTOs.Bookings;
 using Eiphorus.Application.Interfaces;
 using Eiphorus.Domain.Entities;
 using Eiphorus.Domain.Enums;
@@ -23,6 +24,7 @@ public class AdminService : IAdminService
     private readonly IRepository<AircraftCabin> _aircraftCabinRepository;
     private readonly IRepository<Airport> _airportRepository;
     private readonly ISystemSettingsRepository _systemSettingsRepository;
+    private readonly ISeatRepository _seatRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public AdminService(
@@ -35,6 +37,7 @@ public class AdminService : IAdminService
         IRepository<AircraftCabin> aircraftCabinRepository,
         IRepository<Airport> airportRepository,
         ISystemSettingsRepository systemSettingsRepository,
+        ISeatRepository seatRepository,
         IUnitOfWork unitOfWork)
     {
         _userManager = userManager;
@@ -46,6 +49,7 @@ public class AdminService : IAdminService
         _aircraftCabinRepository = aircraftCabinRepository;
         _airportRepository = airportRepository;
         _systemSettingsRepository = systemSettingsRepository;
+        _seatRepository = seatRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -143,6 +147,266 @@ public class AdminService : IAdminService
     }
 
     /// <summary>
+    /// Gets detailed information about a specific booking for the admin panel details modal.
+    /// </summary>
+    public async Task<AdminBookingDetailResponse?> GetBookingDetailAsync(
+        string bookingReference,
+        CancellationToken cancellationToken = default)
+    {
+        // Get booking with all related entities
+        var bookings = await _bookingRepository.GetAllWithDetailsAsync(cancellationToken);
+        var booking = bookings.FirstOrDefault(b => b.BookingReference == bookingReference);
+
+        if (booking == null)
+            return null;
+
+        // Get payment transaction information
+        var allTransactions = await _paymentTransactionRepository.GetAllAsync(cancellationToken);
+        var payments = allTransactions
+            .Where(pt => pt.BookingId == booking.Id && pt.TransactionType == PaymentTransactionType.Payment)
+            .OrderByDescending(pt => pt.CreatedAt)
+            .ToList();
+
+        var refunds = allTransactions
+            .Where(pt => pt.BookingId == booking.Id && pt.TransactionType == PaymentTransactionType.Refund)
+            .OrderByDescending(pt => pt.CreatedAt)
+            .ToList();
+
+        var latestPayment = payments.FirstOrDefault();
+        var totalRefundAmount = refunds
+            .Where(r => r.Status == PaymentTransactionStatus.Succeeded)
+            .Sum(r => r.AmountCents) / 100.0m;
+
+        // Get check-in time from seat reservations
+        // Note: SeatReservation only has IsCheckedIn boolean, not timestamp
+        // Use UpdatedAt from booking if status is CheckedIn for approximate check-in time
+        DateTime? checkInTime = booking.Status == BookingStatus.CheckedIn 
+            ? booking.UpdatedAt 
+            : null;
+
+        // Determine cancellation time
+        DateTime? cancellationTime = booking.Status == BookingStatus.Cancelled 
+            ? booking.UpdatedAt 
+            : null;
+
+        // Get selected extras
+        var selectedExtras = booking.Extras?
+            .Select(e => e.ExtraOption?.Title ?? "Unknown")
+            .ToList() ?? new List<string>();
+
+        return new AdminBookingDetailResponse
+        {
+            // System Information
+            Id = booking.Id,
+            UserId = booking.UserId,
+            FlightId = booking.FlightId,
+            CreatedAt = booking.CreatedAt,
+            UpdatedAt = booking.UpdatedAt,
+
+            // Booking Details
+            CabinClass = booking.CabinClass.ToString(),
+            TripType = booking.TripType.ToString(),
+            DepartureDate = booking.DepartureDate.ToString("yyyy-MM-dd"),
+            ReturnDate = booking.ReturnDate?.ToString("yyyy-MM-dd"),
+            SelectedSeat = booking.SelectedSeat,
+            SelectedSeatType = booking.SelectedSeatType?.ToString(),
+
+            // Pricing
+            TicketPrice = booking.TicketPrice,
+            SeatExtraTotal = booking.SeatExtraTotal,
+            ExtrasTotal = booking.ExtrasTotal,
+            GrandTotal = booking.GrandTotal,
+            Currency = latestPayment?.Currency.ToUpper() ?? "USD",
+
+            // Payment Information
+            PaymentStatus = latestPayment?.Status.ToString(),
+            PaymentMethod = latestPayment != null ? "Stripe Card Payment" : null,
+            RefundAmount = totalRefundAmount > 0 ? totalRefundAmount : null,
+            PaymentIntentId = latestPayment?.PaymentIntentId,
+            TransactionId = latestPayment?.TransactionId,
+            PaymentCreatedAt = latestPayment?.CreatedAt,
+
+            // Timeline
+            CheckInTime = checkInTime,
+            CancellationTime = cancellationTime,
+
+            // Additional Info
+            SelectedExtras = selectedExtras,
+            SeatReservationCount = booking.SeatReservations?.Count ?? 0
+        };
+    }
+
+    /// <summary>
+    /// Cancels a booking as admin (applies same refund rules as customer cancellation).
+    /// Uses the same cancellation logic without userId validation.
+    /// </summary>
+    public async Task CancelBookingAsync(
+        string bookingReference,
+        CancellationToken cancellationToken = default)
+    {
+        var booking = await _bookingRepository.GetByReferenceAsync(bookingReference, cancellationToken)
+            ?? throw new KeyNotFoundException($"Booking {bookingReference} not found.");
+
+        if (booking.Status == BookingStatus.Cancelled)
+            throw new InvalidOperationException("Booking is already cancelled.");
+
+        // After check-in cancellation is never allowed
+        if (booking.Status == BookingStatus.CheckedIn)
+            throw new InvalidOperationException(
+                "Cancellation is not allowed after online check-in has been completed.");
+
+        // Check time-based cancellation eligibility
+        var eligibility = await ComputeCancellationEligibilityAsync(booking, cancellationToken);
+        if (!eligibility.CanCancel)
+            throw new InvalidOperationException(
+                eligibility.ReasonKey == "cancel_reason_after_checkin"
+                    ? "Cancellation is not allowed after online check-in has been completed."
+                    : "Cancellation is not allowed at this time.");
+
+        booking.Status = BookingStatus.Cancelled;
+        booking.UpdatedAt = DateTime.UtcNow;
+
+        // 1. Release seats and mark them as Available
+        if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
+        {
+            foreach (var code in booking.SelectedSeat.Split(',',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var seat = await _seatRepository.GetSeatByCodeAsync(
+                    booking.FlightId, code, cancellationToken);
+                if (seat is not null)
+                {
+                    seat.Status = SeatStatus.Available;
+                    _seatRepository.Update(seat);
+                }
+            }
+        }
+
+        // 2. Delete all SeatReservations for this booking
+        // This prevents "Seat already reserved" errors when the seat is re-booked
+        if (booking.SeatReservations?.Any() == true)
+        {
+            foreach (var seatReservation in booking.SeatReservations.ToList())
+            {
+                _seatReservationRepository.Remove(seatReservation);
+            }
+        }
+
+        _bookingRepository.Update(booking);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Determines refund tier from time remaining until departure and SystemSettings.
+    /// The booking's Flight must be loaded.
+    /// </summary>
+    private async Task<CancellationEligibilityResponse> ComputeCancellationEligibilityAsync(
+        Booking booking,
+        CancellationToken cancellationToken = default)
+    {
+        // Load system settings
+        var settings = await _systemSettingsRepository.GetSettingsAsync(cancellationToken);
+
+        // After check-in: check policy
+        if (booking.Status == BookingStatus.CheckedIn)
+        {
+            return new CancellationEligibilityResponse
+            {
+                CanCancel = settings.AllowCancellationAfterCheckin,
+                RefundPercent = 0,
+                RefundAmount = 0,
+                ReasonKey = "cancel_reason_after_checkin",
+                DepartureUtc = DateTime.MinValue,
+                HoursUntilDeparture = double.NegativeInfinity
+            };
+        }
+
+        // Already cancelled
+        if (booking.Status == BookingStatus.Cancelled)
+        {
+            return new CancellationEligibilityResponse
+            {
+                CanCancel = false,
+                RefundPercent = 0,
+                RefundAmount = 0,
+                ReasonKey = "cancel_reason_already_cancelled",
+                DepartureUtc = DateTime.MinValue,
+                HoursUntilDeparture = double.NegativeInfinity
+            };
+        }
+
+        // Compute departure UTC from the Flight entity when available
+        DateTime departureUtc;
+        if (booking.Flight is not null)
+        {
+            // FlightDate (DateOnly) + DepartureTime (TimeOnly) combined and treated as UTC
+            departureUtc = booking.Flight.FlightDate
+                .ToDateTime(booking.Flight.DepartureTime, DateTimeKind.Utc);
+        }
+        else
+        {
+            // Fallback: use stored DepartureDate at midnight UTC
+            departureUtc = booking.DepartureDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        }
+
+        var now = DateTime.UtcNow;
+        var hoursLeft = (departureUtc - now).TotalHours;
+        var ticketPrice = booking.TicketPrice;
+
+        bool canCancel;
+        int refundPercent;
+        string reasonKey;
+
+        if (hoursLeft < 0)
+        {
+            // Flight already departed
+            canCancel = false;
+            refundPercent = 0;
+            reasonKey = "cancel_reason_departed";
+        }
+        else if (hoursLeft < 3)
+        {
+            // Less than 3 hours: check policy
+            canCancel = settings.AllowCancellationUnder3h;
+            refundPercent = 0;
+            reasonKey = "cancel_reason_under_3h";
+        }
+        else if (hoursLeft < 24)
+        {
+            // 3-24 hours: 50% refund
+            canCancel = true;
+            refundPercent = 50;
+            reasonKey = "cancel_reason_3h_to_24h";
+        }
+        else if (hoursLeft < 168) // 7 days = 168 hours
+        {
+            // 24h-7d: 80% refund
+            canCancel = true;
+            refundPercent = 80;
+            reasonKey = "cancel_reason_24h_to_7d";
+        }
+        else
+        {
+            // >7 days: 100% refund
+            canCancel = true;
+            refundPercent = 100;
+            reasonKey = "cancel_reason_over_7d";
+        }
+
+        var refundAmount = ticketPrice * (refundPercent / 100.0m);
+
+        return new CancellationEligibilityResponse
+        {
+            CanCancel = canCancel,
+            RefundPercent = refundPercent,
+            RefundAmount = refundAmount,
+            ReasonKey = reasonKey,
+            DepartureUtc = departureUtc,
+            HoursUntilDeparture = hoursLeft
+        };
+    }
+
+    /// <summary>
     /// Gets all users for the admin panel users table.
     /// Excludes the admin account.
     /// </summary>
@@ -217,6 +481,7 @@ public class AdminService : IAdminService
     /// Gets all flights for the admin panel flights table.
     /// </summary>
     public async Task<List<AdminFlightListItemResponse>> GetAllFlightsAsync(
+        string language = "en",
         CancellationToken cancellationToken = default)
     {
         // Get all flights with related entities
@@ -246,19 +511,35 @@ public class AdminService : IAdminService
             string departureDate = flight.FlightDate.ToString("yyyy-MM-dd");
             string departureTime = flight.DepartureTime.ToString("HH:mm");
 
-            // Calculate arrival date (handle cross-day flights)
+            // Use stored departure and arrival times from the database (local times)
             var departureDateTime = flight.FlightDate.ToDateTime(flight.DepartureTime);
-            var arrivalDateTime = departureDateTime.AddMinutes(flight.DurationMinutes);
-            string arrivalDate = DateOnly.FromDateTime(arrivalDateTime).ToString("yyyy-MM-dd");
-            string arrivalTime = TimeOnly.FromDateTime(arrivalDateTime).ToString("HH:mm");
+
+            // Use the stored ArrivalTime directly — it is already the correct local time at the destination.
+            // Derive arrival date: if stored arrival time is earlier than departure, the flight crosses midnight.
+            string arrivalTime = flight.ArrivalTime.ToString("HH:mm");
+            var arrivalDateOnly = flight.ArrivalTime < flight.DepartureTime
+                ? flight.FlightDate.AddDays(1)
+                : flight.FlightDate;
+            string arrivalDate = arrivalDateOnly.ToString("yyyy-MM-dd");
 
             // Compute UTC offset from TimeZoneId
             string departureUtcOffset = ComputeUtcOffset(flight.DepartureAirport?.TimeZoneId, departureDateTime);
-            string arrivalUtcOffset = ComputeUtcOffset(flight.ArrivalAirport?.TimeZoneId, arrivalDateTime);
+            string arrivalUtcOffset = ComputeUtcOffset(flight.ArrivalAirport?.TimeZoneId, departureDateTime);
 
-            // Use English city names (can be enhanced to support multi-language later)
-            string departureCity = flight.DepartureAirport?.CityEn ?? "-";
-            string arrivalCity = flight.ArrivalAirport?.CityEn ?? "-";
+            // Use localized city names based on language parameter
+            string departureCity = language.ToLower() switch
+            {
+                "az" => flight.DepartureAirport?.CityAz ?? "-",
+                "ru" => flight.DepartureAirport?.CityRu ?? "-",
+                _ => flight.DepartureAirport?.CityEn ?? "-"
+            };
+            
+            string arrivalCity = language.ToLower() switch
+            {
+                "az" => flight.ArrivalAirport?.CityAz ?? "-",
+                "ru" => flight.ArrivalAirport?.CityRu ?? "-",
+                _ => flight.ArrivalAirport?.CityEn ?? "-"
+            };
 
             result.Add(new AdminFlightListItemResponse
             {
@@ -277,6 +558,10 @@ public class AdminService : IAdminService
                 ArrivalCity = arrivalCity,
                 ArrivalUtcOffset = arrivalUtcOffset,
                 Status = flight.Status.ToString(),
+                PriceEconomy = flight.PriceEconomy,
+                PricePremiumEconomy = flight.PricePremiumEconomy,
+                PriceBusiness = flight.PriceBusiness,
+                PriceFirst = flight.PriceFirst,
                 DurationMinutes = flight.DurationMinutes,
                 TotalSeats = flight.TotalSeats,
                 AvailableSeats = flight.AvailableSeats,
@@ -310,9 +595,55 @@ public class AdminService : IAdminService
         }
         catch
         {
+            // IANA lookup failed (Windows) — try mapping to Windows timezone ID
+            if (_ianaToWindowsMap.TryGetValue(timeZoneId, out var windowsId))
+            {
+                try
+                {
+                    var timeZone = TimeZoneInfo.FindSystemTimeZoneById(windowsId);
+                    var offset = timeZone.GetUtcOffset(dateTime);
+                    var hours = offset.Hours;
+                    var sign = hours >= 0 ? "+" : "";
+                    return $"UTC{sign}{hours}";
+                }
+                catch { /* fall through */ }
+            }
+
+            // Last-resort: return the known static offset from the IANA map
+            if (_ianaStaticOffsets.TryGetValue(timeZoneId, out var staticOffset))
+                return staticOffset;
+
             return "UTC+0";
         }
     }
+
+    // IANA id → Windows timezone id for cross-platform fallback
+    private static readonly Dictionary<string, string> _ianaToWindowsMap = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Asia/Abu_Dhabi",   "Arabian Standard Time" },
+        { "Asia/Dubai",       "Arabian Standard Time" },
+        { "Asia/Baku",        "Azerbaijan Standard Time" },
+        { "Asia/Istanbul",    "Turkey Standard Time" },
+        { "Europe/London",    "GMT Standard Time" },
+        { "Europe/Paris",     "Romance Standard Time" },
+        { "America/New_York", "Eastern Standard Time" },
+        { "Asia/Tokyo",       "Tokyo Standard Time" },
+        { "Europe/Moscow",    "Russian Standard Time" },
+    };
+
+    // Static UTC offset fallback (for environments where neither IANA nor Windows tzdb is available)
+    private static readonly Dictionary<string, string> _ianaStaticOffsets = new(StringComparer.OrdinalIgnoreCase)
+    {
+        { "Asia/Abu_Dhabi",   "UTC+4" },
+        { "Asia/Dubai",       "UTC+4" },
+        { "Asia/Baku",        "UTC+4" },
+        { "Asia/Istanbul",    "UTC+3" },
+        { "Europe/London",    "UTC+0" },
+        { "Europe/Paris",     "UTC+1" },
+        { "America/New_York", "UTC-5" },
+        { "Asia/Tokyo",       "UTC+9" },
+        { "Europe/Moscow",    "UTC+3" },
+    };
 
     /// <summary>
     /// Gets all aircrafts for the admin panel aircrafts table.
@@ -656,14 +987,14 @@ public class AdminService : IAdminService
             CurrentBalance = (successfulPayments - refunds) / 100.0m
         };
 
-        // Flight Report - use flightsInRange for date-based report
+        // Flight Report - use allFlights (same source as Dashboard) for consistent totals
         var flightReport = new FlightReportDto
         {
-            TotalFlights = flightsInRange.Count,
-            ScheduledFlights = flightsInRange.Count(f => f.Status == FlightStatus.Scheduled),
-            CompletedFlights = flightsInRange.Count(f => f.Status == FlightStatus.Completed),
-            CancelledFlights = flightsInRange.Count(f => f.Status == FlightStatus.Cancelled),
-            DelayedFlights = flightsInRange.Count(f => f.Status == FlightStatus.Delayed)
+            TotalFlights = allFlights.Count(),
+            ScheduledFlights = allFlights.Count(f => f.Status == FlightStatus.Scheduled),
+            CompletedFlights = allFlights.Count(f => f.Status == FlightStatus.Completed),
+            CancelledFlights = allFlights.Count(f => f.Status == FlightStatus.Cancelled),
+            DelayedFlights = allFlights.Count(f => f.Status == FlightStatus.Delayed)
         };
 
         // Passenger Report

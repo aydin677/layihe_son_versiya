@@ -3,6 +3,7 @@ using Eiphorus.Application.Interfaces;
 using Eiphorus.Domain.Entities;
 using Eiphorus.Domain.Enums;
 using Eiphorus.Domain.Interfaces;
+using Microsoft.Extensions.Logging;
 
 namespace Eiphorus.Application.Services;
 
@@ -32,7 +33,9 @@ public class BookingService : IBookingService
     private readonly IRepository<BookingExtra> _bookingExtraRepository;
     private readonly IRepository<SeatHold>    _seatHoldRepository;
     private readonly ISystemSettingsRepository _systemSettingsRepository;
+    private readonly IExchangeRateRepository  _exchangeRateRepository;
     private readonly IUnitOfWork              _unitOfWork;
+    private readonly ILogger<BookingService>  _logger;
 
     public BookingService(
         IBookingRepository       bookingRepository,
@@ -43,7 +46,9 @@ public class BookingService : IBookingService
         IRepository<BookingExtra> bookingExtraRepository,
         IRepository<SeatHold>    seatHoldRepository,
         ISystemSettingsRepository systemSettingsRepository,
-        IUnitOfWork              unitOfWork)
+        IExchangeRateRepository  exchangeRateRepository,
+        IUnitOfWork              unitOfWork,
+        ILogger<BookingService>  logger)
     {
         _bookingRepository         = bookingRepository;
         _flightRepository          = flightRepository;
@@ -53,7 +58,9 @@ public class BookingService : IBookingService
         _bookingExtraRepository    = bookingExtraRepository;
         _seatHoldRepository        = seatHoldRepository;
         _systemSettingsRepository  = systemSettingsRepository;
+        _exchangeRateRepository    = exchangeRateRepository;
         _unitOfWork                = unitOfWork;
+        _logger                    = logger;
     }
 
     // ── Create ───────────────────────────────────────────────────────
@@ -184,6 +191,14 @@ public class BookingService : IBookingService
 
         decimal extrasTotal = extraRows.Sum(e => e.PriceSnapshot * e.Quantity);
 
+        // ── Capture current exchange rate snapshot ────────────────────
+        var exchangeRates = await _exchangeRateRepository.GetAllRatesAsync(cancellationToken);
+        decimal? exchangeRateAZN = exchangeRates.ContainsKey("AZN") ? exchangeRates["AZN"] : null;
+        decimal? exchangeRateEUR = exchangeRates.ContainsKey("EUR") ? exchangeRates["EUR"] : null;
+
+        // ── Capture current reservation policy snapshot ────────────────
+        var systemSettings = await _systemSettingsRepository.GetSettingsAsync(cancellationToken);
+
         // ── Persist booking ────────────────────────────────────────────
         // Status is intentionally Pending here.
         // It becomes Confirmed only after payment succeeds (POST /api/payments/confirm).
@@ -206,6 +221,15 @@ public class BookingService : IBookingService
             GrandTotal       = ticketPrice + request.SeatExtraTotal + extrasTotal,
             Status           = BookingStatus.Pending,   // ← always Pending until payment
             CreatedAt        = DateTime.UtcNow,
+            ExchangeRateAZN  = exchangeRateAZN,         // ← Immutable snapshot
+            ExchangeRateEUR  = exchangeRateEUR,         // ← Immutable snapshot
+            // ── Policy snapshot (immutable after booking creation) ─────
+            PolicyRefundOver7Days = systemSettings.RefundOver7Days,
+            PolicyRefund24hTo7d = systemSettings.Refund24hTo7d,
+            PolicyRefund3hTo24h = systemSettings.Refund3hTo24h,
+            PolicyAllowCancellationUnder3h = systemSettings.AllowCancellationUnder3h,
+            PolicyAllowCancellationAfterCheckin = systemSettings.AllowCancellationAfterCheckin,
+            PolicyAcceptedAt = DateTime.UtcNow,
             Extras           = extraRows
         };
 
@@ -276,7 +300,7 @@ public class BookingService : IBookingService
 
         booking.Status    = BookingStatus.Confirmed;
         booking.UpdatedAt = DateTime.UtcNow;
-        _bookingRepository.Update(booking);
+        // No need to call Update(booking) - entity is already tracked as Modified
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
@@ -344,9 +368,32 @@ public class BookingService : IBookingService
             {
                 _seatReservationRepository.Remove(seatReservation);
             }
+            // Clear the collection to prevent EF Core from trying to process already-removed entities
+            booking.SeatReservations.Clear();
         }
 
-        _bookingRepository.Update(booking);
+        // ── DEBUG: Log all tracked entities before SaveChanges ────────
+        _logger.LogWarning("=== CancelBookingAsync: Tracked entities before SaveChanges ===");
+        var entries = _bookingRepository.GetType()
+            .GetProperty("_context", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            ?.GetValue(_bookingRepository) as Microsoft.EntityFrameworkCore.DbContext;
+        
+        if (entries != null)
+        {
+            foreach (var entry in entries.ChangeTracker.Entries())
+            {
+                _logger.LogWarning(
+                    "Entity: {EntityType}, Key: {Key}, State: {State}",
+                    entry.Metadata.ClrType.Name,
+                    entry.Properties.FirstOrDefault(p => p.Metadata.IsPrimaryKey())?.CurrentValue ?? "NULL",
+                    entry.State
+                );
+            }
+        }
+        _logger.LogWarning("=== End tracked entities ===");
+
+        // No need to call Update(booking) - entity is already tracked as Modified
+        // by EF Core when we changed its properties above
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
@@ -501,27 +548,12 @@ public class BookingService : IBookingService
                 "Only cancelled bookings may be permanently deleted. " +
                 "Cancel the booking first, then delete it.");
 
-        // ── Delete all child entities in the correct order ────────────
+        // ── Delete child entities in the correct order ────────────────
+        // Note: BookingExtras and SeatReservations have cascade delete configured,
+        // so they will be automatically deleted when the Booking is deleted.
+        // We only need to manually handle entities without cascade delete.
 
-        // 1. Delete BookingExtras
-        if (booking.Extras?.Any() == true)
-        {
-            foreach (var extra in booking.Extras.ToList())
-            {
-                _bookingExtraRepository.Remove(extra);
-            }
-        }
-
-        // 2. Delete SeatReservations
-        if (booking.SeatReservations?.Any() == true)
-        {
-            foreach (var seatReservation in booking.SeatReservations.ToList())
-            {
-                _seatReservationRepository.Remove(seatReservation);
-            }
-        }
-
-        // 3. Delete SeatHolds related to this booking's specific seats
+        // 1. Delete SeatHolds related to this booking's specific seats
         // Important: Delete by FlightId + SeatCode to avoid affecting other bookings
         // by the same user on the same flight
         if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
@@ -550,7 +582,7 @@ public class BookingService : IBookingService
             }
         }
 
-        // 4. Release Seats (mark as Available)
+        // 2. Release Seats (mark as Available)
         if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
         {
             foreach (var code in booking.SelectedSeat.Split(',',
@@ -566,8 +598,33 @@ public class BookingService : IBookingService
             }
         }
 
-        // 5. Delete the Booking itself
+        // 3. Delete the Booking itself
+        // Cascade delete will automatically remove BookingExtras and SeatReservations
+        // Clear navigation properties to avoid EF Core trying to cascade delete already-handled entities
+        if (booking.SeatReservations != null) booking.SeatReservations.Clear();
+        if (booking.Extras != null) booking.Extras.Clear();
+        
         _bookingRepository.Remove(booking);
+        
+        // ── DEBUG: Log all tracked entities before SaveChanges ────────
+        _logger.LogWarning("=== DeleteBookingAsync: Tracked entities before SaveChanges ===");
+        var entries = _bookingRepository.GetType()
+            .GetProperty("_context", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            ?.GetValue(_bookingRepository) as Microsoft.EntityFrameworkCore.DbContext;
+        
+        if (entries != null)
+        {
+            foreach (var entry in entries.ChangeTracker.Entries())
+            {
+                _logger.LogWarning(
+                    "Entity: {EntityType}, Key: {Key}, State: {State}",
+                    entry.Metadata.ClrType.Name,
+                    entry.Properties.FirstOrDefault(p => p.Metadata.IsPrimaryKey())?.CurrentValue ?? "NULL",
+                    entry.State
+                );
+            }
+        }
+        _logger.LogWarning("=== End tracked entities ===");
         
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
@@ -611,7 +668,7 @@ public class BookingService : IBookingService
             }
         }
 
-        _bookingRepository.Update(booking);
+        // No need to call Update(booking) - entity is already tracked as Modified
         await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
@@ -825,6 +882,8 @@ public class BookingService : IBookingService
             SeatExtraTotal    = booking.SeatExtraTotal,
             ExtrasTotal       = extrasTotal,
             GrandTotal        = booking.TicketPrice + booking.SeatExtraTotal + extrasTotal,
+            ExchangeRateAZN   = booking.ExchangeRateAZN,
+            ExchangeRateEUR   = booking.ExchangeRateEUR,
             CreatedAt         = booking.CreatedAt
         };
     }

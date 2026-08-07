@@ -18,10 +18,12 @@ namespace Eiphorus_Airlines.Controllers;
 public class ChatController : ControllerBase
 {
     private readonly IChatService _chatService;
+    private readonly ILogger<ChatController> _logger;
 
-    public ChatController(IChatService chatService)
+    public ChatController(IChatService chatService, ILogger<ChatController> logger)
     {
         _chatService = chatService;
+        _logger = logger;
     }
 
     /// <summary>
@@ -35,11 +37,41 @@ public class ChatController : ControllerBase
         [FromBody] ChatRequest request,
         CancellationToken cancellationToken)
     {
-        // Kimlik doğrulanmış kullanıcı varsa ID al, anonim kullanıcıda null
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        // Log incoming request for debugging
+        _logger.LogInformation("Received chat request: Message={Message}, SessionId={SessionId}, ConversationId={ConversationId}, PreferredLanguage={PreferredLanguage}",
+            request.Message, request.SessionId, request.ConversationId, request.PreferredLanguage);
 
-        var response = await _chatService.SendMessageAsync(request, userId, cancellationToken);
-        return Ok(response);
+        // Validate model
+        if (!ModelState.IsValid)
+        {
+            _logger.LogWarning("Invalid chat request model: {Errors}",
+                string.Join("; ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage)));
+            return BadRequest(ModelState);
+        }
+
+        // Validate required field
+        if (string.IsNullOrWhiteSpace(request.Message))
+        {
+            _logger.LogWarning("Chat request received with empty message");
+            return BadRequest(new { error = "Message is required" });
+        }
+
+        try
+        {
+            // Kimlik doğrulanmış kullanıcı varsa ID al, anonim kullanıcıda null
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            _logger.LogInformation("Processing chat message for userId={UserId}", userId ?? "anonymous");
+
+            var response = await _chatService.SendMessageAsync(request, userId, cancellationToken);
+            
+            _logger.LogInformation("Chat response generated successfully, ConversationId={ConversationId}", response.ConversationId);
+            return Ok(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error processing chat message");
+            return StatusCode(500, new { error = "Internal server error" });
+        }
     }
 
     /// <summary>

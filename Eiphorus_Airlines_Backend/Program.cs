@@ -179,7 +179,7 @@ using (var scope = app.Services.CreateScope())
 
     // ── Generate Seat rows for every flight from AircraftCabin data ──
     // Runs once; skips flights that already have seats.
-    var seeder = scope.ServiceProvider.GetRequiredService<SeatSeedingService>();
+    var seeder = scope.ServiceProvider.GetRequiredService<Eiphorus.Application.Interfaces.ISeatSeedingService>();
     await seeder.SeedAsync();
 }
 

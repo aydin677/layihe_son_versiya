@@ -59,6 +59,7 @@ public static class InfrastructureServiceRegistration
         services.AddScoped<IChatRepository,            ChatRepository>();
         services.AddScoped<IPaymentTransactionRepository, PaymentTransactionRepository>();
         services.AddScoped<ISystemSettingsRepository,  SystemSettingsRepository>();
+        services.AddScoped<IExchangeRateRepository,    ExchangeRateRepository>();
 
         // Specific repository for Aircraft (includes Cabins)
         services.AddScoped<IRepository<Aircraft>,      AircraftRepository>();
@@ -72,8 +73,21 @@ public static class InfrastructureServiceRegistration
         services.AddHttpClient("ExchangeRates");
         services.AddSingleton<ICurrencyService, CurrencyService>();
 
+        // ── AI Provider (Groq) ────────────────────────────────────────────
+        // HttpClient for Groq API calls
+        services.AddHttpClient("GroqClient", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+        
+        // Register AI provider (Groq with llama-3.3-70b-versatile)
+        services.AddScoped<IAIProvider, Eiphorus.Infrastructure.AI.GroqProvider>();
+        
+        // Register knowledge context builder for chatbot
+        services.AddScoped<IKnowledgeContextBuilder, Eiphorus.Infrastructure.AI.KnowledgeContextBuilder>();
+
         // ── Seat seeding service ──────────────────────────────────────────
-        services.AddScoped<SeatSeedingService>();
+        services.AddScoped<ISeatSeedingService, SeatSeedingService>();
 
         // ── Seat realtime service (SignalR + DB) ──────────────────────────
         services.AddScoped<ISeatRealtimeService, SeatRealtimeService>();

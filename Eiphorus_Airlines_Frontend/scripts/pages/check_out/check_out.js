@@ -1036,11 +1036,62 @@ async function showSuccessCard(bookingReference = null) {
         </div>`;
     }).join("");
 
-    // ── Per-extra rows: quantity-aware, price × quantity ─────────────
-    // extras.js stores: { id, title, price, quantity } on pax.baggage
-    // The quantity field must be multiplied in to match extrasBaseTotal.
+    // ── Per-extra rows: Use confirmed booking data from backend ──────
+    // When confirmedBooking is available (after payment), use PassengerExtras
+    // from backend which contains the authoritative prices.
+    // Backend returns unit prices without quantity, so always assume qty=1.
     const extraRows = [];
-    if (Array.isArray(booking.passengerExtras)) {
+    
+    if (confirmedBooking && Array.isArray(confirmedBooking.passengerExtras)) {
+        // Use backend data (authoritative)
+        confirmedBooking.passengerExtras.forEach(pax => {
+            // Baggage: array of items (each with id, title, price)
+            if (Array.isArray(pax.baggage)) {
+                pax.baggage.forEach(bag => {
+                    const title = resolveExtraTitle(bag) || bag.title;
+                    const price = Number(bag.price ?? 0);
+                    if (title && price > 0) {
+                        extraRows.push({
+                            title,
+                            qty: 1, // Backend doesn't return quantity, always 1
+                            unitPrice: price,
+                            lineTotal: price,
+                            type: t?.check_out_success_baggage_label || "Baggage"
+                        });
+                    }
+                });
+            }
+            // Meal: single object
+            if (pax.meal) {
+                const title = resolveExtraTitle(pax.meal) || pax.meal.title;
+                const price = Number(pax.meal.price ?? 0);
+                if (title && price > 0) {
+                    extraRows.push({
+                        title,
+                        qty: 1,
+                        unitPrice: price,
+                        lineTotal: price,
+                        type: t?.check_out_success_meal_label || "Meal"
+                    });
+                }
+            }
+            // Assistance: single object
+            if (pax.assistance) {
+                const title = resolveExtraTitle(pax.assistance) || pax.assistance.title;
+                const price = Number(pax.assistance.price ?? 0);
+                if (title && price > 0) {
+                    extraRows.push({
+                        title,
+                        qty: 1,
+                        unitPrice: price,
+                        lineTotal: price,
+                        type: t?.check_out_success_assistance_label || "Assistance"
+                    });
+                }
+            }
+        });
+    } else if (Array.isArray(booking.passengerExtras)) {
+        // Fallback: use local state (before payment confirmation)
         booking.passengerExtras.forEach(pax => {
             // Baggage: single object with quantity (extras.js normalised shape)
             const bag = pax.baggage;
@@ -1051,7 +1102,8 @@ async function showSuccessCard(bookingReference = null) {
                     const unitPrice = Number(normalised.price    ?? 0);
                     const qty      = Number(normalised.quantity  ?? 1);
                     const lineTotal = unitPrice * qty;
-                    if (title) extraRows.push({
+                    // Only show baggage with price > 0
+                    if (title && unitPrice > 0) extraRows.push({
                         title,
                         qty,
                         unitPrice,
@@ -1061,14 +1113,14 @@ async function showSuccessCard(bookingReference = null) {
                 }
             }
             // Meal: no quantity
-            if (pax.meal) {
+            if (pax.meal && Number(pax.meal.price ?? 0) > 0) {
                 const title = resolveExtraTitle(pax.meal) || pax.meal.title;
                 const price = Number(pax.meal.price ?? 0);
                 if (title) extraRows.push({ title, qty: 1, unitPrice: price, lineTotal: price,
                     type: t?.check_out_success_meal_label || "Meal" });
             }
             // Assistance: no quantity
-            if (pax.assistance) {
+            if (pax.assistance && Number(pax.assistance.price ?? 0) > 0) {
                 const title = resolveExtraTitle(pax.assistance) || pax.assistance.title;
                 const price = Number(pax.assistance.price ?? 0);
                 if (title) extraRows.push({ title, qty: 1, unitPrice: price, lineTotal: price,

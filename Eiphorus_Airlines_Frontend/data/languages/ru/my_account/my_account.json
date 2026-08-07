@@ -21,8 +21,8 @@
   
   "my_account_cancel_all_confirm": "Вы уверены, что хотите отменить все бронирования в этом разделе?",
   "my_account_delete_all_confirm": "Вы уверены, что хотите навсегда удалить все отменённые бронирования?",
-  "my_account_cancel_error": "Некоторые бронирования не удалось отменить.",
-  "my_account_delete_error": "Не удалось удалить бронирование. Попробуйте ещё раз.",
+  "my_account_cancel_error": "Все бронирования отменены.",
+  "my_account_delete_error": "Все отмененные бронирования удалены.",
   "my_account_coming_soon_title": "Скоро",
   "my_account_coming_soon_description": "Эта функция находится в разработке",
 

@@ -70,6 +70,41 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
+    /// Gets detailed information about a specific booking for the admin panel details modal.
+    /// </summary>
+    /// <param name="bookingReference">The booking reference (e.g. BK-202623840).</param>
+    /// <returns>Detailed booking information including payment, timeline, and system data.</returns>
+    [HttpGet("bookings/{bookingReference}")]
+    [ProducesResponseType(typeof(AdminBookingDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetBookingDetail(string bookingReference, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(bookingReference))
+            {
+                return BadRequest(new { message = "Booking reference is required." });
+            }
+
+            var bookingDetail = await _adminService.GetBookingDetailAsync(bookingReference, cancellationToken);
+            
+            if (bookingDetail == null)
+            {
+                return NotFound(new { message = "Booking not found." });
+            }
+
+            return Ok(bookingDetail);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to retrieve booking detail for reference: {BookingReference}", bookingReference);
+            return StatusCode(500, new { message = "Failed to retrieve booking details." });
+        }
+    }
+
+    /// <summary>
     /// Gets all users for the admin panel users table.
     /// </summary>
     /// <returns>List of all users (excluding admin) sorted by registration date.</returns>
@@ -88,6 +123,48 @@ public class AdminController : ControllerBase
         {
             _logger.LogError(ex, "Failed to retrieve users");
             return StatusCode(500, new { message = "Failed to retrieve users." });
+        }
+    }
+
+    /// <summary>
+    /// Cancels a booking as admin (applies same refund rules as customer cancellation).
+    /// DELETE /api/admin/bookings/{bookingReference}
+    /// </summary>
+    /// <param name="bookingReference">The booking reference (e.g. BK-202623840).</param>
+    [HttpDelete("bookings/{bookingReference}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CancelBooking(
+        string bookingReference,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(bookingReference))
+            {
+                return BadRequest(new { message = "Booking reference is required." });
+            }
+
+            await _adminService.CancelBookingAsync(bookingReference, cancellationToken);
+            return Ok(new { message = $"Booking {bookingReference} has been cancelled and refunded according to policy." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Booking {BookingReference} not found", bookingReference);
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            _logger.LogWarning(ex, "Cannot cancel booking {BookingReference}", bookingReference);
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to cancel booking {BookingReference}", bookingReference);
+            return StatusCode(500, new { message = "Failed to cancel booking." });
         }
     }
 
@@ -134,16 +211,17 @@ public class AdminController : ControllerBase
     /// <summary>
     /// Gets all flights for the admin panel flights table.
     /// </summary>
+    /// <param name="language">Language code (az, en, ru) for localized city names. Defaults to 'en'.</param>
     /// <returns>List of all flights with details.</returns>
     [HttpGet("flights")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<IActionResult> GetAllFlights(CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAllFlights([FromQuery] string language = "en", CancellationToken cancellationToken = default)
     {
         try
         {
-            var flights = await _adminService.GetAllFlightsAsync(cancellationToken);
+            var flights = await _adminService.GetAllFlightsAsync(language, cancellationToken);
             return Ok(flights);
         }
         catch (Exception ex)

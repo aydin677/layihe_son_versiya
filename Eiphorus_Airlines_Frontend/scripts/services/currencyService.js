@@ -4,14 +4,14 @@
  * Centralised currency handling for ALL booking flow pages.
  *
  * Architecture:
- *  - Backend is the single source of exchange rates (GET /api/currency/rates).
+ *  - Backend is the single source of exchange rates (GET /api/exchange-rates).
  *  - All flight prices are stored in USD in the database.
  *  - This service converts USD → display currency for rendering only.
  *  - Converted prices are NEVER stored as source data.
  *  - Frontend NEVER contacts an external exchange provider directly.
  *
  * Rate priority:
- *   1. Rates fetched from backend API (cached in-service until page reload)
+ *   1. Rates fetched from backend API (loaded on init, no caching)
  *   2. Static fallback constants (used only if backend is unreachable)
  *
  * Usage:
@@ -38,8 +38,6 @@ const CurrencyService = (() => {
      * Last-resort fallback rates used ONLY when the backend is unreachable.
      * These values are never used for business logic — they exist solely to
      * prevent a blank UI if the API is down during development.
-     * Replace with a live provider by configuring ExchangeRates:ProviderUrl
-     * in the backend appsettings.json.
      */
     const EMERGENCY_FALLBACK = {
         USD: 1.0,
@@ -52,40 +50,32 @@ const CurrencyService = (() => {
     /** Active exchange rates: { USD: 1, AZN: 1.70, EUR: 0.92, ... } */
     let _rates       = { ...EMERGENCY_FALLBACK };
     let _initialized = false;
-    let _isLive      = false;
 
     // ── Rate loading ──────────────────────────────────────────────────────
 
     /**
      * Load exchange rates from the backend.
      * Falls back to EMERGENCY_FALLBACK if the backend is unavailable.
-     * Safe to call multiple times — will not re-fetch within the same page session.
+     * Always fetches fresh rates - no caching to ensure admin changes are reflected immediately.
      */
     async function _loadRates() {
-        if (_initialized) return;
-
         try {
-            // CurrencyAPI is defined in api.js and must be loaded before this file
-            if (typeof CurrencyAPI !== "undefined") {
-                const data = await CurrencyAPI.getRates();
+            // ExchangeRatesAPI is defined in api.js and must be loaded before this file
+            if (typeof ExchangeRatesAPI !== "undefined") {
+                const data = await ExchangeRatesAPI.get();
 
-                if (data && data.rates && typeof data.rates === "object") {
-                    // Merge backend rates with known UI currencies
-                    const merged = { USD: 1 };
-                    Object.keys(CURRENCIES).forEach(code => {
-                        if (data.rates[code] != null) {
-                            merged[code] = Number(data.rates[code]);
-                        } else {
-                            // Keep emergency fallback for any currency not in the response
-                            merged[code] = EMERGENCY_FALLBACK[code] ?? 1;
-                        }
-                    });
-                    _rates   = merged;
-                    _isLive  = data.isLive ?? false;
+                if (data && data.usdToAzn != null && data.usdToEur != null) {
+                    // Backend returns: { usdToAzn: 1.7000, usdToEur: 0.8600, updatedAt: "..." }
+                    _rates = {
+                        USD: 1.0,
+                        AZN: Number(data.usdToAzn),
+                        EUR: Number(data.usdToEur)
+                    };
 
                     console.info(
                         `[CurrencyService] Rates loaded from backend. ` +
-                        `Live: ${_isLive}. Updated: ${data.lastUpdatedUtc}`
+                        `AZN: ${_rates.AZN}, EUR: ${_rates.EUR}. ` +
+                        `Updated: ${data.updatedAt}`
                     );
                     _initialized = true;
                     return;
@@ -98,7 +88,7 @@ const CurrencyService = (() => {
         // Backend unreachable — use emergency fallback
         console.warn(
             "[CurrencyService] Using emergency fallback rates. " +
-            "Configure ExchangeRates:ProviderUrl in backend appsettings.json."
+            "Check that backend is running and /api/exchange-rates is accessible."
         );
         _rates       = { ...EMERGENCY_FALLBACK };
         _initialized = true;
@@ -109,10 +99,23 @@ const CurrencyService = (() => {
     /**
      * Initialise the service.
      * Must be called once on DOMContentLoaded before any price is rendered.
-     * Idempotent — safe to call on every page.
+     * Always fetches fresh rates to ensure admin changes are reflected.
      */
     async function init() {
         await _loadRates();
+    }
+
+    /**
+     * Reload exchange rates from backend.
+     * Call this after admin updates rates to refresh display immediately.
+     */
+    async function reload() {
+        _initialized = false;
+        await _loadRates();
+        // Notify all components that rates have changed
+        window.dispatchEvent(new CustomEvent("currencyChanged", { 
+            detail: { currency: getCurrent(), ratesUpdated: true } 
+        }));
     }
 
     /** @returns {string} Active currency code, e.g. "USD" */
@@ -189,6 +192,42 @@ const CurrencyService = (() => {
     }
 
     /**
+     * Format a USD amount using a booking's immutable exchange rate snapshot.
+     * Used for displaying historical booking prices that must never change.
+     * 
+     * @param {number} usdAmount - Amount in USD
+     * @param {Object} booking - Booking object with exchangeRateAZN and exchangeRateEUR
+     * @param {string} [targetCode] - Target currency code (defaults to current selection)
+     * @returns {string} Formatted price string
+     */
+    function formatWithSnapshot(usdAmount, booking, targetCode = null) {
+        const code = targetCode || getCurrent();
+        const meta = CURRENCIES[code];
+        
+        if (!meta) return `$${usdAmount.toFixed(2)}`;
+        
+        // Use USD as-is
+        if (code === "USD") {
+            return `${meta.symbol}${usdAmount.toFixed(2)}`;
+        }
+        
+        // Use booking's immutable snapshot for historical rates
+        let rate = 1;
+        if (code === "AZN" && booking.exchangeRateAZN != null) {
+            rate = booking.exchangeRateAZN;
+        } else if (code === "EUR" && booking.exchangeRateEUR != null) {
+            rate = booking.exchangeRateEUR;
+        } else {
+            // Fallback to current rates if snapshot is missing (shouldn't happen for new bookings)
+            rate = _rates[code] ?? 1;
+            console.warn(`[CurrencyService] Missing exchange rate snapshot for ${code}, using current rate`);
+        }
+        
+        const converted = usdAmount * rate;
+        return `${meta.symbol}${converted.toFixed(2)}`;
+    }
+
+    /**
      * Build the selectedBooking price snapshot.
      * Call this when the user clicks "Select Flight".
      * Stores the USD base alongside the current display values so
@@ -214,16 +253,18 @@ const CurrencyService = (() => {
      * False if emergency fallback values are in use.
      */
     function isLive() {
-        return _isLive;
+        return _initialized;
     }
 
     // ── Public object ─────────────────────────────────────────────────────
 
     return {
         init,
+        reload,
         getCurrent, setCurrent,
         getMeta, getAll,
         convert, format, formatTotal,
+        formatWithSnapshot,
         buildPriceSnapshot,
         isLive
     };

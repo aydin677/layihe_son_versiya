@@ -33,6 +33,12 @@ public class BookingConfiguration : IEntityTypeConfiguration<Booking>
         builder.Property(b => b.GrandTotal)
             .HasPrecision(10, 2);
 
+        builder.Property(b => b.ExchangeRateAZN)
+            .HasPrecision(18, 4);
+
+        builder.Property(b => b.ExchangeRateEUR)
+            .HasPrecision(18, 4);
+
         builder.HasOne(b => b.Flight)
             .WithMany(f => f.Bookings)
             .HasForeignKey(b => b.FlightId)

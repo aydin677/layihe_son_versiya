@@ -386,33 +386,6 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   COMING SOON CARD
-   ═══════════════════════════════════════════════════════════════ */
-
-.coming-soon-card {
-    background-color: var(--background);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 3rem;
-    text-align: center;
-    box-shadow: var(--shadow);
-}
-
-.coming-soon-card h3 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 1rem;
-}
-
-.coming-soon-card p {
-    font-size: 1rem;
-    color: var(--text-secondary);
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-/* ═══════════════════════════════════════════════════════════════
    HAMBURGER MENU (Mobile)
    ═══════════════════════════════════════════════════════════════ */
 
@@ -691,6 +664,11 @@ body {
         padding: 0.4rem 0.75rem;
         font-size: 0.75rem;
     }
+
+    .booking-delete-btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.75rem;
+    }
 }
 
 @media (max-width: 480px) {
@@ -795,11 +773,13 @@ body {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   UNIFIED DELETE BUTTON (for user/airport delete operations)
+   UNIFIED DELETE BUTTON (for user/airport/aircraft/booking delete operations)
    ═══════════════════════════════════════════════════════════════ */
 
 .user-delete-btn,
-.airport-delete-btn {
+.airport-delete-btn,
+.aircraft-delete-btn,
+.booking-delete-btn {
     padding: 0.5rem 1rem;
     background-color: var(--danger-color);
     color: white;
@@ -813,12 +793,16 @@ body {
 }
 
 .user-delete-btn:hover,
-.airport-delete-btn:hover {
+.airport-delete-btn:hover,
+.aircraft-delete-btn:hover,
+.booking-delete-btn:hover {
     background-color: #c5221f;
 }
 
 .user-delete-btn:disabled,
-.airport-delete-btn:disabled {
+.airport-delete-btn:disabled,
+.aircraft-delete-btn:disabled,
+.booking-delete-btn:disabled {
     background-color: var(--border-color);
     cursor: not-allowed;
     opacity: 0.6;
@@ -863,6 +847,74 @@ body {
         width: 100%;
         justify-content: center;
         padding: 0.7rem 1rem;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FLIGHTS CURRENCY SWITCHER
+   ═══════════════════════════════════════════════════════════════ */
+
+.flights-currency-switcher {
+    display: inline-flex;
+    gap: 0.5rem;
+    margin-left: 1rem;
+}
+
+.flights-currency-switcher .currency-btn {
+    padding: 0.5rem 1rem;
+    background-color: var(--background);
+    border: 2px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-color);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.flights-currency-switcher .currency-btn:hover {
+    border-color: var(--primary-color);
+    background-color: rgba(0, 113, 227, 0.05);
+}
+
+.flights-currency-switcher .currency-btn.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+.flight-prices {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.flight-edit-btn {
+    padding: 0.5rem 1rem;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.flight-edit-btn:hover {
+    background-color: #005bb5;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+    .flights-currency-switcher {
+        margin-left: 0;
+        margin-top: 0.5rem;
+    }
+    
+    .flights-search-container {
+        flex-wrap: wrap;
     }
 }
 
@@ -1048,6 +1100,7 @@ body {
     .user-delete-btn,
     .flight-details-btn,
     .aircraft-details-btn,
+    .aircraft-delete-btn,
     .airport-details-btn,
     .airport-delete-btn,
     .booking-details-btn {
@@ -1193,7 +1246,24 @@ body {
    ═══════════════════════════════════════════════════════════════ */
 
 .aircrafts-search-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
     margin-top: 1rem;
+}
+
+.aircrafts-search-input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    transition: border-color 0.2s ease;
+}
+
+.aircrafts-search-input:focus {
+    outline: none;
+    border-color: var(--primary-color);
 }
 
 .aircraft-model {
@@ -1451,6 +1521,72 @@ body {
 
 .modal-btn-danger:active {
     transform: translateY(0);
+}
+
+.modal-btn-save {
+    background-color: var(--secondary-color);
+    color: #fff;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.modal-btn-save:hover {
+    background-color: #0f766e;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+}
+
+.modal-btn-save:active {
+    transform: translateY(0);
+}
+
+.modal-btn-cancel {
+    background-color: #6b7280;
+    color: #fff;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.modal-btn-cancel:hover {
+    background-color: #4b5563;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+}
+
+.modal-btn-cancel:active {
+    transform: translateY(0);
+}
+
+/* Modal Footer Button Layout */
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    align-items: center;
+}
+
+@media (max-width: 480px) {
+    .modal-footer {
+        flex-direction: column-reverse;
+        gap: 8px;
+    }
+    
+    .modal-btn-save,
+    .modal-btn-cancel,
+    .modal-btn-danger {
+        width: 100%;
+        justify-content: center;
+    }
 }
 
 /* ============================================================
@@ -1972,4 +2108,260 @@ body {
     .settings-btn-primary {
         width: 100%;
     }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   AIRCRAFT CABIN CONFIGURATION
+   ═══════════════════════════════════════════════════════════════ */
+
+.cabin-config-item {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    background-color: #f9f9f9;
+}
+
+.cabin-config-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.cabin-config-header h5 {
+    margin: 0;
+    font-size: 1rem;
+    color: #333;
+}
+
+.btn-remove {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.2s;
+}
+
+.btn-remove:hover {
+    background-color: #c82333;
+}
+
+.cabin-config-body {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.form-section {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.form-section h4 {
+    margin: 0 0 10px 0;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.form-hint {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 0 0 15px 0;
+}
+
+.btn-secondary {
+    background-color: var(--secondary-color);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+    background-color: #0f766e;
+    transform: translateY(-1px);
+}
+
+.btn-secondary .icon {
+    font-size: 1.1rem;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .cabin-config-item {
+        padding: 12px;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Add Flight Modal
+   ═══════════════════════════════════════════════════════════════ */
+
+.modal-large {
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.form-section {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.form-section:last-child {
+    border-bottom: none;
+}
+
+.form-section h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 1rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.5rem;
+}
+
+.form-input,
+.form-select {
+    padding: 0.625rem 0.875rem;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+
+.form-input:focus,
+.form-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.form-input::placeholder {
+    color: #9ca3af;
+}
+
+.form-hint {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 0.75rem;
+}
+
+/* Flight search container styling */
+.flights-search-container {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.flights-search-input {
+    flex: 1;
+    min-width: 250px;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   AIRCRAFT USAGE WARNING
+   ═══════════════════════════════════════════════════════════════ */
+
+.aircraft-usage-warning {
+    background-color: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+    color: #856404;
+    font-size: 14px;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+}
+
+.aircraft-usage-warning::before {
+    content: "⚠️";
+    font-size: 20px;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.aircraft-edit-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.aircraft-edit-btn:hover {
+    background-color: var(--primary-hover);
+}
+
+.aircraft-edit-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.airport-edit-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.airport-edit-btn:hover {
+    background-color: var(--primary-hover);
 }

@@ -12,4 +12,12 @@ public interface IAircraftService
     Task<AircraftResponse?> GetAircraftByModelAsync(string model, CancellationToken cancellationToken = default);
 
     Task<AircraftResponse?> GetAircraftByIdAsync(int id, CancellationToken cancellationToken = default);
+
+    Task<AircraftResponse> CreateAircraftAsync(CreateAircraftRequest request, CancellationToken cancellationToken = default);
+
+    Task<AircraftResponse> UpdateAircraftAsync(int id, UpdateAircraftRequest request, CancellationToken cancellationToken = default);
+
+    Task<AircraftUsageResponse> CheckAircraftUsageAsync(int id, CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAircraftAsync(int id, CancellationToken cancellationToken = default);
 }

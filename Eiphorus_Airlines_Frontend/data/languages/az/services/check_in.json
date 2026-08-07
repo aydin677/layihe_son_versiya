@@ -51,27 +51,13 @@
   "check_in_policy_title":          "Ləğvetmə və Geri Ödəniş Qaydaları",
   "check_in_policy_intro":          "Səyahətinizi daha rahat planlaşdırmaq üçün Onlayn Qeydiyyatdan keçməzdən əvvəl aşağıdakı ləğvetmə və geri ödəniş qaydaları ilə tanış olun.",
 
-  "check_in_policy_before_heading": "Onlayn qeydiyyatdan əvvəl",
-
-  "check_in_policy_tier1_title":    "Uçuşa 7 gündən çox qalıbsa",
-  "check_in_policy_tier1_line1":    "✔ Rezervasiyanı ləğv etmək mümkündür.",
-  "check_in_policy_tier1_line2":    "✔ Uçuş bileti qiymətinin 100%-i geri qaytarılır.",
-
-  "check_in_policy_tier2_title":    "Uçuşa 24 saat – 7 gün qalıbsa",
-  "check_in_policy_tier2_line1":    "✔ Rezervasiyanı ləğv etmək mümkündür.",
-  "check_in_policy_tier2_line2":    "✔ Uçuş bileti qiymətinin 80%-i geri qaytarılır.",
-
-  "check_in_policy_tier3_title":    "Uçuşa 3–24 saat qalıbsa",
-  "check_in_policy_tier3_line1":    "✔ Rezervasiyanı ləğv etmək mümkündür.",
-  "check_in_policy_tier3_line2":    "✔ Uçuş bileti qiymətinin 50%-i geri qaytarılır.",
-
-  "check_in_policy_tier4_title":    "Uçuşa 3 saatdan az qalıbsa",
-  "check_in_policy_tier4_line1":    "✖ Rezervasiyanı ləğv etmək mümkün deyil.",
-  "check_in_policy_tier4_line2":    "✖ Geri ödəniş edilmir.",
-
-  "check_in_policy_after_heading":  "Onlayn qeydiyyatdan sonra",
-  "check_in_policy_after_line1":    "✖ Onlayn qeydiyyat tamamlandıqdan sonra rezervasiya artıq ləğv edilə bilməz.",
-  "check_in_policy_after_line2":    "✖ Onlayn qeydiyyatdan sonra heç bir geri ödəniş edilmir.",
+  "check_in_policy_refund_over_7_days": "Uçuşdan 7 gündən çox əvvəl: {percent}% geri qaytarılır",
+  "check_in_policy_refund_24h_to_7d": "Uçuşdan 24 saat - 7 gün əvvəl: {percent}% geri qaytarılır",
+  "check_in_policy_refund_3h_to_24h": "Uçuşdan 3-24 saat əvvəl: {percent}% geri qaytarılır",
+  "check_in_policy_under_3h_allowed": "Uçuşdan 3 saatdan az əvvəl ləğvetməyə icazə verilir",
+  "check_in_policy_under_3h_not_allowed": "Uçuşdan 3 saatdan az əvvəl ləğvetməyə icazə verilmir",
+  "check_in_policy_after_checkin_allowed": "Onlayn qeydiyyatdan sonra ləğvetməyə icazə verilir",
+  "check_in_policy_after_checkin_not_allowed": "Onlayn qeydiyyatdan sonra ləğvetməyə icazə verilmir",
 
   "check_in_policy_extra_heading":  "Əlavə məlumat",
   "check_in_policy_extra_line1":    "Geri ödəniş faizləri yalnız uçuş bileti qiymətinə şamil edilir.",

@@ -116,7 +116,13 @@
                 </a>
                 <a href="#airports" class="admin-nav-item" data-section="airports">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 2v20M2 12h20"/>
+                        <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/>
+                        <path d="M6 12h4v2H6z"/>
+                        <path d="M6 8h4v2H6z"/>
+                        <path d="M6 16h4v2H6z"/>
+                        <path d="M14 12h4v2h-4z"/>
+                        <path d="M14 8h4v2h-4z"/>
+                        <path d="M14 16h4v2h-4z"/>
                     </svg>
                     <span data-lang="nav_airports">Airports</span>
                 </a>
@@ -128,7 +134,8 @@
                 </a>
                 <a href="#settings" class="admin-nav-item" data-section="settings">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m6-12h-6m-6 0H1m11 6h6m-6 0H1m11 6h6m-6 0H1"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                     </svg>
                     <span data-lang="nav_settings">Settings</span>
                 </a>
@@ -188,15 +195,10 @@
                             </svg>
                         </div>
                         <div class="admin-stat-content">
-                            <h3 data-lang="dashboard_total_revenue">Total Revenue</h3>
-                            <p class="admin-stat-value" id="totalRevenue">-</p>
+                            <h3 data-lang="dashboard_current_balance">Current Balance</h3>
+                            <p class="admin-stat-value" id="currentBalance">-</p>
                         </div>
                     </div>
-                </div>
-
-                <div class="coming-soon-card">
-                    <h3 data-lang="coming_soon_title">Coming Soon</h3>
-                    <p data-lang="coming_soon_description">This feature is currently under development and will be available soon.</p>
                 </div>
             </section>
 
@@ -262,7 +264,7 @@
             <section id="flights-section" class="admin-section">
                 <div class="admin-section-header">
                     <h2 data-lang="nav_flights">Flights</h2>
-                    <!-- Search Box -->
+                    <!-- Search Box, Currency Switcher, and Add Button -->
                     <div class="flights-search-container">
                         <input 
                             type="text" 
@@ -271,6 +273,20 @@
                             data-lang-placeholder="flights_search_placeholder"
                             placeholder="Search by flight, route or aircraft..."
                         >
+                        <!-- Currency Switcher -->
+                        <div class="flights-currency-switcher">
+                            <button type="button" class="currency-btn" data-currency="USD">$ USD</button>
+                            <button type="button" class="currency-btn" data-currency="AZN">₼ AZN</button>
+                            <button type="button" class="currency-btn" data-currency="EUR">€ EUR</button>
+                        </div>
+                        <!-- Add Flight Button -->
+                        <button type="button" class="add-btn" id="addFlightBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span data-lang="flights_add_button">Add Flight</span>
+                        </button>
                     </div>
                 </div>
 
@@ -309,8 +325,10 @@
                                     <th data-lang="flights_table_departure_time">Departure Time</th>
                                     <th data-lang="flights_table_arrival_date">Arrival Date</th>
                                     <th data-lang="flights_table_arrival_time">Arrival Time</th>
+                                    <th data-lang="flights_table_prices">Prices</th>
                                     <th data-lang="flights_table_status">Status</th>
                                     <th data-lang="flights_table_details">Details</th>
+                                    <th data-lang="flights_table_edit">Edit</th>
                                 </tr>
                             </thead>
                             <tbody id="flightsTableBody">
@@ -349,6 +367,7 @@
                                     <th data-lang="bookings_table_flight">Flight</th>
                                     <th data-lang="bookings_table_status">Status</th>
                                     <th data-lang="bookings_table_details">Details</th>
+                                    <th data-lang="bookings_table_delete">Delete</th>
                                 </tr>
                             </thead>
                             <tbody id="bookingsTableBody">
@@ -376,6 +395,14 @@
                             data-lang-placeholder="aircrafts_search_placeholder"
                             placeholder="Search by aircraft model or manufacturer..."
                         >
+                        <!-- Add Aircraft Button -->
+                        <button type="button" class="add-btn" id="addAircraftBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span data-lang="aircrafts_add_button">Add Aircraft</span>
+                        </button>
                     </div>
                 </div>
 
@@ -411,6 +438,8 @@
                                     <th data-lang="aircrafts_table_capacity">Capacity</th>
                                     <th data-lang="aircrafts_table_flights">Flights</th>
                                     <th data-lang="aircrafts_table_details">Details</th>
+                                    <th data-lang="aircrafts_table_edit">Edit</th>
+                                    <th data-lang="aircrafts_table_delete">Delete</th>
                                 </tr>
                             </thead>
                             <tbody id="aircraftsTableBody">
@@ -470,6 +499,7 @@
                                 <th data-lang="airports_table_timezone">Timezone</th>
                                 <th data-lang="airports_table_flights">Flights</th>
                                 <th data-lang="airports_table_status">Status</th>
+                                <th data-lang="airports_table_edit">Edit</th>
                                 <th data-lang="airports_table_delete">Delete</th>
                             </tr>
                         </thead>
@@ -499,20 +529,6 @@
                         </div>
                     </div>
                     <div class="reports-export-actions">
-                        <button type="button" class="export-btn" id="exportPdfBtn">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                <polyline points="14 2 14 8 20 8"></polyline>
-                            </svg>
-                            <span data-lang="reports_export_pdf">Export PDF</span>
-                        </button>
-                        <button type="button" class="export-btn" id="exportExcelBtn">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                <polyline points="14 2 14 8 20 8"></polyline>
-                            </svg>
-                            <span data-lang="reports_export_excel">Export Excel</span>
-                        </button>
                         <button type="button" class="export-btn" id="printReportBtn">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="6 9 6 2 18 2 18 9"></polyline>
@@ -858,6 +874,39 @@
                             <button type="submit" class="settings-btn-primary" data-lang="settings_save_rules">Save Reservation Rules</button>
                         </form>
                     </div>
+
+                    <!-- Currency Exchange Rates Card -->
+                    <div class="settings-card settings-card-full">
+                        <div class="settings-card-header">
+                            <h3 data-lang="settings_exchange_rates_title">Currency Exchange Rates</h3>
+                            <p class="settings-card-description" data-lang="settings_exchange_rates_description">Manage exchange rates for USD, AZN, and EUR</p>
+                        </div>
+
+                        <form id="exchangeRatesForm" class="settings-form">
+                            <div class="settings-info-box">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                                </svg>
+                                <p data-lang="settings_exchange_rates_base">Base Currency: USD</p>
+                            </div>
+
+                            <div class="settings-form-row">
+                                <div class="settings-form-group">
+                                    <label data-lang="settings_exchange_rates_usd_to_azn">USD → AZN</label>
+                                    <input type="number" id="exchangeRateAZN" step="0.0001" min="0.0001" max="999.9999" required>
+                                    <span class="settings-form-hint" data-lang="settings_exchange_rates_azn_hint">1 USD equals how many AZN (e.g., 1.7000)</span>
+                                </div>
+
+                                <div class="settings-form-group">
+                                    <label data-lang="settings_exchange_rates_usd_to_eur">USD → EUR</label>
+                                    <input type="number" id="exchangeRateEUR" step="0.0001" min="0.0001" max="999.9999" required>
+                                    <span class="settings-form-hint" data-lang="settings_exchange_rates_eur_hint">1 USD equals how many EUR (e.g., 0.8600)</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="settings-btn-primary" data-lang="settings_exchange_rates_save">Save Currency Rates</button>
+                        </form>
+                    </div>
                 </div>
             </section>
         </div>
@@ -1034,6 +1083,152 @@
         </div>
     </div>
 
+    <!-- Booking Details Modal -->
+    <div id="bookingDetailsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 data-lang="bookings_modal_title">Booking Details</h3>
+                <button type="button" class="modal-close" id="closeBookingModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Payment Information Section -->
+                <div class="modal-section">
+                    <h4 data-lang="bookings_modal_payment">Payment Information</h4>
+                    <div class="modal-field" id="modalFieldPaymentStatus">
+                        <label data-lang="bookings_modal_payment_status">Payment Status</label>
+                        <span id="modalPaymentStatus">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldTotalPrice">
+                        <label data-lang="bookings_modal_total_price">Total Price</label>
+                        <span id="modalTotalPrice">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldCurrency">
+                        <label data-lang="bookings_modal_currency">Currency</label>
+                        <span id="modalCurrency">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldBaseFare">
+                        <label data-lang="bookings_modal_base_fare">Base Fare</label>
+                        <span id="modalBaseFare">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldSeatCost">
+                        <label data-lang="bookings_modal_seat_cost">Seat Cost</label>
+                        <span id="modalSeatCost">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldExtrasCost">
+                        <label data-lang="bookings_modal_extras_cost">Extras Cost</label>
+                        <span id="modalExtrasCost">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldRefundAmount">
+                        <label data-lang="bookings_modal_refund_amount">Refund Amount</label>
+                        <span id="modalRefundAmount">-</span>
+                    </div>
+                </div>
+
+                <!-- Timeline Section -->
+                <div class="modal-section">
+                    <h4 data-lang="bookings_modal_timeline">Timeline</h4>
+                    <div class="modal-field" id="modalFieldCreatedAt">
+                        <label data-lang="bookings_modal_created_at">Created At</label>
+                        <span id="modalCreatedAt">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldUpdatedAt">
+                        <label data-lang="bookings_modal_updated_at">Updated At</label>
+                        <span id="modalUpdatedAt">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldCheckInTime">
+                        <label data-lang="bookings_modal_checkin_time">Check-In Time</label>
+                        <span id="modalCheckInTime">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldCancellationTime">
+                        <label data-lang="bookings_modal_cancellation_time">Cancellation Time</label>
+                        <span id="modalCancellationTime">-</span>
+                    </div>
+                </div>
+
+                <!-- System Information Section -->
+                <div class="modal-section">
+                    <h4 data-lang="bookings_modal_system">System Information</h4>
+                    <div class="modal-field" id="modalFieldBookingId">
+                        <label data-lang="bookings_modal_booking_id">Database ID</label>
+                        <span id="modalBookingId">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldUserId">
+                        <label data-lang="bookings_modal_user_id">User ID</label>
+                        <span id="modalUserId">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldFlightId">
+                        <label data-lang="bookings_modal_flight_id">Flight ID</label>
+                        <span id="modalFlightId">-</span>
+                    </div>
+                    <div class="modal-field" id="modalFieldNotes">
+                        <label data-lang="bookings_modal_notes">Notes</label>
+                        <span id="modalNotes">-</span>
+                    </div>
+                </div>
+
+                <!-- Seat Reservations Section -->
+                <div class="modal-section" id="modalSectionSeats">
+                    <h4 data-lang="bookings_modal_seats">Seat Reservations</h4>
+                    <div id="modalSeatsContainer"></div>
+                </div>
+
+                <!-- Extras Section -->
+                <div class="modal-section" id="modalSectionExtras">
+                    <h4 data-lang="bookings_modal_extras">Selected Extras</h4>
+                    <div id="modalExtrasContainer"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn-close" id="closeBookingModalBtn" data-lang="bookings_modal_close">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Aircraft Modal -->
+    <div id="addAircraftModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content modal-form">
+            <div class="modal-header">
+                <h3 data-lang="aircrafts_modal_add_title">Add New Aircraft</h3>
+                <button type="button" class="modal-close" id="closeAddAircraftModal">&times;</button>
+            </div>
+            <form id="addAircraftForm">
+                <div class="modal-body">
+                    <!-- Aircraft Model -->
+                    <div class="form-group">
+                        <label for="aircraftModel" data-lang="aircrafts_modal_model">Aircraft Model *</label>
+                        <input 
+                            type="text" 
+                            id="aircraftModel" 
+                            class="form-input" 
+                            data-lang-placeholder="aircrafts_modal_model_placeholder"
+                            placeholder="e.g., Boeing 737-800, Airbus A320"
+                            required
+                        >
+                    </div>
+
+                    <!-- Cabin Configurations Section -->
+                    <div class="form-section">
+                        <h4 data-lang="aircrafts_modal_cabin_config">Cabin Configurations *</h4>
+                        <p class="form-hint" data-lang="aircrafts_modal_cabin_hint">Add at least one cabin configuration</p>
+                        
+                        <div id="cabinConfigsList">
+                            <!-- Cabin configurations will be added dynamically -->
+                        </div>
+
+                        <button type="button" id="addCabinBtn" class="btn-secondary">
+                            <span class="icon">+</span> <span data-lang="aircrafts_modal_add_cabin">Add Cabin</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="modal-btn-cancel" id="cancelAddAircraftBtn" data-lang="aircrafts_modal_cancel">Cancel</button>
+                    <button type="submit" class="modal-btn-save" data-lang="aircrafts_modal_save">Save Aircraft</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Add/Edit Airport Modal -->
     <div id="addEditAirportModal" class="modal-overlay" style="display: none;">
         <div class="modal-content modal-form">
@@ -1113,8 +1308,8 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="modal-btn-secondary" id="cancelAirportFormBtn" data-lang="airports_modal_cancel">Cancel</button>
-                <button type="button" class="modal-btn-primary" id="saveAirportBtn" data-lang="airports_modal_save">Save</button>
+                <button type="button" class="modal-btn-cancel" id="cancelAirportFormBtn" data-lang="airports_modal_cancel">Cancel</button>
+                <button type="button" class="modal-btn-save" id="saveAirportBtn" data-lang="airports_modal_save">Save</button>
             </div>
         </div>
     </div>
@@ -1137,8 +1332,391 @@
         </div>
     </div>
 
+    <!-- Add Flight Modal -->
+    <div id="addFlightModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content modal-form modal-large">
+            <div class="modal-header">
+                <h3 data-lang="flights_modal_add_title">Add New Flight</h3>
+                <button type="button" class="modal-close" id="closeAddFlightModal">&times;</button>
+            </div>
+            <form id="addFlightForm">
+                <div class="modal-body">
+                    <!-- Basic Information -->
+                    <div class="form-section">
+                        <h4 data-lang="flights_modal_section_basic">Basic Information</h4>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightAirline" data-lang="flights_modal_airline">Airline *</label>
+                                <input 
+                                    type="text" 
+                                    id="flightAirline" 
+                                    class="form-input" 
+                                    data-lang-placeholder="flights_modal_airline_placeholder"
+                                    placeholder="e.g., Eiphorus Airlines"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightNumber" data-lang="flights_modal_flight_number">Flight Number *</label>
+                                <input 
+                                    type="text" 
+                                    id="flightNumber" 
+                                    class="form-input" 
+                                    data-lang-placeholder="flights_modal_flight_number_placeholder"
+                                    placeholder="e.g., EA123"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightDate" data-lang="flights_modal_flight_date">Flight Date *</label>
+                                <input 
+                                    type="date" 
+                                    id="flightDate" 
+                                    class="form-input" 
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightAircraft" data-lang="flights_modal_aircraft">Aircraft *</label>
+                                <select 
+                                    id="flightAircraft" 
+                                    class="form-select" 
+                                    required
+                                >
+                                    <option value="" data-lang="flights_modal_select_aircraft">Select aircraft...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightTripType" data-lang="flights_modal_trip_type">Trip Type *</label>
+                                <select 
+                                    id="flightTripType" 
+                                    class="form-select" 
+                                    required
+                                >
+                                    <option value="OneWay" data-lang="flights_modal_oneway">One-way</option>
+                                    <option value="RoundTrip" data-lang="flights_modal_roundtrip">Round-trip</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightStatus" data-lang="flights_modal_status">Status *</label>
+                                <select 
+                                    id="flightStatus" 
+                                    class="form-select" 
+                                    required
+                                >
+                                    <option value="Scheduled" data-lang="flights_modal_status_scheduled">Scheduled</option>
+                                    <option value="Delayed" data-lang="flights_modal_status_delayed">Delayed</option>
+                                    <option value="Boarding" data-lang="flights_modal_status_boarding">Boarding</option>
+                                    <option value="Departed" data-lang="flights_modal_status_departed">Departed</option>
+                                    <option value="Completed" data-lang="flights_modal_status_completed">Completed</option>
+                                    <option value="Cancelled" data-lang="flights_modal_status_cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Outbound Flight Details -->
+                    <div class="form-section">
+                        <h4 data-lang="flights_modal_section_outbound">Outbound Flight Details</h4>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightDepartureAirport" data-lang="flights_modal_departure_airport">Departure Airport *</label>
+                                <select 
+                                    id="flightDepartureAirport" 
+                                    class="form-select" 
+                                    required
+                                >
+                                    <option value="" data-lang="flights_modal_select_airport">Select airport...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightArrivalAirport" data-lang="flights_modal_arrival_airport">Arrival Airport *</label>
+                                <select 
+                                    id="flightArrivalAirport" 
+                                    class="form-select" 
+                                    required
+                                >
+                                    <option value="" data-lang="flights_modal_select_airport">Select airport...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightDepartureTime" data-lang="flights_modal_departure_time">Departure Time *</label>
+                                <input 
+                                    type="time" 
+                                    id="flightDepartureTime" 
+                                    class="form-input" 
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightArrivalTime" data-lang="flights_modal_arrival_time">Arrival Time *</label>
+                                <input 
+                                    type="time" 
+                                    id="flightArrivalTime" 
+                                    class="form-input" 
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightDuration" data-lang="flights_modal_duration">Duration (minutes) *</label>
+                                <input 
+                                    type="number" 
+                                    id="flightDuration" 
+                                    class="form-input" 
+                                    min="1"
+                                    data-lang-placeholder="flights_modal_duration_placeholder"
+                                    placeholder="e.g., 120"
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightRouteFrom" data-lang="flights_modal_route_from">Route From Code *</label>
+                                <input 
+                                    type="text" 
+                                    id="flightRouteFrom" 
+                                    class="form-input" 
+                                    maxlength="3"
+                                    data-lang-placeholder="flights_modal_route_from_placeholder"
+                                    placeholder="e.g., GYD"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightRouteTo" data-lang="flights_modal_route_to">Route To Code *</label>
+                                <input 
+                                    type="text" 
+                                    id="flightRouteTo" 
+                                    class="form-input" 
+                                    maxlength="3"
+                                    data-lang-placeholder="flights_modal_route_to_placeholder"
+                                    placeholder="e.g., IST"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightStops" data-lang="flights_modal_stops">Stops</label>
+                                <input 
+                                    type="number" 
+                                    id="flightStops" 
+                                    class="form-input" 
+                                    min="0"
+                                    value="0"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Return Flight Details (shown only for round-trip) -->
+                    <div class="form-section" id="returnFlightSection" style="display: none;">
+                        <h4 data-lang="flights_modal_section_return">Return Flight Details</h4>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightReturnDate" data-lang="flights_modal_return_date">Return Date *</label>
+                                <input 
+                                    type="date" 
+                                    id="flightReturnDate" 
+                                    class="form-input"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightReturnDepartureAirport" data-lang="flights_modal_return_departure_airport">Return Departure Airport *</label>
+                                <select 
+                                    id="flightReturnDepartureAirport" 
+                                    class="form-select"
+                                >
+                                    <option value="" data-lang="flights_modal_select_airport">Select airport...</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightReturnArrivalAirport" data-lang="flights_modal_return_arrival_airport">Return Arrival Airport *</label>
+                                <select 
+                                    id="flightReturnArrivalAirport" 
+                                    class="form-select"
+                                >
+                                    <option value="" data-lang="flights_modal_select_airport">Select airport...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightReturnDepartureTime" data-lang="flights_modal_return_departure_time">Return Departure Time *</label>
+                                <input 
+                                    type="time" 
+                                    id="flightReturnDepartureTime" 
+                                    class="form-input"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightReturnArrivalTime" data-lang="flights_modal_return_arrival_time">Return Arrival Time *</label>
+                                <input 
+                                    type="time" 
+                                    id="flightReturnArrivalTime" 
+                                    class="form-input"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightReturnDuration" data-lang="flights_modal_return_duration">Return Duration (minutes) *</label>
+                                <input 
+                                    type="number" 
+                                    id="flightReturnDuration" 
+                                    class="form-input" 
+                                    min="1"
+                                    data-lang-placeholder="flights_modal_duration_placeholder"
+                                    placeholder="e.g., 120"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pricing -->
+                    <div class="form-section">
+                        <h4 data-lang="flights_modal_section_pricing">Pricing</h4>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightPriceCurrency" data-lang="flights_modal_currency">Currency *</label>
+                                <select 
+                                    id="flightPriceCurrency" 
+                                    class="form-select" 
+                                    required
+                                >
+                                    <option value="USD" selected>USD</option>
+                                    <option value="EUR">EUR</option>
+                                    <option value="AZN">AZN</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightPriceEconomy" data-lang="flights_modal_price_economy">Economy Price</label>
+                                <input 
+                                    type="number" 
+                                    id="flightPriceEconomy" 
+                                    class="form-input" 
+                                    min="0"
+                                    step="0.01"
+                                    data-lang-placeholder="flights_modal_price_placeholder"
+                                    placeholder="e.g., 150.00"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightPricePremiumEconomy" data-lang="flights_modal_price_premium_economy">Premium Economy Price</label>
+                                <input 
+                                    type="number" 
+                                    id="flightPricePremiumEconomy" 
+                                    class="form-input" 
+                                    min="0"
+                                    step="0.01"
+                                    data-lang-placeholder="flights_modal_price_placeholder"
+                                    placeholder="e.g., 250.00"
+                                >
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightPriceBusiness" data-lang="flights_modal_price_business">Business Price</label>
+                                <input 
+                                    type="number" 
+                                    id="flightPriceBusiness" 
+                                    class="form-input" 
+                                    min="0"
+                                    step="0.01"
+                                    data-lang-placeholder="flights_modal_price_placeholder"
+                                    placeholder="e.g., 500.00"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightPriceFirst" data-lang="flights_modal_price_first">First Class Price</label>
+                                <input 
+                                    type="number" 
+                                    id="flightPriceFirst" 
+                                    class="form-input" 
+                                    min="0"
+                                    step="0.01"
+                                    data-lang-placeholder="flights_modal_price_placeholder"
+                                    placeholder="e.g., 1000.00"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Capacity -->
+                    <div class="form-section">
+                        <h4 data-lang="flights_modal_section_capacity">Capacity</h4>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="flightTotalSeats" data-lang="flights_modal_total_seats">Total Seats *</label>
+                                <input 
+                                    type="number" 
+                                    id="flightTotalSeats" 
+                                    class="form-input" 
+                                    min="1"
+                                    data-lang-placeholder="flights_modal_total_seats_placeholder"
+                                    placeholder="e.g., 180"
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="flightAvailableSeats" data-lang="flights_modal_available_seats">Available Seats *</label>
+                                <input 
+                                    type="number" 
+                                    id="flightAvailableSeats" 
+                                    class="form-input" 
+                                    min="0"
+                                    data-lang-placeholder="flights_modal_available_seats_placeholder"
+                                    placeholder="e.g., 180"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="modal-btn-cancel" id="cancelAddFlightBtn" data-lang="flights_modal_cancel">Cancel</button>
+                    <button type="submit" class="modal-btn-save" data-lang="flights_modal_save">Create Flight</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="../../scripts/languages/language.js"></script>
     <script src="../../scripts/api.js"></script>
+    <script src="../../scripts/services/currencyService.js"></script>
     <script src="../../scripts/pages/admin_panel/admin_panel.js"></script>
 </body>
 

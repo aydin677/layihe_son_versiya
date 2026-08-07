@@ -99,6 +99,12 @@ public class BookingResponse
     public decimal ExtrasTotal    { get; set; }
     public decimal GrandTotal     { get; set; }
 
+    // Exchange rate snapshot (captured at booking creation time)
+    /// <summary>USD to AZN exchange rate at booking creation time (immutable).</summary>
+    public decimal? ExchangeRateAZN { get; set; }
+    /// <summary>USD to EUR exchange rate at booking creation time (immutable).</summary>
+    public decimal? ExchangeRateEUR { get; set; }
+
     public DateTime CreatedAt { get; set; }
 }
 

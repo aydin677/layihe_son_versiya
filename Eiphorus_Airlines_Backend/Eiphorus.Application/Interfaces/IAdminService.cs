@@ -20,6 +20,24 @@ public interface IAdminService
     Task<List<AdminBookingListItemResponse>> GetAllBookingsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets detailed information about a specific booking for the admin panel details modal.
+    /// </summary>
+    /// <param name="bookingReference">The booking reference (e.g. BK-202623840).</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Detailed booking information or null if not found.</returns>
+    Task<AdminBookingDetailResponse?> GetBookingDetailAsync(string bookingReference, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Cancels a booking as admin (applies same refund rules as customer cancellation).
+    /// Uses the existing BookingService cancellation logic without userId validation.
+    /// </summary>
+    /// <param name="bookingReference">The booking reference (e.g. BK-202623840).</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <exception cref="KeyNotFoundException">Booking not found.</exception>
+    /// <exception cref="InvalidOperationException">Cancellation not allowed (already cancelled, checked in, or too close to departure).</exception>
+    Task CancelBookingAsync(string bookingReference, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets all users for the admin panel users table.
     /// Excludes the admin account.
     /// </summary>
@@ -37,7 +55,7 @@ public interface IAdminService
     /// <summary>
     /// Gets all flights for the admin panel flights table.
     /// </summary>
-    Task<List<AdminFlightListItemResponse>> GetAllFlightsAsync(CancellationToken cancellationToken = default);
+    Task<List<AdminFlightListItemResponse>> GetAllFlightsAsync(string language = "en", CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets all aircrafts for the admin panel aircrafts table.

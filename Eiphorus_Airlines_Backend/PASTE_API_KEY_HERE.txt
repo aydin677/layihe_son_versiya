@@ -1,0 +1,70 @@
+╔═══════════════════════════════════════════════════════════════╗
+║                 GEMINI API KEY CONFIGURATION                  ║
+╚═══════════════════════════════════════════════════════════════╝
+
+To activate the AI chatbot, follow these steps:
+
+📍 STEP 1: GET YOUR API KEY
+────────────────────────────────────────────────────────────────
+Visit: https://aistudio.google.com/app/apikey
+Sign in with your Google account
+Click "Create API Key"
+Copy the generated key (starts with "AI...")
+
+
+📍 STEP 2: OPEN THE CONFIGURATION FILE
+────────────────────────────────────────────────────────────────
+File to open:
+  Eiphorus_Airlines_Backend/appsettings.Development.json
+
+Full path:
+  c:\Users\User\Desktop\Eiphorus_Airlines\Eiphorus_Airlines_Backend\appsettings.Development.json
+
+
+📍 STEP 3: PASTE YOUR API KEY
+────────────────────────────────────────────────────────────────
+Find this line in appsettings.Development.json:
+
+  "ApiKey": "PASTE_YOUR_GEMINI_API_KEY_HERE"
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              Replace this with your actual API key
+
+Example (after pasting):
+  "ApiKey": "AIzaSyD..."
+
+
+📍 STEP 4: SAVE AND RUN
+────────────────────────────────────────────────────────────────
+1. Save the file (Ctrl+S)
+2. Start the backend application
+3. Test the chatbot on the website
+
+
+⚠️ IMPORTANT SECURITY NOTES
+────────────────────────────────────────────────────────────────
+✓ appsettings.Development.json is excluded from Git (.gitignore)
+✓ Never commit this file to version control
+✓ appsettings.json contains NO secrets (safe to commit)
+✓ Your API key will work for both Development and Production
+
+
+🔧 ALTERNATIVE: USE ENVIRONMENT VARIABLE (Optional)
+────────────────────────────────────────────────────────────────
+Instead of modifying appsettings.Development.json, you can set:
+
+Windows PowerShell:
+  $env:GEMINI_API_KEY = "your-api-key-here"
+
+Windows Command Prompt:
+  set GEMINI_API_KEY=your-api-key-here
+
+Linux/macOS:
+  export GEMINI_API_KEY=your-api-key-here
+
+
+📚 FULL DOCUMENTATION
+────────────────────────────────────────────────────────────────
+See: AI_SETUP_README.md for complete setup guide
+
+
+═══════════════════════════════════════════════════════════════

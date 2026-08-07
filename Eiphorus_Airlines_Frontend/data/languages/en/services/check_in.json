@@ -51,27 +51,13 @@
   "check_in_policy_title":          "Cancellation & Refund Policy",
   "check_in_policy_intro":          "To help you plan your trip, please review the cancellation and refund policy before completing Online Check-in.",
 
-  "check_in_policy_before_heading": "Before Online Check-in",
-
-  "check_in_policy_tier1_title":    "More than 7 days before departure",
-  "check_in_policy_tier1_line1":    "✔ Cancellation is allowed.",
-  "check_in_policy_tier1_line2":    "✔ 100% of the flight ticket price will be refunded.",
-
-  "check_in_policy_tier2_title":    "Between 24 hours and 7 days before departure",
-  "check_in_policy_tier2_line1":    "✔ Cancellation is allowed.",
-  "check_in_policy_tier2_line2":    "✔ 80% of the flight ticket price will be refunded.",
-
-  "check_in_policy_tier3_title":    "Between 3 and 24 hours before departure",
-  "check_in_policy_tier3_line1":    "✔ Cancellation is allowed.",
-  "check_in_policy_tier3_line2":    "✔ 50% of the flight ticket price will be refunded.",
-
-  "check_in_policy_tier4_title":    "Less than 3 hours before departure",
-  "check_in_policy_tier4_line1":    "✖ Cancellation is not allowed.",
-  "check_in_policy_tier4_line2":    "✖ No refund will be issued.",
-
-  "check_in_policy_after_heading":  "After Online Check-in",
-  "check_in_policy_after_line1":    "✖ Once Online Check-in has been completed, the reservation can no longer be cancelled.",
-  "check_in_policy_after_line2":    "✖ No refund will be issued after Online Check-in.",
+  "check_in_policy_refund_over_7_days": "More than 7 days before flight: {percent}% refund",
+  "check_in_policy_refund_24h_to_7d": "24 hours to 7 days before flight: {percent}% refund",
+  "check_in_policy_refund_3h_to_24h": "3 to 24 hours before flight: {percent}% refund",
+  "check_in_policy_under_3h_allowed": "Cancellation allowed less than 3 hours before departure",
+  "check_in_policy_under_3h_not_allowed": "Cancellation not allowed less than 3 hours before departure",
+  "check_in_policy_after_checkin_allowed": "Cancellation allowed after online check-in",
+  "check_in_policy_after_checkin_not_allowed": "Cancellation not allowed after online check-in",
 
   "check_in_policy_extra_heading":  "Additional Information",
   "check_in_policy_extra_line1":    "Refund percentages apply only to the flight ticket price.",
