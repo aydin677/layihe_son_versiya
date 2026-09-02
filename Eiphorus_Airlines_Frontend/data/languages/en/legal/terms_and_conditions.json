@@ -13,10 +13,10 @@
   "terms_s1_body": "All bookings are subject to seat availability. Ticket prices are confirmed at the time of booking. Once issued, tickets are non-transferable. Name changes are not permitted after booking confirmation.",
 
   "terms_s2_title": "2. Cancellation & Refund Policy",
-  "terms_s2_body": "Cancellations made more than 48 hours before departure are eligible for a partial refund. Cancellations within 48 hours of departure are non-refundable. Refunds are processed within 10 business days.",
+  "terms_s2_body": "Cancellations made 7 days or more before departure are generally eligible for a full refund. Cancellations made 24 hours–7 days or 3–24 hours before departure are subject to a partial refund. More accurate and up-to-date information for your reservation is available on the “Online Check-In” page, which you can access after confirming your payment.",
 
   "terms_s3_title": "3. Check-In & Boarding",
-  "terms_s3_body": "Passengers must complete check-in at least 1 hour before scheduled departure. Online check-in opens 24 hours before departure. Failure to check in on time may result in forfeiture of your seat.",
+  "terms_s3_body": "Passengers must complete check-in at least 1 hour before scheduled departure. Failure to check in on time may result in forfeiture of your seat.",
 
   "terms_s4_title": "4. Baggage Policy",
   "terms_s4_body": "Each passenger is entitled to one piece of hand luggage (max 8 kg) included in the ticket price. Additional checked baggage must be purchased separately. Prohibited items must not be included in any baggage.",
@@ -28,5 +28,7 @@
   "terms_s6_body": "Eiphorus Airlines is not liable for delays or cancellations caused by extraordinary circumstances beyond our control, including but not limited to severe weather, air traffic control decisions, or security threats.",
 
   "terms_s7_title": "7. Governing Law",
-  "terms_s7_body": "These terms are governed by the laws of the Republic of Azerbaijan. Any disputes shall be submitted to the exclusive jurisdiction of the courts of Baku."
+  "terms_s7_body": "These terms are governed by the laws of the Republic of Azerbaijan. Any disputes shall be submitted to the exclusive jurisdiction of the courts of Baku.",
+
+  "terms_last_updated": "Last updated: January 2026"
 }

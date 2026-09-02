@@ -10,6 +10,24 @@ public class AircraftResponse
     public string Model { get; set; } = string.Empty;
 
     public List<AircraftCabinDto> Cabins { get; set; } = new();
+    
+    /// <summary>
+    /// Number of non-cancelled flights using this aircraft (Scheduled, Boarding, Departed, Completed, Delayed).
+    /// Excludes Cancelled flights.
+    /// </summary>
+    public int FlightCount { get; set; }
+    
+    /// <summary>
+    /// Number of planned flights using this aircraft (status = Scheduled only).
+    /// Used to determine if aircraft can be edited.
+    /// </summary>
+    public int PlannedFlightCount { get; set; }
+    
+    /// <summary>
+    /// Number of in-progress flights using this aircraft (status = Departed only).
+    /// Used to determine if aircraft can be edited or deleted.
+    /// </summary>
+    public int InProgressFlightCount { get; set; }
 }
 
 public class AircraftCabinDto

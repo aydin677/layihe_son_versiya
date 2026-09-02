@@ -5,7 +5,9 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>24/7 Support | Eiphorus Airlines</title>
+    <title>24/7 Dəstək | Eiphorus Airlines</title>
+
+    <link rel="icon" type="image/jpeg" href="../../assets/images/logo/logo.jpeg">
 
     <link rel="stylesheet" href="../../styles/pages/services/24_7_support.css">
     <link rel="stylesheet" href="../../styles/languages/language_switch_buttons.css">
@@ -62,7 +64,6 @@
 
         <!-- AI CHAT SECTION -->
         <section class="support-chat-section">
-            <h2 class="section-title" data-lang="support_live_title"></h2>
             <div id="chatContainer" class="support-chat-container"></div>
         </section>
 
@@ -78,17 +79,16 @@
                     <div class="channel-icon">📞</div>
                     <h3 data-lang="support_phone_title"></h3>
                     <p data-lang="support_phone_desc"></p>
-                    <a href="tel:+994120000000" class="channel-number" data-lang="support_phone_number"></a>
-                    <a href="tel:+994120000000" class="channel-cta" data-lang="support_phone_cta"></a>
+                    <p class="channel-number">+994 50 825 20 92</p>
                 </div>
 
                 <!-- EMAIL -->
-                <div class="channel-card">
+<div class="channel-card">
                     <div class="channel-icon">✉️</div>
                     <h3 data-lang="support_email_title"></h3>
                     <p data-lang="support_email_desc"></p>
-                    <a href="mailto:support@eiphorusairlines.com" class="channel-number" data-lang="support_email_address"></a>
-                    <a href="mailto:support@eiphorusairlines.com" class="channel-cta" data-lang="support_email_cta"></a>
+                    <p class="channel-number">eiphorus.airlines@gmail.com</p>
+                    <a href="../../pages/home/home.html#contact" class="channel-cta" data-lang="support_email_cta"></a>
                 </div>
 
                 <!-- LIVE CHAT -->
@@ -96,7 +96,7 @@
                     <div class="channel-icon">💬</div>
                     <h3 data-lang="support_live_title"></h3>
                     <p data-lang="support_live_desc"></p>
-                    <button type="button" class="channel-cta" id="liveChatBtn" data-lang="support_live_cta"></button>
+                    <a href="../../pages/home/home.html?openChat=true" class="channel-cta" data-lang="support_live_cta"></a>
                 </div>
 
             </div>
@@ -134,48 +134,6 @@
                     <button type="button" class="faq-question" data-lang="support_faq_q5"></button>
                     <div class="faq-answer"><p data-lang="support_faq_a5"></p></div>
                 </div>
-
-            </div>
-
-        </section>
-
-        <!-- CONTACT FORM -->
-        <section class="support-contact">
-
-            <div class="support-contact-inner">
-
-                <div class="contact-intro">
-                    <h2 data-lang="support_contact_form_title"></h2>
-                </div>
-
-                <form id="supportForm" class="support-form" novalidate>
-
-                    <div class="form-row">
-                        <div class="form-field">
-                            <label data-lang="support_contact_name"></label>
-                            <input type="text" id="supportName" data-lang-placeholder="support_contact_name_placeholder" required>
-                        </div>
-                        <div class="form-field">
-                            <label data-lang="support_contact_email"></label>
-                            <input type="email" id="supportEmail" data-lang-placeholder="support_contact_email_placeholder" required>
-                        </div>
-                    </div>
-
-                    <div class="form-field">
-                        <label data-lang="support_contact_subject"></label>
-                        <input type="text" id="supportSubject" data-lang-placeholder="support_contact_subject_placeholder" required>
-                    </div>
-
-                    <div class="form-field">
-                        <label data-lang="support_contact_message"></label>
-                        <textarea id="supportMessage" rows="5" data-lang-placeholder="support_contact_message_placeholder" required></textarea>
-                    </div>
-
-                    <button type="submit" class="submit-button" data-lang="support_contact_submit"></button>
-
-                    <p id="supportSuccess" class="success-message hidden" data-lang="support_contact_success"></p>
-
-                </form>
 
             </div>
 

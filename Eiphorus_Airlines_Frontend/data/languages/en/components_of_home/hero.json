@@ -1,13 +1,5 @@
 {
   "hero_badge": "Premium Airline Experience",
   "hero_title": "Discover the World with Comfort.",
-  "hero_description": "Take your travel to the next level with modern aircraft, top-notch service, and safe flights to the world's most popular destinations.",
-  
-  "hero_primary_btn": "Search for Flights",
-  "hero_secondary_btn": "Explore Destinations",
-
-  "hero_stat_destinations": "Destinations",
-  "hero_stat_countries": "Countries",
-  "hero_stat_passengers": "Passengers",
-  "hero_stat_rating": "Rating"
+  "hero_description": "Take your travel to the next level with modern aircraft,\ntop-notch service, and safe flights\nto the world's most popular destinations."
 }

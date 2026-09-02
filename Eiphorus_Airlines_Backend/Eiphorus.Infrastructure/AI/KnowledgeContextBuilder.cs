@@ -197,41 +197,52 @@ public class KnowledgeContextBuilder : IKnowledgeContextBuilder
             if (!string.IsNullOrWhiteSpace(userId))
             {
                 _logger.LogInformation("Fetching bookings for user {UserId}", userId);
-                var userBookings = await _bookingRepository.GetByUserIdAsync(userId, cancellationToken);
                 
-                if (userBookings.Any())
+                try
                 {
-                    context.AppendLine("=== USER'S BOOKINGS ===");
-                    var bookingCount = 0;
-                    foreach (var booking in userBookings.Take(10))
+                    var userBookings = await _bookingRepository.GetByUserIdAsync(userId, cancellationToken);
+                    
+                    if (userBookings.Any())
                     {
-                        try
+                        context.AppendLine("=== USER'S BOOKINGS ===");
+                        var bookingCount = 0;
+                        foreach (var booking in userBookings.Take(10))
                         {
-                            var departureCode = booking.Flight?.DepartureAirport?.Code ?? "???";
-                            var arrivalCode = booking.Flight?.ArrivalAirport?.Code ?? "???";
-                            
-                            context.AppendLine($"Booking Reference: {booking.BookingReference}");
-                            context.AppendLine($"  Status: {booking.Status}");
-                            context.AppendLine($"  Flight: {booking.Flight?.FlightNumber ?? "N/A"}");
-                            context.AppendLine($"  Route: {departureCode} → {arrivalCode}");
-                            context.AppendLine($"  Departure Date: {booking.DepartureDate:yyyy-MM-dd}");
-                            context.AppendLine($"  Cabin Class: {booking.CabinClass}");
-                            context.AppendLine($"  Total Price: {booking.GrandTotal:F2} USD");
-                            context.AppendLine($"  Selected Seats: {booking.SelectedSeat ?? "None"}");
-                            context.AppendLine();
-                            bookingCount++;
+                            try
+                            {
+                                var departureCode = booking.Flight?.DepartureAirport?.Code ?? "???";
+                                var arrivalCode = booking.Flight?.ArrivalAirport?.Code ?? "???";
+                                
+                                context.AppendLine($"Booking Reference: {booking.BookingReference}");
+                                context.AppendLine($"  Status: {booking.Status}");
+                                context.AppendLine($"  Flight: {booking.Flight?.FlightNumber ?? "N/A"}");
+                                context.AppendLine($"  Route: {departureCode} → {arrivalCode}");
+                                context.AppendLine($"  Departure Date: {booking.DepartureDate:yyyy-MM-dd}");
+                                context.AppendLine($"  Cabin Class: {booking.CabinClass}");
+                                context.AppendLine($"  Total Price: {booking.GrandTotal:F2} USD");
+                                context.AppendLine($"  Selected Seats: {booking.SelectedSeat ?? "None"}");
+                                context.AppendLine();
+                                bookingCount++;
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogWarning(ex, "Error formatting booking {BookingRef}", booking.BookingReference);
+                            }
                         }
-                        catch (Exception ex)
-                        {
-                            _logger.LogWarning(ex, "Error formatting booking {BookingRef}", booking.BookingReference);
-                        }
+                        _logger.LogInformation("Added {BookingCount} bookings to knowledge context", bookingCount);
                     }
-                    _logger.LogInformation("Added {BookingCount} bookings to knowledge context", bookingCount);
+                    else
+                    {
+                        context.AppendLine("=== USER'S BOOKINGS ===");
+                        context.AppendLine("This user has no bookings yet.");
+                        context.AppendLine();
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
+                    _logger.LogWarning(ex, "Error fetching user bookings for {UserId}", userId);
                     context.AppendLine("=== USER'S BOOKINGS ===");
-                    context.AppendLine("This user has no bookings yet.");
+                    context.AppendLine("Unable to load booking information at this time.");
                     context.AppendLine();
                 }
             }

@@ -19,6 +19,8 @@
     <!-- FluentValidation -->
     <PackageReference Include="FluentValidation" Version="11.9.2" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.9.2" />
+    <!-- ASP.NET Core HTTP abstractions for IHttpContextAccessor - .NET 8 compatible -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
 </Project>

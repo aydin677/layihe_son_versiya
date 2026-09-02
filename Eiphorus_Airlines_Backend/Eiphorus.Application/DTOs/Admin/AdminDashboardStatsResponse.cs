@@ -17,6 +17,16 @@ public class AdminDashboardStatsResponse
     public int TotalFlights { get; set; }
 
     /// <summary>
+    /// Total number of airports in the system.
+    /// </summary>
+    public int TotalAirports { get; set; }
+
+    /// <summary>
+    /// Total number of aircrafts in the system.
+    /// </summary>
+    public int TotalAircrafts { get; set; }
+
+    /// <summary>
     /// Total number of bookings (all statuses).
     /// </summary>
     public int TotalBookings { get; set; }

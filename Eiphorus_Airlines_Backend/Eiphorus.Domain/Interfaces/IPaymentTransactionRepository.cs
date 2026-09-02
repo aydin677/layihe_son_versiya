@@ -22,4 +22,7 @@ public interface IPaymentTransactionRepository
 
     /// <summary>Update an existing transaction (not yet saved — caller calls SaveChanges).</summary>
     void Update(PaymentTransaction transaction);
+    
+    /// <summary>Delete a transaction (not yet saved — caller calls SaveChanges).</summary>
+    void Delete(PaymentTransaction transaction);
 }

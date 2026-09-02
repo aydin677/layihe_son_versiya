@@ -1,5 +1,7 @@
+using Eiphorus.Application.DTOs.Common;
 using Eiphorus.Application.DTOs.Extras;
 using Eiphorus.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Eiphorus_Airlines.Controllers;
@@ -13,10 +15,14 @@ namespace Eiphorus_Airlines.Controllers;
 public class ExtrasController : ControllerBase
 {
     private readonly IExtraService _extraService;
+    private readonly ILogger<ExtrasController> _logger;
 
-    public ExtrasController(IExtraService extraService)
+    public ExtrasController(
+        IExtraService extraService,
+        ILogger<ExtrasController> logger)
     {
         _extraService = extraService;
+        _logger = logger;
     }
 
     /// <summary>
@@ -45,5 +51,40 @@ public class ExtrasController : ControllerBase
     {
         var extras = await _extraService.GetExtrasByCategoryAsync(category, cancellationToken);
         return Ok(extras);
+    }
+
+    /// <summary>
+    /// Update extra option price (Admin only).
+    /// </summary>
+    [HttpPut("{id}")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(ApiResponse<ExtraOptionResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<ExtraOptionResponse>), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdatePrice(
+        int id,
+        [FromBody] UpdateExtraRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var extra = await _extraService.UpdateExtraPriceAsync(id, request.Price, cancellationToken);
+            
+            if (extra == null)
+            {
+                return NotFound(ApiResponse<ExtraOptionResponse>.ErrorResponse(
+                    "Extra option not found"));
+            }
+
+            return Ok(ApiResponse<ExtraOptionResponse>.SuccessResponse(
+                extra,
+                "Extra price updated"));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update extra {Id}", id);
+            return StatusCode(StatusCodes.Status500InternalServerError,
+                ApiResponse<ExtraOptionResponse>.ErrorResponse(
+                    "Something went wrong"));
+        }
     }
 }

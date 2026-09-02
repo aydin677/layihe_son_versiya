@@ -51,9 +51,10 @@ sessionStorage.removeItem("seat_nav_target");
 
 // Seat-type surcharges (USD) on top of base ticket price.
 // Applied per seat, accumulated across all selected seats.
-const SEAT_TYPE_EXTRA = {
-    window:   15,
-    aisle:    10,
+// These values are loaded from the API at page load.
+let SEAT_TYPE_EXTRA = {
+    window:   0,
+    aisle:    0,
     middle:   0,
     standard: 0
 };
@@ -454,7 +455,7 @@ function updateBookingSummary() {
         // Keys are defined in seat_selection.json for all three languages.
         const cabinMap = {
             "Economy":         t.seat_selection_cabin_economy         || t.flight_booking_economy         || "Economy",
-            "Premium Economy": t.seat_selection_cabin_premium_economy || t.flight_booking_premium_economy || "Premium Economy",
+            "PremiumEconomy": t.seat_selection_cabin_premium_economy || t.flight_booking_premium_economy || "Premium Economy",
             "Business":        t.seat_selection_cabin_business        || t.flight_booking_business        || "Business",
             "First":           t.seat_selection_cabin_first           || t.flight_booking_first_class     || "First"
         };
@@ -489,8 +490,8 @@ function updateBookingSummary() {
         const utc  = m > 0
             ? `UTC${sign}${h}:${String(m).padStart(2,"0")}`
             : `UTC${sign}${h}`;
-        const cityTime = (tzId && window.translations?.[`tz_${tzId}`]) || null;
-        return cityTime ? ` (${utc} \u2022 ${cityTime})` : ` (${utc})`;
+        // Only show UTC offset, without city time
+        return ` (${utc})`;
     };
 
     const depTimeItem = document.getElementById("summaryDepTimeItem");
@@ -549,26 +550,79 @@ function updateBookingSummary() {
    Delegates formatting to CurrencyService when loaded.
 ========================= */
 function updatePriceSummary() {
+    console.log('━'.repeat(60));
+    console.log('[Seat Price Summary] Starting updatePriceSummary...');
+    
     const basePricePerSeat = Number(booking.price) || 0;
+    console.log('[Seat Price Summary] Base price per seat:', basePricePerSeat);
+    console.log('[Seat Price Summary] Required seats:', requiredSeats);
+    console.log('[Seat Price Summary] Selected seats:', Array.from(selectedSeats));
+    console.log('[Seat Price Summary] Current SEAT_TYPE_EXTRA config:', JSON.stringify(SEAT_TYPE_EXTRA, null, 2));
 
     // Accumulate seat-type extras for each selected seat
     let totalExtra = 0;
     selectedSeats.forEach(code => {
+        console.log(`[Seat Price Calculation] Processing seat: ${code}`);
+        
         const el = seatMap.querySelector(`.seat[data-code="${code}"]`);
-        if (!el) return;
-        totalExtra += SEAT_TYPE_EXTRA[el.dataset.seatType] || 0;
+        console.log(`[Seat Price Calculation]   - Element found?`, !!el);
+        
+        if (!el) {
+            console.warn(`[Seat Price Calculation]   - WARNING: Seat element not found for code ${code}`);
+            return;
+        }
+        
+        const seatType = el.dataset.seatType;
+        console.log(`[Seat Price Calculation]   - data-seat-type:`, seatType);
+        console.log(`[Seat Price Calculation]   - Element dataset:`, JSON.stringify(el.dataset, null, 2));
+        
+        const extraPrice = SEAT_TYPE_EXTRA[seatType] || 0;
+        console.log(`[Seat Price Calculation]   - Looked up SEAT_TYPE_EXTRA["${seatType}"]  =`, extraPrice);
+        
+        if (extraPrice === 0 && seatType) {
+            console.warn(`[Seat Price Calculation]   - WARNING: Price is 0 for seat type "${seatType}"`);
+            console.warn(`[Seat Price Calculation]   - Possible reasons:`);
+            console.warn(`[Seat Price Calculation]     a) API returned 0 for this seat type`);
+            console.warn(`[Seat Price Calculation]     b) Seat type "${seatType}" not found in SEAT_TYPE_EXTRA`);
+            console.warn(`[Seat Price Calculation]     c) API data was not loaded`);
+            console.warn(`[Seat Price Calculation]   - Available seat types in SEAT_TYPE_EXTRA:`, Object.keys(SEAT_TYPE_EXTRA));
+        }
+        
+        totalExtra += extraPrice;
+        console.log(`[Seat Price Calculation]   - Added ${extraPrice} to total. Running total: ${totalExtra}`);
     });
 
     const baseTotal  = basePricePerSeat * requiredSeats;
     const grandTotal = baseTotal + totalExtra;
+    
+    console.log('[Seat Price Summary] Calculation results:');
+    console.log('[Seat Price Summary]   - Base total (price × seats):', baseTotal);
+    console.log('[Seat Price Summary]   - Total seat extras:', totalExtra);
+    console.log('[Seat Price Summary]   - Grand total:', grandTotal);
 
     const fmt = window.CurrencyService
         ? v => CurrencyService.format(v)
         : v => `$${v.toFixed(2)}`;
 
-    if (ticketPrice) ticketPrice.textContent = fmt(baseTotal);
-    if (seatFee)     seatFee.textContent     = fmt(totalExtra);
-    if (totalPrice)  totalPrice.textContent  = fmt(grandTotal);
+    console.log('[Seat Price Summary] Updating UI elements...');
+    
+    if (ticketPrice) {
+        ticketPrice.textContent = fmt(baseTotal);
+        console.log('[Seat Price Summary]   - ticketPrice updated to:', ticketPrice.textContent);
+    }
+    
+    if (seatFee) {
+        seatFee.textContent = fmt(totalExtra);
+        console.log('[Seat Price Summary]   - seatFee updated to:', seatFee.textContent);
+    }
+    
+    if (totalPrice) {
+        totalPrice.textContent = fmt(grandTotal);
+        console.log('[Seat Price Summary]   - totalPrice updated to:', totalPrice.textContent);
+    }
+    
+    console.log('[Seat Price Summary] Update complete');
+    console.log('━'.repeat(60));
 }
 
 
@@ -735,6 +789,9 @@ function handleSeatClick(seatEl, code) {
      • selectedSeats — current user's local selections
 ========================= */
 function renderSeatMap(cabin) {
+    console.log('[Seat Selection] renderSeatMap called');
+    console.log('[Seat Selection] Cabin data:', cabin ? JSON.stringify(cabin, null, 2) : 'null');
+    
     seatMap.innerHTML = "";
     const t = window.translations;
 
@@ -749,6 +806,13 @@ function renderSeatMap(cabin) {
     const letters = cabin.seatLetters;
     const aisle   = cabin.aisleSeats  || [];
     const middle  = cabin.middleSeats || [];
+    
+    console.log('[Seat Selection] Cabin configuration:');
+    console.log('[Seat Selection]   - Layout:', cabin.layout);
+    console.log('[Seat Selection]   - Seat letters:', letters);
+    console.log('[Seat Selection]   - Aisle seats:', aisle);
+    console.log('[Seat Selection]   - Middle seats:', middle);
+    console.log('[Seat Selection]   - Rows:', cabin.rows);
 
     for (let row = 1; row <= cabin.rows; row++) {
         const rowEl = document.createElement("div");
@@ -780,6 +844,11 @@ function renderSeatMap(cabin) {
                     seatType = "middle";
                 } else {
                     seatType = "standard";
+                }
+                
+                // Log first few seats for debugging
+                if (row === 1) {
+                    console.log(`[Seat Selection] Seat ${code}: letter="${letter}", letterIdx=${letterIdx}, seatType="${seatType}"`);
                 }
 
                 // ── Build element ──────────────────────────────────
@@ -909,11 +978,79 @@ continueButton.addEventListener("click", e => {
 });
 
 
+
+/* =========================
+   LOAD SEAT TYPE PRICING FROM API
+========================= */
+async function loadSeatTypePricing() {
+    console.log('='.repeat(60));
+    console.log('[Seat Pricing] Starting loadSeatTypePricing...');
+    console.log('[Seat Pricing] Using apiFetch for: /seattypepricing');
+    
+    try {
+        const response = await apiFetch('/seattypepricing');
+        
+        console.log('[Seat Pricing] Response received');
+        console.log('[Seat Pricing] Response:', response);
+        
+        if (!response || !response.ok) {
+            console.warn("[Seat Pricing] Failed to load seat type pricing, using defaults");
+            console.log('[Seat Pricing] SEAT_TYPE_EXTRA remains at defaults:', SEAT_TYPE_EXTRA);
+            console.log('='.repeat(60));
+            return;
+        }
+
+        const result = await response.json();
+        console.log('[Seat Pricing] Raw API Response:', JSON.stringify(result, null, 2));
+        console.log('[Seat Pricing] Response type:', typeof result);
+        console.log('[Seat Pricing] Response has "data" property?', 'data' in result);
+        console.log('[Seat Pricing] Response has "success" property?', 'success' in result);
+        
+        // Extract data array from API response
+        // API returns: { success: true, message: "...", data: [...] }
+        const pricingData = result.data || [];
+        
+        console.log('[Seat Pricing] Extracted pricingData:', JSON.stringify(pricingData, null, 2));
+        console.log('[Seat Pricing] Is array?', Array.isArray(pricingData));
+        console.log('[Seat Pricing] Array length:', pricingData.length);
+
+        // Map API response to SEAT_TYPE_EXTRA object
+        pricingData.forEach((item, index) => {
+            console.log(`[Seat Pricing] Processing item ${index}:`, JSON.stringify(item, null, 2));
+            console.log(`[Seat Pricing]   - seatType:`, item.seatType);
+            console.log(`[Seat Pricing]   - price:`, item.price);
+            console.log(`[Seat Pricing]   - currency:`, item.currency);
+            
+            const seatType = item.seatType.toLowerCase();
+            console.log(`[Seat Pricing]   - normalized seatType:`, seatType);
+            
+            SEAT_TYPE_EXTRA[seatType] = item.price;
+            console.log(`[Seat Pricing]   - Set SEAT_TYPE_EXTRA["${seatType}"] =`, item.price);
+        });
+
+        console.log('[Seat Pricing] ✅ Pricing loaded successfully:');
+        console.log('[Seat Pricing]   - Window:', SEAT_TYPE_EXTRA.window);
+        console.log('[Seat Pricing]   - Middle:', SEAT_TYPE_EXTRA.middle);
+        console.log('[Seat Pricing]   - Aisle:', SEAT_TYPE_EXTRA.aisle);
+        console.log('='.repeat(60));
+    } catch (error) {
+        console.error("[Seat Pricing] ERROR:", error);
+        console.error("[Seat Pricing] Error stack:", error.stack);
+        console.log('[Seat Pricing] SEAT_TYPE_EXTRA remains at defaults:', SEAT_TYPE_EXTRA);
+        console.log('='.repeat(60));
+        // Keep default values (all zeros)
+    }
+}
+
+
 /* =========================
    INIT
 ========================= */
 async function init() {
     try {
+        // Load seat type pricing configuration from API
+        await loadSeatTypePricing();
+        
         await loadAirports();
         updateBookingSummary();
 
@@ -963,7 +1100,7 @@ async function init() {
                 const t = window.translations;
                 const cabinMap = {
                     "Economy":         t?.seat_selection_cabin_economy         || "Economy",
-                    "Premium Economy": t?.seat_selection_cabin_premium_economy || "Premium Economy",
+                    "PremiumEconomy": t?.seat_selection_cabin_premium_economy || "Premium Economy",
                     "Business":        t?.seat_selection_cabin_business        || "Business",
                     "First":           t?.seat_selection_cabin_first           || "First Class"
                 };
@@ -1040,8 +1177,23 @@ async function init() {
         }
 
         // Backend returns cabins as an array; find the one matching the booked cabin class.
+        console.log('[Seat Selection] Looking for cabin...');
+        console.log('[Seat Selection]   - booking.cabinClass:', booking.cabinClass);
+        console.log('[Seat Selection]   - aircraftData.cabins:', aircraftData.cabins);
+        console.log('[Seat Selection]   - Available cabin classes:', 
+            (aircraftData.cabins || []).map(c => c.cabinClass));
+        
         cabinData = (aircraftData.cabins || [])
             .find(c => c.cabinClass === booking.cabinClass) || null;
+        
+        console.log('[Seat Selection] ✅ Cabin found:', cabinData ? cabinData.cabinClass : 'null');
+        if (!cabinData) {
+            console.error('[Seat Selection] ❌ Cabin NOT found!');
+            console.error('[Seat Selection]   - Looking for:', booking.cabinClass);
+            console.error('[Seat Selection]   - Available:', 
+                (aircraftData.cabins || []).map(c => c.cabinClass).join(', '));
+        }
+        
         renderSeatMap(cabinData);
         renderPassengerTracker();
         updatePriceSummary();

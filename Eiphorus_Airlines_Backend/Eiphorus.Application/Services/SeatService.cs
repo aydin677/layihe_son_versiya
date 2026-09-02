@@ -44,10 +44,7 @@ public class SeatService : ISeatService
         string cabinClass,
         CancellationToken cancellationToken = default)
     {
-        if (!Enum.TryParse<CabinClass>(
-                cabinClass.Replace(" ", ""),
-                ignoreCase: true,
-                out var cabin))
+        if (!Enum.TryParse<CabinClass>(cabinClass, ignoreCase: true, out var cabin))
             throw new ArgumentException($"Invalid cabin class: {cabinClass}");
 
         var seats = await _seatRepository.GetSeatsByFlightAndCabinAsync(
@@ -102,7 +99,7 @@ public class SeatService : ISeatService
         });
     }
 
-    public async Task<SeatReservationResponse> ReserveSeatAsync(
+        public async Task<SeatReservationResponse> ReserveSeatAsync(
         int flightId,
         int bookingId,
         int seatId,

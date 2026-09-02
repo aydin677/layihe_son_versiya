@@ -63,4 +63,47 @@ public interface IFlightService
         int flightId,
         UpdateFlightRequest request,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Delete a flight by ID (admin only).
+    /// Only Scheduled flights can be deleted.
+    /// Completed flights cannot be deleted (historical record).
+    /// If the flight has bookings, appropriate refunds will be processed.
+    /// </summary>
+    Task DeleteFlightAsync(
+        int flightId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Permanently delete a cancelled flight and all related data (hard delete).
+    /// Only cancelled flights can be permanently deleted.
+    /// Deletes: Flight record, Bookings, SeatReservations, PaymentTransactions.
+    /// </summary>
+    Task HardDeleteFlightAsync(
+        int flightId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Validate aircraft availability for a given time period (admin only).
+    /// Checks if the aircraft is available based on:
+    /// - Real UTC time intervals
+    /// - Aircraft location continuity
+    /// - Minimum 1-hour turnaround
+    /// Returns error message if conflict exists, null if available.
+    /// </summary>
+    Task<string?> ValidateAircraftAvailabilityForRequestAsync(
+        int aircraftId,
+        DateOnly flightDate,
+        TimeOnly departureTime,
+        int departureAirportId,
+        int arrivalAirportId,
+        int durationMinutes,
+        bool isRoundTrip,
+        DateOnly? returnFlightDate,
+        TimeOnly? returnDepartureTime,
+        int? returnDepartureAirportId,
+        int? returnArrivalAirportId,
+        int? returnDurationMinutes,
+        int? excludeFlightId = null,
+        CancellationToken cancellationToken = default);
 }

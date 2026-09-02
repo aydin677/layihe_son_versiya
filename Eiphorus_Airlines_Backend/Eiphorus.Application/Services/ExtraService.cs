@@ -13,10 +13,14 @@ namespace Eiphorus.Application.Services;
 public class ExtraService : IExtraService
 {
     private readonly IRepository<ExtraOption> _extraRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public ExtraService(IRepository<ExtraOption> extraRepository)
+    public ExtraService(
+        IRepository<ExtraOption> extraRepository,
+        IUnitOfWork unitOfWork)
     {
         _extraRepository = extraRepository;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<IEnumerable<ExtraOptionResponse>> GetAllExtrasAsync(
@@ -38,5 +42,24 @@ public class ExtraService : IExtraService
             cancellationToken);
 
         return extras.Select(e => e.ToResponse());
+    }
+
+    public async Task<ExtraOptionResponse?> UpdateExtraPriceAsync(
+        int id,
+        decimal price,
+        CancellationToken cancellationToken = default)
+    {
+        if (price < 0)
+            throw new ArgumentException("Price cannot be negative");
+
+        var extra = await _extraRepository.GetByIdAsync(id, cancellationToken);
+        if (extra == null)
+            return null;
+
+        extra.Price = price;
+        _extraRepository.Update(extra);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return extra.ToResponse();
     }
 }

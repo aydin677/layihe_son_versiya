@@ -20,6 +20,7 @@ public static class AppDbSeedData
         SeedFlights(modelBuilder);
         SeedExtraOptions(modelBuilder);
         SeedSystemSettings(modelBuilder);
+        SeedSeatTypePricing(modelBuilder);
     }
 
     // ── Countries (sadece uçuşlarda kullanılan ülkeler + major) ──────────
@@ -622,6 +623,37 @@ public static class AppDbSeedData
                 DefaultTimezone = "UTC",
                 // Timestamps
                 CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            }
+        );
+    }
+
+    // ── Seat Type Pricing ────────────────────────────────────────────────
+    private static void SeedSeatTypePricing(ModelBuilder mb)
+    {
+        mb.Entity<SeatTypePricing>().HasData(
+            new SeatTypePricing
+            {
+                Id = 1,
+                SeatType = SeatType.Window,
+                Price = 15.00m,
+                Currency = "USD",
+                UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            },
+            new SeatTypePricing
+            {
+                Id = 2,
+                SeatType = SeatType.Middle,
+                Price = 0.00m, // Free by default
+                Currency = "USD",
+                UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            },
+            new SeatTypePricing
+            {
+                Id = 3,
+                SeatType = SeatType.Aisle,
+                Price = 10.00m,
+                Currency = "USD",
                 UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)
             }
         );

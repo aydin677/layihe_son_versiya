@@ -110,13 +110,18 @@ public class GroqProvider : IAIProvider
                 messages,
                 temperature = _temperature,
                 max_tokens = _maxTokens,
-                top_p = 0.95,
-                stream = false
+                top_p = 0.8,
+                stream = false,
+                // Disable reasoning output for Qwen 3.6 27B model (non-thinking mode)
+                reasoning_effort = "none",
+                reasoning_format = "hidden"
             };
 
             var jsonContent = JsonSerializer.Serialize(requestBody, new JsonSerializerOptions
             {
-                PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+                PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+                // Preserve Unicode characters (including Azerbaijani: ə, ı, ö, ü, ç, ş, ğ)
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
             });
 
             var httpContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
@@ -180,7 +185,35 @@ public class GroqProvider : IAIProvider
 
             var text = contentProp.GetString();
 
-            _logger.LogInformation("Received response from Groq API ({Length} chars)", text?.Length ?? 0);
+            // DEBUG: Log raw Groq response to identify encoding issues
+            _logger.LogInformation("Raw Groq response content (first 200 chars): {Content}", 
+                text?.Length > 200 ? text.Substring(0, 200) + "..." : text);
+
+            // Clean up reasoning output from Qwen 3.6 27B model
+            // Remove <think>...</think> tags and their content if present
+            if (!string.IsNullOrEmpty(text))
+            {
+                // Remove <think>...</think> blocks (including multiline)
+                text = System.Text.RegularExpressions.Regex.Replace(
+                    text, 
+                    @"<think>.*?</think>", 
+                    "", 
+                    System.Text.RegularExpressions.RegexOptions.Singleline | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                
+                // Trim any extra whitespace
+                text = text.Trim();
+                
+                // If after cleanup the text is empty, return fallback
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    _logger.LogWarning("Response was empty after removing reasoning tags");
+                    text = "I apologize, but I couldn't generate a proper response. Please try again.";
+                }
+            }
+
+            _logger.LogInformation("Final processed response ({Length} chars): {Content}", 
+                text?.Length ?? 0,
+                text?.Length > 200 ? text.Substring(0, 200) + "..." : text);
 
             return text ?? "I apologize, but I couldn't generate a response. Please try again.";
         }

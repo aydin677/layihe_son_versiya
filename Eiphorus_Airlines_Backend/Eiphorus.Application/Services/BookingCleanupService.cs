@@ -190,15 +190,21 @@ public class BookingCleanupService : IBookingCleanupService
             var seatCodes = booking.SelectedSeat.Split(',',
                 StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
+            // Skip if flight was deleted
+            if (!booking.FlightId.HasValue)
+            {
+                return;
+            }
+
             foreach (var code in seatCodes)
             {
                 var seat = await _seatRepository.GetSeatByCodeAsync(
-                    booking.FlightId, code, cancellationToken);
+                    booking.FlightId.Value, code, cancellationToken);
                 
                 if (seat is not null)
                 {
                     var holds = (await _seatHoldRepository.GetAllAsync(cancellationToken))
-                        .Where(h => h.FlightId == booking.FlightId && h.SeatId == seat.Id)
+                        .Where(h => h.FlightId == booking.FlightId.Value && h.SeatId == seat.Id)
                         .ToList();
                     
                     if (holds.Any())
@@ -221,6 +227,12 @@ public class BookingCleanupService : IBookingCleanupService
         // but we ensure it here for consistency
         if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
         {
+            // Skip if flight was deleted
+            if (!booking.FlightId.HasValue)
+            {
+                return;
+            }
+            
             var seatCodes = booking.SelectedSeat.Split(',',
                 StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             
@@ -231,7 +243,7 @@ public class BookingCleanupService : IBookingCleanupService
             foreach (var code in seatCodes)
             {
                 var seat = await _seatRepository.GetSeatByCodeAsync(
-                    booking.FlightId, code, cancellationToken);
+                    booking.FlightId.Value, code, cancellationToken);
                 if (seat is not null)
                 {
                     seat.Status = SeatStatus.Available;

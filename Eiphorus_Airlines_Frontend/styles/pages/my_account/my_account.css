@@ -1671,3 +1671,51 @@ body {
         padding: 1rem;
     }
 }
+
+/* =========================
+   RESERVATION STATUS BADGES
+========================= */
+
+.booking-status-indicator {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    color: white;
+    white-space: nowrap;
+}
+
+.status-badge.status-departed {
+    background-color: #ff9800; /* Orange for in progress */
+}
+
+.status-badge.status-completed {
+    background-color: #4caf50; /* Green for completed */
+}
+
+.status-badge.status-flightcancelled {
+    background-color: #FF0000; /* Red for flight cancelled */
+}
+
+.status-badge.status-admincancelled {
+    background-color: #ff6b35; /* Orange-red for admin cancelled reservation */
+}
+
+/* Disabled cancel button styling */
+.bk-btn-cancel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #ccc;
+}
+
+.bk-btn-cancel:disabled:hover {
+    transform: none;
+    background-color: #ccc;
+}

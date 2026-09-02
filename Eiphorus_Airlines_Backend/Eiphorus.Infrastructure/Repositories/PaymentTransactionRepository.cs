@@ -35,4 +35,7 @@ public class PaymentTransactionRepository : IPaymentTransactionRepository
 
     public void Update(PaymentTransaction transaction)
         => _db.PaymentTransactions.Update(transaction);
+        
+    public void Delete(PaymentTransaction transaction)
+        => _db.PaymentTransactions.Remove(transaction);
 }

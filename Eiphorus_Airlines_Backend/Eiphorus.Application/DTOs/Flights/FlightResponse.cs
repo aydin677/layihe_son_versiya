@@ -58,6 +58,13 @@ public class FlightResponse
     public string? ArrivalTimeZoneId { get; set; }
 
     /// <summary>
+    /// True if the authenticated user already has an active booking for this flight.
+    /// Used to disable the "Select Flight" button and show a warning message.
+    /// Null when the request is not authenticated.
+    /// </summary>
+    public bool? HasActiveBooking { get; set; }
+
+    /// <summary>
     /// Return leg for Round Trip flights. Null for One Way.
     /// Populated from the same Flight row (ReturnDeparture* / ReturnArrival* columns).
     /// </summary>

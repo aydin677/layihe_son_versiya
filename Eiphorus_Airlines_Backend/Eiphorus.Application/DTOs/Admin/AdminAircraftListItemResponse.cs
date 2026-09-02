@@ -11,6 +11,8 @@ public class AdminAircraftListItemResponse
     public string Manufacturer { get; set; } = string.Empty;
     public int TotalCapacity { get; set; }
     public int TotalFlights { get; set; }
+    public int PlannedFlightCount { get; set; }
+    public int InProgressFlightCount { get; set; }
     
     // Details for modal
     public int EconomySeats { get; set; }

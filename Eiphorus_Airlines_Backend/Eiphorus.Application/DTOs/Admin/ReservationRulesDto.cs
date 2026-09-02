@@ -28,15 +28,5 @@ public class ReservationRulesDto
     [Range(0, 100, ErrorMessage = "Refund percentage must be between 0 and 100")]
     public int Refund3hTo24h { get; set; } = 50;
 
-    /// <summary>
-    /// Allow cancellations less than 3 hours before flight.
-    /// </summary>
-    [Required(ErrorMessage = "Allow cancellation under 3h is required")]
-    public bool AllowCancellationUnder3h { get; set; } = false;
-
-    /// <summary>
-    /// Allow cancellations after online check-in.
-    /// </summary>
-    [Required(ErrorMessage = "Allow cancellation after checkin is required")]
-    public bool AllowCancellationAfterCheckin { get; set; } = false;
+    // NOTE: Cancellation settings removed - now using fixed rules
 }

@@ -38,6 +38,28 @@ public interface IAdminService
     Task CancelBookingAsync(string bookingReference, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Permanently deletes a booking as admin.
+    /// Handles all booking statuses: Cancelled, Pending/Confirmed, CheckedIn.
+    /// - Cancelled bookings: directly deleted without additional cancellation
+    /// - Pending/Confirmed: cancelled with refund (current policy), then deleted
+    /// - CheckedIn: cancelled with refund (booking's policy snapshot), then deleted
+    /// </summary>
+    /// <param name="bookingReference">The booking reference (e.g. BK-202623840).</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <exception cref="KeyNotFoundException">Booking not found.</exception>
+    Task DeleteBookingAsync(string bookingReference, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Physically deletes a cancelled booking from the database (permanent deletion).
+    /// Only cancelled bookings can be deleted.
+    /// </summary>
+    /// <param name="bookingReference">Booking reference to permanently delete.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <exception cref="KeyNotFoundException">Booking not found.</exception>
+    /// <exception cref="InvalidOperationException">Booking is not cancelled.</exception>
+    Task PermanentlyDeleteBookingAsync(string bookingReference, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets all users for the admin panel users table.
     /// Excludes the admin account.
     /// </summary>
@@ -58,6 +80,19 @@ public interface IAdminService
     Task<List<AdminFlightListItemResponse>> GetAllFlightsAsync(string language = "en", CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Permanently deletes a flight as admin.
+    /// - If flight has reservations, handles them first according to their status:
+    ///   * Cancelled: permanently deleted
+    ///   * Pending/Confirmed: cancelled with refund using current policy, then deleted
+    ///   * CheckedIn: cancelled with refund using booking's policy snapshot, then deleted
+    /// - After all reservations are handled, deletes the flight itself
+    /// </summary>
+    /// <param name="flightId">The flight ID to delete.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <exception cref="KeyNotFoundException">Flight not found.</exception>
+    Task DeleteFlightAsync(int flightId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets all aircrafts for the admin panel aircrafts table.
     /// </summary>
     Task<List<AdminAircraftListItemResponse>> GetAllAircraftsAsync(CancellationToken cancellationToken = default);
@@ -68,6 +103,14 @@ public interface IAdminService
     /// <param name="language">Language code (az, en, ru) for localized fields.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     Task<List<AdminAirportListItemResponse>> GetAllAirportsAsync(string language = "en", CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets a single airport with all language fields for editing.
+    /// </summary>
+    /// <param name="id">Airport ID.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Airport detail with all language fields, or null if not found.</returns>
+    Task<AdminAirportDetailResponse?> GetAirportByIdAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Creates a new airport.
@@ -120,6 +163,16 @@ public interface IAdminService
     /// <exception cref="KeyNotFoundException">Admin user not found.</exception>
     /// <exception cref="InvalidOperationException">Email already in use.</exception>
     Task UpdateProfileAsync(string adminUserId, AdminProfileRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Checks if an email is available for the admin user.
+    /// </summary>
+    Task<bool> IsEmailAvailableAsync(string email, string currentUserId);
+
+    /// <summary>
+    /// Checks if a phone number is available for the admin user.
+    /// </summary>
+    Task<bool> IsPhoneAvailableAsync(string phone, string currentUserId);
 
     /// <summary>
     /// Changes admin password.

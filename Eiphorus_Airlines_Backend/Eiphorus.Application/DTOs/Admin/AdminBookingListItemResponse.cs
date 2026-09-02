@@ -21,6 +21,15 @@ public class AdminBookingListItemResponse
     /// <summary>Booking status (Pending, Confirmed, CheckedIn, Cancelled)</summary>
     public string Status { get; set; } = string.Empty;
 
+    /// <summary>Reservation status, independent from the flight lifecycle.</summary>
+    public string ReservationStatus { get; set; } = string.Empty;
+
+    /// <summary>Current flight status.</summary>
+    public string FlightStatus { get; set; } = string.Empty;
+
+    /// <summary>Whether online check-in has been completed.</summary>
+    public string CheckInStatus { get; set; } = "NotCompleted";
+
     /// <summary>When the booking was created (UTC)</summary>
     public DateTime CreatedAt { get; set; }
 }

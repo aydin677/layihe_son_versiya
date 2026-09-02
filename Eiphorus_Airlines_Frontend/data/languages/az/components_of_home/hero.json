@@ -1,13 +1,5 @@
 {
   "hero_badge": "Premium Aviaşirkət Təcrübəsi",
   "hero_title": "Dünyanı Rahatlıqla Kəşf Edin.",
-  "hero_description": "Müasir təyyarələr, yüksək səviyyəli xidmət və dünyanın ən məşhur istiqamətlərinə təhlükəsiz uçuşlarla səyahətinizi yeni səviyyəyə yüksəldin.",
-
-  "hero_primary_btn": "Uçuşları Axtar",
-  "hero_secondary_btn": "İstiqamətləri Kəşf Et",
-
-  "hero_stat_destinations": "İstiqamət",
-  "hero_stat_countries": "Ölkə",
-  "hero_stat_passengers": "Sərnişin",
-  "hero_stat_rating": "Reytinq"
+  "hero_description": "Müasir təyyarələr, yüksək səviyyəli xidmət\nvə dünyanın ən məşhur istiqamətlərinə\ntəhlükəsiz uçuşlarla səyahətinizi yeni səviyyəyə yüksəldin."
 }

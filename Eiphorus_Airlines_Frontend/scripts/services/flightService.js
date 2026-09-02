@@ -66,7 +66,7 @@ const FlightService = {
      * Get the per-passenger base price (USD) for a cabin class.
      * Reads from flight.prices.* nested object returned by backend.
      * @param {Object} flight - FlightResponse object
-     * @param {string} cabinClass - "Economy" | "Premium Economy" | "Business" | "First"
+     * @param {string} cabinClass - "Economy" | "PremiumEconomy" | "Business" | "First"
      * @returns {number} Price in USD, 0 if not available
      */
     getFlightPrice(flight, cabinClass = "Economy") {
@@ -75,7 +75,7 @@ const FlightService = {
 
         const priceMap = {
             "Economy":         p.economy,
-            "Premium Economy": p.premiumEconomy,
+            "PremiumEconomy": p.premiumEconomy,
             "Business":        p.business,
             "First":           p.first
         };

@@ -354,6 +354,24 @@ body{
 
 }
 
+/* Already booked flight button - disabled state */
+.select-flight.already-booked-flight {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+    background: #999999;
+}
+
+/* Already booked warning message */
+.already-booked-warning {
+    color: #d32f2f;
+    font-size: 14px;
+    margin-top: 8px;
+    text-align: center;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
 /* =========================
    PAGE HEADER
 ========================= */

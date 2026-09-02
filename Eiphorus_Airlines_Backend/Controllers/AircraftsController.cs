@@ -114,6 +114,7 @@ public class AircraftsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Update(
         int id,
         [FromBody] UpdateAircraftRequest request,
@@ -132,6 +133,16 @@ public class AircraftsController : ControllerBase
         }
         catch (InvalidOperationException ex)
         {
+            // Check if this is a planned/in-progress flight restriction
+            if (ex.Message.Contains("planned or in-progress flight cannot be edited or deleted"))
+            {
+                return Conflict(new { error = ex.Message });
+            }
+            // Check if this is an active flight block
+            if (ex.Message.Contains("active flight"))
+            {
+                return Conflict(new { error = ex.Message });
+            }
             return BadRequest(new { error = ex.Message });
         }
         catch (DbUpdateException dbEx)
@@ -197,6 +208,11 @@ public class AircraftsController : ControllerBase
         }
         catch (InvalidOperationException ex)
         {
+            // Check if this is a planned/in-progress flight restriction
+            if (ex.Message.Contains("planned or in-progress flight cannot be edited or deleted"))
+            {
+                return Conflict(new { error = ex.Message });
+            }
             return BadRequest(new { error = ex.Message });
         }
     }

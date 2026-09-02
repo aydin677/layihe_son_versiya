@@ -12,6 +12,15 @@ public class BookingResponse
     public string BookingReference { get; set; } = string.Empty;
     public string Status           { get; set; } = string.Empty;
 
+    // Flight ID (null if flight was hard-deleted)
+    public int? FlightId { get; set; }
+
+    // Flight Status
+    public string FlightStatus     { get; set; } = string.Empty;
+
+    // Deliberately independent from reservation Status.
+    public string CheckInStatus    { get; set; } = "NotCompleted";
+
     // Passenger
     public string PassengerFullName { get; set; } = string.Empty;
     public int    PassengerCount    { get; set; }
@@ -29,6 +38,8 @@ public class BookingResponse
 
     // ── Outbound schedule (times as "HH:mm" strings) ──────────────────
     public string? DepartureTime    { get; set; }
+    /// <summary>Outbound departure as an exact UTC instant for time-based UI rules.</summary>
+    public DateTime? DepartureUtc   { get; set; }
     public string? ArrivalTime      { get; set; }
     /// <summary>Arrival date as "yyyy-MM-dd". May differ from DepartureDate when the
     /// flight crosses midnight.</summary>
@@ -98,6 +109,10 @@ public class BookingResponse
     public decimal SeatExtraTotal { get; set; }
     public decimal ExtrasTotal    { get; set; }
     public decimal GrandTotal     { get; set; }
+
+    // Refund information (for cancelled bookings)
+    /// <summary>Total refund amount (USD). Non-zero only for cancelled bookings.</summary>
+    public decimal RefundAmount { get; set; }
 
     // Exchange rate snapshot (captured at booking creation time)
     /// <summary>USD to AZN exchange rate at booking creation time (immutable).</summary>

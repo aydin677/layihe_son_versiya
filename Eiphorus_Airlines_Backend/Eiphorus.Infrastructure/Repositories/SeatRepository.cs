@@ -73,4 +73,40 @@ public class SeatRepository : Repository<Seat>, ISeatRepository
                 cancellationToken
             );
     }
+
+    /// <summary>
+    /// Get multiple seats by their codes for price calculation.
+    /// </summary>
+    public async Task<IEnumerable<Seat>> GetSeatsByCodesAsync(
+        int flightId,
+        CabinClass cabinClass,
+        IEnumerable<string> seatCodes,
+        CancellationToken cancellationToken = default)
+    {
+        var seats = new List<Seat>();
+        
+        foreach (var seatCode in seatCodes)
+        {
+            if (string.IsNullOrWhiteSpace(seatCode)) continue;
+            
+            var row = int.Parse(seatCode[..^1]);
+            var letter = seatCode[^1..];
+
+            var seat = await _dbSet
+                .FirstOrDefaultAsync(
+                    s => s.FlightId   == flightId
+                      && s.CabinClass == cabinClass
+                      && s.Row        == row
+                      && s.Letter     == letter,
+                    cancellationToken
+                );
+
+            if (seat != null)
+            {
+                seats.Add(seat);
+            }
+        }
+
+        return seats;
+    }
 }

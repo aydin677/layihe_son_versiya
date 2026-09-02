@@ -100,5 +100,8 @@
 
   "session_timeout_title":   "Booking Session Expired",
   "session_timeout_message": "Your booking session expired because no activity was detected for 5 minutes. Your temporary seat selections, extras and booking information have been removed. Please select your flight again.",
-  "session_timeout_ok":      "OK"
+  "session_timeout_ok":      "OK",
+
+  "flight_booking_already_booked": "You already have a ticket for this flight.",
+  "flight_booking_active_reservation_warning": "You already have a reservation for this flight."
 }

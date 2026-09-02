@@ -103,7 +103,7 @@ async function verifyEmail() {
             return;
         }
 
-        // ── Verification successful ───────────────────────────────
+        // ── Verification successful ───────────────────────────────────────
         // For Select Flight flow the backend returns JWT tokens — store them now
         // so the user is already authenticated when they reach seat_selection.html.
         if (fromSelectFlight && data.authData?.token) {
@@ -121,6 +121,26 @@ async function verifyEmail() {
             if (pending) {
                 localStorage.setItem("selectedBooking", pending);
                 localStorage.removeItem("pendingBooking");
+            }
+        }
+
+        // Update registrationContext with participant number from backend
+        // so register.html?verified=1 can display it
+        if (data.authData?.participantNumber) {
+            try {
+                const regCtx = registrationContext ? JSON.parse(registrationContext) : {};
+                regCtx.participantNumber = data.authData.participantNumber;
+                regCtx.fullName = data.authData.fullName;
+                regCtx.email = data.authData.email;
+                localStorage.setItem("registrationContext", JSON.stringify(regCtx));
+            } catch (e) {
+                // If parsing fails, create new context
+                localStorage.setItem("registrationContext", JSON.stringify({
+                    participantNumber: data.authData.participantNumber,
+                    fullName: data.authData.fullName,
+                    email: data.authData.email,
+                    fromSelectFlight: fromSelectFlight
+                }));
             }
         }
 

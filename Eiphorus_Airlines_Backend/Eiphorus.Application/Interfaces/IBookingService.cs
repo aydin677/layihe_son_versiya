@@ -39,11 +39,20 @@ public interface IBookingService
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Permanently removes a Cancelled booking record from the database.
+    /// Removes a cancelled or completed-flight booking from the user's account view.
     /// Only the booking owner can delete their own booking.
-    /// Only Cancelled bookings may be permanently deleted.
     /// </summary>
     Task DeleteBookingAsync(
+        string bookingReference,
+        string userId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Hides a cancelled booking from the user's My Account view (soft delete).
+    /// The booking remains in the database and visible to admins.
+    /// Only the booking owner can hide their own cancelled bookings.
+    /// </summary>
+    Task HideBookingAsync(
         string bookingReference,
         string userId,
         CancellationToken cancellationToken = default);

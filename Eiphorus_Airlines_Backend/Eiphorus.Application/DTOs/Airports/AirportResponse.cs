@@ -24,4 +24,27 @@ public class AirportResponse
     /// Example: UTC+4 = 4.0, UTC-5:30 = -5.5
     /// </summary>
     public decimal UtcOffsetHours { get; set; }
+    
+    /// <summary>
+    /// Number of non-cancelled flights associated with this airport (departure or arrival, any leg).
+    /// Excludes Cancelled flights.
+    /// </summary>
+    public int FlightCount { get; set; }
+    
+    /// <summary>
+    /// Number of planned flights associated with this airport (status = Scheduled only).
+    /// Used to determine if airport can be edited.
+    /// </summary>
+    public int PlannedFlightCount { get; set; }
+    
+    /// <summary>
+    /// Number of in-progress flights associated with this airport (status = Departed only).
+    /// Used to determine if airport can be edited.
+    /// </summary>
+    public int InProgressFlightCount { get; set; }
+    
+    /// <summary>
+    /// Airport status: true if has planned OR in-progress flights (Aktiv), false otherwise (Qeyri-aktiv).
+    /// </summary>
+    public bool IsActive { get; set; }
 }

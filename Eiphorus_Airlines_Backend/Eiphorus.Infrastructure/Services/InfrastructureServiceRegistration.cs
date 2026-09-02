@@ -57,9 +57,11 @@ public static class InfrastructureServiceRegistration
         services.AddScoped<ISeatHoldRepository,        SeatHoldRepository>();
         services.AddScoped<IBookingRepository,         BookingRepository>();
         services.AddScoped<IChatRepository,            ChatRepository>();
+        services.AddScoped<ISeatTypePricingRepository, SeatTypePricingRepository>();
         services.AddScoped<IPaymentTransactionRepository, PaymentTransactionRepository>();
         services.AddScoped<ISystemSettingsRepository,  SystemSettingsRepository>();
         services.AddScoped<IExchangeRateRepository,    ExchangeRateRepository>();
+        services.AddScoped<IUserHiddenBookingRepository, UserHiddenBookingRepository>();
 
         // Specific repository for Aircraft (includes Cabins)
         services.AddScoped<IRepository<Aircraft>,      AircraftRepository>();
@@ -73,15 +75,29 @@ public static class InfrastructureServiceRegistration
         services.AddHttpClient("ExchangeRates");
         services.AddSingleton<ICurrencyService, CurrencyService>();
 
-        // ── AI Provider (Groq) ────────────────────────────────────────────
-        // HttpClient for Groq API calls
-        services.AddHttpClient("GroqClient", client =>
+        // ── AI Provider ───────────────────────────────────────────────────
+        // Select provider based on AI:Provider config value ("Gemini" or "Groq").
+        // Default: Gemini
+        var aiProvider = configuration["AI:Provider"] ?? "Gemini";
+
+        if (aiProvider.Equals("Groq", StringComparison.OrdinalIgnoreCase))
         {
-            client.Timeout = TimeSpan.FromSeconds(30);
-        });
-        
-        // Register AI provider (Groq with llama-3.3-70b-versatile)
-        services.AddScoped<IAIProvider, Eiphorus.Infrastructure.AI.GroqProvider>();
+            services.AddHttpClient("GroqClient", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+            services.AddScoped<IAIProvider, Eiphorus.Infrastructure.AI.GroqProvider>();
+            services.AddLogging(); // already added but harmless
+        }
+        else
+        {
+            // Gemini (default)
+            services.AddHttpClient("GeminiClient", client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+            services.AddScoped<IAIProvider, Eiphorus.Infrastructure.AI.GeminiProvider>();
+        }
         
         // Register knowledge context builder for chatbot
         services.AddScoped<IKnowledgeContextBuilder, Eiphorus.Infrastructure.AI.KnowledgeContextBuilder>();

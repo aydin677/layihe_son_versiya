@@ -29,4 +29,15 @@ public class AircraftUsageResponse
     /// If this is 0, seat configuration can be changed even if FlightCount > 0.
     /// </summary>
     public int BookingCount { get; set; }
+    
+    /// <summary>
+    /// Whether the aircraft has active flights (not completed, not cancelled, operational interval not ended).
+    /// If true, the aircraft model cannot be edited.
+    /// </summary>
+    public bool HasActiveFlights { get; set; }
+    
+    /// <summary>
+    /// Number of active flights using this aircraft.
+    /// </summary>
+    public int ActiveFlightCount { get; set; }
 }

@@ -21,8 +21,10 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<ExtraOption>      ExtraOptions      { get; set; }
     public DbSet<Booking>          Bookings          { get; set; }
     public DbSet<BookingExtra>     BookingExtras     { get; set; }
+    public DbSet<Passenger>        Passengers        { get; set; }
     public DbSet<Country>          Countries         { get; set; }
     public DbSet<PaymentTransaction> PaymentTransactions { get; set; }
+    public DbSet<UserHiddenBooking> UserHiddenBookings { get; set; }
 
     // ── Auth & messaging ─────────────────────────────────────
     public DbSet<RefreshToken>     RefreshTokens     { get; set; }
@@ -33,6 +35,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     // ── System configuration ─────────────────────────────────
     public DbSet<SystemSettings>   SystemSettings    { get; set; }
     public DbSet<ExchangeRate>     ExchangeRates     { get; set; }
+    public DbSet<SeatTypePricing>  SeatTypePricings  { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

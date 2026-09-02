@@ -42,4 +42,13 @@ public interface ISeatRepository : IRepository<Seat>
         CabinClass cabinClass,
         string seatCode,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Get multiple seats by their codes for price calculation.
+    /// </summary>
+    Task<IEnumerable<Seat>> GetSeatsByCodesAsync(
+        int flightId,
+        CabinClass cabinClass,
+        IEnumerable<string> seatCodes,
+        CancellationToken cancellationToken = default);
 }

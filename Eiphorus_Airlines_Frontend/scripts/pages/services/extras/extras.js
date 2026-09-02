@@ -533,13 +533,49 @@ function createOptionCard(option, paxIndex, groupKey) {
     const card = document.createElement("div");
     card.className = "service-option radio-option" + (isSelected ? " selected" : "");
 
+    // Build multi-currency price display
+    const usdPrice = Number(option.price);
+    let priceHtml;
+    
+    if (usdPrice === 0) {
+        priceHtml = `<div class="option-price-free">${window.translations?.extras_free || "FREE"}</div>`;
+    } else {
+        const aznPrice = window.CurrencyService ? CurrencyService.convert(usdPrice, "AZN") : usdPrice * 1.70;
+        const eurPrice = window.CurrencyService ? CurrencyService.convert(usdPrice, "EUR") : usdPrice * 0.92;
+        
+        console.log(`[Extras Currency] Option: ${title}`);
+        console.log(`[Extras Currency]   - Original USD price: $${usdPrice.toFixed(2)}`);
+        console.log(`[Extras Currency]   - Converted AZN price: ₼${aznPrice.toFixed(2)}`);
+        console.log(`[Extras Currency]   - Converted EUR price: €${eurPrice.toFixed(2)}`);
+        
+        priceHtml = `
+            <div class="option-price-multi">
+                <div class="price-currency">
+                    <span class="currency-symbol">$</span>
+                    <span class="price-value" data-usd="${usdPrice}">${usdPrice.toFixed(2)}</span>
+                    <span class="currency-code">USD</span>
+                </div>
+                <div class="price-currency">
+                    <span class="currency-symbol">₼</span>
+                    <span class="price-value azn-price">${aznPrice.toFixed(2)}</span>
+                    <span class="currency-code">AZN</span>
+                </div>
+                <div class="price-currency">
+                    <span class="currency-symbol">€</span>
+                    <span class="price-value eur-price">${eurPrice.toFixed(2)}</span>
+                    <span class="currency-code">EUR</span>
+                </div>
+            </div>
+        `;
+    }
+    
     card.innerHTML = `
         <div class="option-info">
             <div class="option-title">${title}</div>
             <div class="option-description">${desc}</div>
         </div>
         <div class="option-right">
-            <div class="option-price">${fmtFree(option.price)}</div>
+            ${priceHtml}
             <div class="option-select">${isSelected ? "✓" : ""}</div>
         </div>
     `;
@@ -826,12 +862,57 @@ continueButton.addEventListener("click", () => {
 
 
 /* =========================
+   UPDATE CONVERTED PRICES
+   Called after CurrencyService rates are loaded to refresh all AZN/EUR displays
+========================= */
+function updateConvertedPrices() {
+    if (!window.CurrencyService) return;
+    
+    console.log('[Extras Currency] Updating all converted prices...');
+    console.log('[Extras Currency]   - AZN rate:', CurrencyService.convert(1, "AZN"));
+    console.log('[Extras Currency]   - EUR rate:', CurrencyService.convert(1, "EUR"));
+    
+    // Update all price displays in option cards
+    document.querySelectorAll('.option-price-multi .price-value[data-usd]').forEach(el => {
+        const usdPrice = Number(el.dataset.usd);
+        const parentMulti = el.closest('.option-price-multi');
+        
+        if (parentMulti) {
+            const aznEl = parentMulti.querySelector('.azn-price');
+            const eurEl = parentMulti.querySelector('.eur-price');
+            
+            if (aznEl) {
+                const aznPrice = CurrencyService.convert(usdPrice, "AZN");
+                aznEl.textContent = aznPrice.toFixed(2);
+            }
+            
+            if (eurEl) {
+                const eurPrice = CurrencyService.convert(usdPrice, "EUR");
+                eurEl.textContent = eurPrice.toFixed(2);
+            }
+        }
+    });
+    
+    console.log('[Extras Currency] ✅ All converted prices updated');
+}
+
+
+/* =========================
    INIT
 ========================= */
 async function init() {
+    // Wait for currency service to load rates
+    if (window.CurrencyService && !CurrencyService.isLive()) {
+        console.log('[Extras Currency] Waiting for CurrencyService to initialize...');
+        await CurrencyService.init();
+    }
+    
     await loadOptions();
     renderPassengerPanels();
     updateSummary();
+    
+    // Update converted prices after rendering
+    updateConvertedPrices();
 }
 
 init();
@@ -843,8 +924,10 @@ init();
 document.addEventListener("languageChanged", () => {
     renderPassengerPanels();
     updateSummary();
+    updateConvertedPrices();
 });
 
 window.addEventListener("currencyChanged", () => {
     updateSummary();
+    updateConvertedPrices();
 });

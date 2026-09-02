@@ -127,7 +127,11 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
-    /// Cancels a booking as admin (applies same refund rules as customer cancellation).
+    /// Cancels a booking as admin (changes status to Cancelled but keeps record).
+    /// Handles all booking statuses:
+    /// - Already Cancelled: rejects with error
+    /// - Pending/Confirmed: cancelled with refund using current policy
+    /// - CheckedIn: cancelled with refund using booking's policy snapshot
     /// DELETE /api/admin/bookings/{bookingReference}
     /// </summary>
     /// <param name="bookingReference">The booking reference (e.g. BK-202623840).</param>
@@ -137,7 +141,7 @@ public class AdminController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<IActionResult> CancelBooking(
+    public async Task<IActionResult> DeleteBooking(
         string bookingReference,
         CancellationToken cancellationToken)
     {
@@ -148,8 +152,8 @@ public class AdminController : ControllerBase
                 return BadRequest(new { message = "Booking reference is required." });
             }
 
-            await _adminService.CancelBookingAsync(bookingReference, cancellationToken);
-            return Ok(new { message = $"Booking {bookingReference} has been cancelled and refunded according to policy." });
+            await _adminService.DeleteBookingAsync(bookingReference, cancellationToken);
+            return Ok(new { message = $"Booking {bookingReference} has been cancelled successfully." });
         }
         catch (KeyNotFoundException ex)
         {
@@ -158,13 +162,57 @@ public class AdminController : ControllerBase
         }
         catch (InvalidOperationException ex)
         {
-            _logger.LogWarning(ex, "Cannot cancel booking {BookingReference}", bookingReference);
+            // Handle already cancelled or other business logic violations
+            _logger.LogWarning(ex, "Cannot cancel booking {BookingReference}: {Message}", bookingReference, ex.Message);
             return BadRequest(new { message = ex.Message });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to cancel booking {BookingReference}", bookingReference);
             return StatusCode(500, new { message = "Failed to cancel booking." });
+        }
+    }
+
+    /// <summary>
+    /// Physically deletes a cancelled booking or any completed-flight reservation.
+    /// This is irreversible.
+    /// DELETE /api/admin/bookings/{bookingReference}/permanent
+    /// </summary>
+    [HttpDelete("bookings/{bookingReference}/permanent")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> PermanentlyDeleteBooking(
+        string bookingReference,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(bookingReference))
+            {
+                return BadRequest(new { message = "Booking reference is required." });
+            }
+
+            await _adminService.PermanentlyDeleteBookingAsync(bookingReference, cancellationToken);
+            return Ok(new { message = $"Booking {bookingReference} has been permanently deleted." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Booking {BookingReference} not found", bookingReference);
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Handle not-cancelled bookings
+            _logger.LogWarning(ex, "Cannot delete booking {BookingReference}: {Message}", bookingReference, ex.Message);
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to permanently delete booking {BookingReference}", bookingReference);
+            return StatusCode(500, new { message = "Failed to permanently delete booking." });
         }
     }
 
@@ -232,6 +280,36 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
+    /// Permanently deletes a flight as admin.
+    /// Handles all associated reservations first according to their status.
+    /// DELETE /api/admin/flights/{flightId}
+    /// </summary>
+    /// <param name="flightId">The flight ID to delete.</param>
+    [HttpDelete("flights/{flightId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> DeleteFlight(int flightId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _adminService.DeleteFlightAsync(flightId, cancellationToken);
+            return Ok(new { message = $"Flight with ID {flightId} has been permanently deleted." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            _logger.LogWarning(ex, "Flight {FlightId} not found", flightId);
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to delete flight {FlightId}", flightId);
+            return StatusCode(500, new { message = "Failed to delete flight." });
+        }
+    }
+
+    /// <summary>
     /// Gets all aircrafts for the admin panel aircrafts table.
     /// </summary>
     /// <returns>List of all aircrafts with details.</returns>
@@ -273,6 +351,33 @@ public class AdminController : ControllerBase
         {
             _logger.LogError(ex, "Failed to retrieve airports");
             return StatusCode(500, new { message = "Failed to retrieve airports." });
+        }
+    }
+
+    /// <summary>
+    /// Gets a single airport with all language fields for editing.
+    /// </summary>
+    /// <param name="id">Airport ID.</param>
+    /// <returns>Airport detail with all language fields.</returns>
+    [HttpGet("airports/{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetAirportById(int id, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var airport = await _adminService.GetAirportByIdAsync(id, cancellationToken);
+            if (airport == null)
+                return NotFound(new { message = $"Airport with ID {id} not found." });
+
+            return Ok(airport);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to retrieve airport {AirportId}", id);
+            return StatusCode(500, new { message = "Failed to retrieve airport." });
         }
     }
 
@@ -322,6 +427,7 @@ public class AdminController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateAirport(int id, [FromBody] UpdateAirportRequest request, CancellationToken cancellationToken)
     {
         try
@@ -342,6 +448,13 @@ public class AdminController : ControllerBase
         catch (InvalidOperationException ex)
         {
             _logger.LogWarning(ex, "Failed to update airport: {Message}", ex.Message);
+            
+            // Check if it's a planned flight conflict
+            if (ex.Message.Contains("planned flight"))
+            {
+                return Conflict(new { message = ex.Message });
+            }
+            
             return BadRequest(new { message = ex.Message });
         }
         catch (Exception ex)
@@ -497,6 +610,74 @@ public class AdminController : ControllerBase
         {
             _logger.LogError(ex, "Failed to update admin profile");
             return StatusCode(500, new { message = "Failed to update profile." });
+        }
+    }
+
+    /// <summary>
+    /// Checks if an email address is available for use.
+    /// </summary>
+    /// <param name="email">Email address to check.</param>
+    /// <returns>Object indicating if email is available.</returns>
+    [HttpGet("settings/check-email")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CheckEmailAvailability([FromQuery] string email)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                return Ok(new { isAvailable = false });
+            }
+
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized(new { message = "User ID not found in token." });
+            }
+
+            var isAvailable = await _adminService.IsEmailAvailableAsync(email, userId);
+            return Ok(new { isAvailable });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to check email availability");
+            return StatusCode(500, new { message = "Failed to check email availability." });
+        }
+    }
+
+    /// <summary>
+    /// Checks if a phone number is available for use.
+    /// </summary>
+    /// <param name="phone">Phone number to check.</param>
+    /// <returns>Object indicating if phone is available.</returns>
+    [HttpGet("settings/check-phone")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CheckPhoneAvailability([FromQuery] string phone)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(phone))
+            {
+                return Ok(new { isAvailable = false });
+            }
+
+            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized(new { message = "User ID not found in token." });
+            }
+
+            var isAvailable = await _adminService.IsPhoneAvailableAsync(phone, userId);
+            return Ok(new { isAvailable });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to check phone availability");
+            return StatusCode(500, new { message = "Failed to check phone availability." });
         }
     }
 

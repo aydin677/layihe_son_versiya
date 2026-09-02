@@ -1,6 +1,7 @@
 using Eiphorus.Application.Interfaces;
 using Eiphorus.Domain.Entities;
 using Eiphorus.Domain.Enums;
+using Eiphorus.Domain.Helpers;
 using Eiphorus.Domain.Interfaces;
 using System.Text.Json;
 
@@ -107,20 +108,25 @@ public class FlightGenerationService : IFlightGenerationService
     public async Task<int> ArchiveCompletedFlightsAsync(
         CancellationToken cancellationToken = default)
     {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        
-        // Get flights that are past their date but not marked as completed
-        var flights = await _flightRepository.FindAsync(
-            f => f.FlightDate < today && f.Status != FlightStatus.Completed && f.Status != FlightStatus.Cancelled,
-            cancellationToken);
+        var now = DateTime.UtcNow;
+        var flights = await _flightRepository.GetAllAsync(cancellationToken);
 
         int archived = 0;
         foreach (var flight in flights)
         {
-            flight.Status = FlightStatus.Completed;
-            flight.UpdatedAt = DateTime.UtcNow;
-            _flightRepository.Update(flight);
-            archived++;
+            if (flight.Status == FlightStatus.Cancelled ||
+                FlightStatusHelper.ComputeFlightStatus(flight, now) != FlightStatus.Completed)
+            {
+                continue;
+            }
+
+            if (flight.Status != FlightStatus.Completed)
+            {
+                flight.Status = FlightStatus.Completed;
+                flight.UpdatedAt = now;
+                _flightRepository.Update(flight);
+                archived++;
+            }
         }
 
         if (archived > 0)
@@ -135,45 +141,15 @@ public class FlightGenerationService : IFlightGenerationService
         CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
-        var today = DateOnly.FromDateTime(now);
-        var currentTime = TimeOnly.FromDateTime(now);
-
-        // Get scheduled flights for today
-        var flights = await _flightRepository.FindAsync(
-            f => f.FlightDate == today && f.Status == FlightStatus.Scheduled,
-            cancellationToken);
+        var flights = await _flightRepository.GetAllAsync(cancellationToken);
 
         int updated = 0;
         foreach (var flight in flights)
         {
-            // Check if flight has departed (current time > departure time + 30 minutes)
-            if (currentTime > flight.DepartureTime.AddMinutes(30))
+            var computedStatus = FlightStatusHelper.ComputeFlightStatus(flight, now);
+            if (computedStatus != flight.Status)
             {
-                flight.Status = FlightStatus.Departed;
-                flight.UpdatedAt = now;
-                _flightRepository.Update(flight);
-                updated++;
-            }
-            // Check if it's boarding time (current time > departure time - 45 minutes)
-            else if (currentTime > flight.DepartureTime.AddMinutes(-45))
-            {
-                flight.Status = FlightStatus.Boarding;
-                flight.UpdatedAt = now;
-                _flightRepository.Update(flight);
-                updated++;
-            }
-        }
-
-        // Mark departed flights as completed if arrival time has passed
-        var departedFlights = await _flightRepository.FindAsync(
-            f => f.FlightDate == today && f.Status == FlightStatus.Departed,
-            cancellationToken);
-
-        foreach (var flight in departedFlights)
-        {
-            if (currentTime > flight.ArrivalTime.AddMinutes(30))
-            {
-                flight.Status = FlightStatus.Completed;
+                flight.Status = computedStatus;
                 flight.UpdatedAt = now;
                 _flightRepository.Update(flight);
                 updated++;

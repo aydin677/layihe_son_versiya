@@ -6,10 +6,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Home</title>
+    <title>Ana Səhifə | Eiphorus Airlines</title>
+
+    <link rel="icon" type="image/jpeg" href="../../assets/images/logo/logo.jpeg">
 
     <link rel="stylesheet" href="../../styles/pages/home/home.css">
     <link rel="stylesheet" href="../../styles/components/chatbot.css">
+
+    <style>
+        .footer-email-link:hover {
+            color: #E8C905 !important;
+        }
+    </style>
 
 </head>
 
@@ -123,6 +131,12 @@
                             <span class="account-menu-participant">
                                 <span data-lang="nav_participant_label"></span>
                                 <strong id="accountParticipantNumber"></strong>
+                                <button type="button" class="copy-participant-btn" id="copyParticipantBtn" aria-label="Copy participant number" title="Copy">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                </button>
                             </span>
                         </div>
                         <div class="account-menu-divider"></div>
@@ -182,58 +196,6 @@
                     <!-- DESCRIPTION -->
 
                     <p class="hero-description" data-lang="hero_description"></p>
-
-                    <!-- ACTIONS -->
-
-                    <div class="hero-actions">
-
-                        <a href="#flight-booking" class="hero-primary-btn" data-lang="hero_primary_btn"></a>
-
-                    </div>
-
-                    <div class="hero-actions">
-
-                        <a href="#destinations" class="hero-secondary-btn" data-lang="hero_secondary_btn"></a>
-
-                    </div>
-
-                    <!-- STATS -->
-
-                    <div class="hero-stats">
-
-                        <div class="hero-stat">
-
-                            <h3>120+</h3>
-
-                            <span data-lang="hero_stat_destinations"></span>
-
-                        </div>
-
-                        <div class="hero-stat">
-
-                            <h3>65+</h3>
-
-                            <span data-lang="hero_stat_countries"></span>
-
-                        </div>
-
-                        <div class="hero-stat">
-
-                            <h3>5.000.000+</h3>
-
-                            <span data-lang="hero_stat_passengers"></span>
-
-                        </div>
-
-                        <div class="hero-stat">
-
-                            <h3>4.9★</h3>
-
-                            <span data-lang="hero_stat_rating"></span>
-
-                        </div>
-
-                    </div>
 
                 </div>
 
@@ -335,6 +297,14 @@
                 <!-- FLIGHT BOOKING CARD -->
 
                 <div class="flight-booking-card">
+
+                    <!-- RULES BUTTON -->
+                    <div class="flight-booking-field" style="margin-bottom: 1rem;">
+                        <button type="button" class="flight-booking-search-btn" 
+                            style="padding: 0.6rem 1.5rem; font-size: 0.9rem; width: fit-content;"
+                            onclick="window.location.href='../services/check_in.html?source=services'"
+                            data-lang="flight_booking_rules_button"></button>
+                    </div>
 
                     <div class="flight-booking-card-header">
 
@@ -450,7 +420,7 @@
 
                                 <option value="Economy" data-lang="flight_booking_economy"></option>
 
-                                <option value="Premium Economy" data-lang="flight_booking_premium_economy"></option>
+                                <option value="PremiumEconomy" data-lang="flight_booking_premium_economy"></option>
 
                                 <option value="Business" data-lang="flight_booking_business"></option>
 
@@ -654,7 +624,7 @@
 
                 <div class="services-grid">
 
-                    <article class="service-card">
+                    <article class="service-card" onclick="window.location.href='../services/check_in.html?source=services'">
 
                         <div class="service-icon">
 
@@ -682,7 +652,7 @@
 
                     </article>
 
-                    <article class="service-card">
+                    <article class="service-card" onclick="document.getElementById('eiChatToggle')?.click()">
 
                         <div class="service-icon">
 
@@ -770,7 +740,7 @@
 
                     <article class="why-choose-us-card">
 
-                        <span class="why-choose-us-number">120+</span>
+                        <span class="why-choose-us-number" id="airportsCount">-</span>
 
                         <h3 class="why-choose-us-card-title" data-lang="why_choose_us_destinations_title"></h3>
 
@@ -788,7 +758,7 @@
 
                     </article>
 
-                    <article class="why-choose-us-card">
+                    <article class="why-choose-us-card" onclick="document.getElementById('eiChatToggle')?.click()" style="cursor: pointer;">
 
                         <span class="why-choose-us-number">24/7</span>
 
@@ -939,7 +909,7 @@
 
                     <li>
 
-                        <a href="../24_7_support/24_7_support.html" data-lang="footer_help_center"></a>
+                        <a href="../services/24_7_support.html" data-lang="footer_help_center"></a>
 
                     </li>
 
@@ -974,7 +944,7 @@
                 <ul>
 
                     <li>
-                        eiphorus.airlines@gmail.com
+                        <a href="#contact" class="footer-email-link" style="color: inherit; text-decoration: none; transition: color 0.3s ease;">eiphorus.airlines@gmail.com</a>
                     </li>
 
                     <li>
@@ -999,7 +969,7 @@
 
                     <li>
 
-                        <a href="" target="_blank" rel="noopener noreferrer">
+                        <a href="#">
 
                             <img src="../../assets/images/social_media/instagram.png" alt="Instagram">
 
@@ -1081,7 +1051,20 @@
     <script type="module" src="../../scripts/pages/home/home.js"></script>
     <script type="module">
         import { initChatbot } from "../../scripts/components/chatbot.js";
-        document.addEventListener("DOMContentLoaded", () => initChatbot("floating"));
+        document.addEventListener("DOMContentLoaded", () => {
+            initChatbot("floating");
+            
+            // Auto-open chatbot if openChat parameter is present
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('openChat') === 'true') {
+                setTimeout(() => {
+                    const chatToggle = document.getElementById('eiChatToggle');
+                    if (chatToggle) {
+                        chatToggle.click();
+                    }
+                }, 500); // Small delay to ensure chatbot is fully initialized
+            }
+        });
     </script>
 
 </body>

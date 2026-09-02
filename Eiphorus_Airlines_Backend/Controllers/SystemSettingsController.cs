@@ -35,8 +35,7 @@ public class SystemSettingsController : ControllerBase
             RefundOver7Days = settings.RefundOver7Days,
             Refund24hTo7d = settings.Refund24hTo7d,
             Refund3hTo24h = settings.Refund3hTo24h,
-            AllowCancellationUnder3h = settings.AllowCancellationUnder3h,
-            AllowCancellationAfterCheckin = settings.AllowCancellationAfterCheckin,
+            // NOTE: Cancellation settings removed - now using fixed rules
             EffectiveFrom = settings.UpdatedAt
         };
 
@@ -58,11 +57,7 @@ public class ReservationPolicyResponse
     /// <summary>Refund percentage for cancellations 3 to 24 hours before flight (0-100)</summary>
     public int Refund3hTo24h { get; set; }
 
-    /// <summary>Allow cancellations less than 3 hours before departure</summary>
-    public bool AllowCancellationUnder3h { get; set; }
-
-    /// <summary>Allow cancellations after online check-in</summary>
-    public bool AllowCancellationAfterCheckin { get; set; }
+    // NOTE: Cancellation settings removed - now using fixed rules
 
     /// <summary>When this policy became effective</summary>
     public DateTime EffectiveFrom { get; set; }

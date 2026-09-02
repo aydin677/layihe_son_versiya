@@ -14,6 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// ── HTTP Context Accessor for Application layer ──────────────
+builder.Services.AddHttpContextAccessor();
+
 // ── JWT Authentication ────────────────────────────────────────
 var jwtSection = builder.Configuration.GetSection("Jwt");
 var jwtSecret  = jwtSection["Secret"] ?? throw new InvalidOperationException("JWT Secret missing.");
@@ -78,7 +81,13 @@ builder.Services.AddSignalR(opts =>
 builder.Services.AddScoped<ISeatBroadcaster, SignalRSeatBroadcaster>();
 
 // ── Controllers + Swagger ─────────────────────────────────────
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        // Preserve Unicode characters (Azerbaijani: ə, ı, ö, ü, ç, ş, ğ)
+        // Prevent JSON escaping of non-ASCII characters
+        options.JsonSerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -152,12 +161,11 @@ using (var scope = app.Services.CreateScope())
             NormalizedUserName     = "EP-11111111",
             FirstName              = "Eiphorus Airlines",
             LastName               = "Admin",
-            PhoneNumber            = "+994508252092",  // Combined value
-            PhoneCountryCode       = "AZ",             // ISO 3166-1 alpha-2
-            EmailConfirmed         = true,
-            // Minimum required fields (with default values):
-            BirthDate              = new DateOnly(2000, 1, 1),
+            PhoneNumber            = "+994508252092",
+            PhoneCountryCode       = "AZ",
             Gender                 = Eiphorus.Domain.Enums.Gender.Male,
+            EmailConfirmed         = true,
+            BirthDate              = new DateOnly(1990, 1, 1),
             DocumentType           = Eiphorus.Domain.Enums.DocumentType.Passport,
             DocumentNumber         = string.Empty,
             ExpiryDate             = new DateOnly(2099, 12, 31),

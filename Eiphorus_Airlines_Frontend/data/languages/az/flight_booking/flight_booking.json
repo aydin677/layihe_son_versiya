@@ -100,5 +100,8 @@
 
   "session_timeout_title":   "Rezervasiya Sessiyası Başa Çatdı",
   "session_timeout_message": "5 dəqiqə ərzində heç bir fəaliyyət aşkar edilmədiyindən rezervasiya sessiyanız başa çatdı. Müvəqqəti oturacaq seçimləriniz, əlavələriniz və rezervasiya məlumatlarınız silindi. Zəhmət olmasa uçuşunuzu yenidən seçin.",
-  "session_timeout_ok":      "Tamam"
+  "session_timeout_ok":      "Tamam",
+
+  "flight_booking_already_booked": "Sizin artıq bu uçuş üçün biletiniz mövcuddur.",
+  "flight_booking_active_reservation_warning": "Sizin artıq bu uçuş üçün rezervasiyanız var."
 }

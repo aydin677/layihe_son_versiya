@@ -213,7 +213,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     /* =========================
        VALIDATE RETURN DATE
     ========================= */
-    function validateReturnDate() {
+    function validateReturnDate(silent = false) {
         const departure = departureDate.value;
         const returning = returnDate.value;
 
@@ -222,11 +222,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         const depDate = new Date(departure + 'T00:00:00');
         const retDate = new Date(returning + 'T00:00:00');
 
-        if (retDate < depDate) {
-            alert(window.translations?.flight_booking_return_before_departure_error || 
-                  "Return date cannot be before departure date.");
+        // Return date must be strictly after departure date (not same day)
+        if (retDate <= depDate) {
+            if (!silent) {
+                alert(window.translations?.flight_booking_return_after_departure_error || 
+                      "Return date must be at least one day after departure date.");
+            }
             returnDate.value = "";
-            returnDate.focus();
+            if (!silent) returnDate.focus();
             return false;
         }
         return true;
@@ -260,12 +263,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (tripType.value === "round-trip") {
             if (departure) {
-                // Set return date minimum to departure date
-                returnDate.min = departure;
+                // Set return date minimum to departure date + 1 day (strictly after departure)
+                const depDate = new Date(departure + 'T00:00:00');
+                const minReturnDate = new Date(depDate);
+                minReturnDate.setDate(depDate.getDate() + 1);
+                
+                // Format with local date parts; toISOString() may shift the
+                // calendar day in positive UTC offsets.
+                const minReturnDateString = `${minReturnDate.getFullYear()}-${String(minReturnDate.getMonth() + 1).padStart(2, '0')}-${String(minReturnDate.getDate()).padStart(2, '0')}`;
+                returnDate.min = minReturnDateString;
                 returnDate.disabled = false;
 
-                // Clear return date if it's now invalid
-                if (returnDate.value && returnDate.value < departure) {
+                // Clear return date if it's now invalid (same day or before departure)
+                if (returnDate.value && returnDate.value < minReturnDateString) {
                     returnDate.value = "";
                 }
             } else {
@@ -320,7 +330,13 @@ document.addEventListener("DOMContentLoaded", async () => {
        RETURN DATE CHANGE
     ========================= */
     returnDate.addEventListener("change", () => {
-        validateReturnDate();
+        validateReturnDate(true);
+    });
+
+    // Native date inputs allow typed and pasted values. Clear a completed
+    // invalid date immediately, without interrupting manual entry.
+    returnDate.addEventListener("input", () => {
+        validateReturnDate(true);
     });
 
     /* =========================

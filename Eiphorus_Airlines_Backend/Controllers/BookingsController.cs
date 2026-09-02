@@ -109,8 +109,9 @@ public class BookingsController : ControllerBase
     }
 
     /// <summary>
-    /// Permanently deletes a cancelled booking from the database.
-    /// Only Cancelled bookings may be deleted. Only the owner may delete their booking.
+    /// Hides a cancelled or completed-flight booking from the user's My Account view.
+    /// The booking remains in database and visible to admins.
+    /// Only the owner may hide their booking.
     /// DELETE /api/bookings/{reference}/delete
     /// </summary>
     [HttpDelete("{reference}/delete")]
@@ -126,8 +127,8 @@ public class BookingsController : ControllerBase
 
         try
         {
-            await _bookingService.DeleteBookingAsync(reference, userId, cancellationToken);
-            return Ok(new { message = $"Booking {reference} has been permanently deleted." });
+            await _bookingService.HideBookingAsync(reference, userId, cancellationToken);
+            return Ok(new { message = $"Booking {reference} has been removed from your view." });
         }
         catch (KeyNotFoundException)
         {

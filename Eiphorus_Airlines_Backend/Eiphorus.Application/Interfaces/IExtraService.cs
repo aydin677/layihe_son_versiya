@@ -15,4 +15,12 @@ public interface IExtraService
     Task<IEnumerable<ExtraOptionResponse>> GetExtrasByCategoryAsync(
         string category,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Update extra option price (Admin).
+    /// </summary>
+    Task<ExtraOptionResponse?> UpdateExtraPriceAsync(
+        int id,
+        decimal price,
+        CancellationToken cancellationToken = default);
 }

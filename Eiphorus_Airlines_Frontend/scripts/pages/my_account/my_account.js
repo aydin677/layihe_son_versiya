@@ -364,6 +364,19 @@ async function loadReservations() {
         return;
     }
 
+    // Filter out user-hidden bookings using localStorage
+    // This provides client-side persistent hide functionality without backend changes
+    const hiddenBookings = JSON.parse(localStorage.getItem("hiddenBookings") || "[]");
+    bookings = bookings.filter(b => !hiddenBookings.includes(b.bookingReference));
+
+    if (bookings.length === 0) {
+        if (emptyState) emptyState.style.display = "";
+        if (tabBar)     tabBar.style.display     = "none";
+        if (actionBar)  actionBar.style.display  = "none";
+        _cachedGroups = null;
+        return;
+    }
+
     if (emptyState) emptyState.style.display = "none";
     if (tabBar)     tabBar.style.display     = "";
 
@@ -385,9 +398,9 @@ async function loadReservations() {
     const CABIN = {
         "Economy":         t.check_out_economy         || "Economy",
         "PremiumEconomy":  t.check_out_premium_economy || "Premium Economy",
-        "Premium Economy": t.check_out_premium_economy || "Premium Economy",
         "Business":        t.check_out_business        || "Business",
         "First":           t.check_out_first           || "First Class",
+        "FirstClass":      t.check_out_first           || "First Class"
     };
     const localizeCabin = (raw) => CABIN[raw] || raw || "—";
 
@@ -427,21 +440,27 @@ async function loadReservations() {
            </div>` : "";
 
     // ── Group bookings by backend status ──────────────────────────────
+    // Priority: CheckInStatus = Completed → checkedin tab
+    //           ReservationStatus = Cancelled → cancelled tab
+    //           Otherwise → waiting tab
     const groups = { waiting: [], checkedin: [], cancelled: [] };
     bookings.forEach(b => {
-        const s = (b.status || "").toLowerCase().replace(/[-_\s]/g, "");
-        if      (s === "checkedin") groups.checkedin.push(b);
-        else if (s === "cancelled") groups.cancelled.push(b);
-        else                        groups.waiting.push(b);
+        const checkInStatus = (b.checkInStatus || "").toLowerCase().replace(/[-_\s]/g, "");
+        const reservationStatus = (b.status || "").toLowerCase().replace(/[-_\s]/g, "");
+        
+        if (checkInStatus === "completed") {
+            groups.checkedin.push(b);
+        } else if (reservationStatus === "cancelled") {
+            groups.cancelled.push(b);
+        } else {
+            groups.waiting.push(b);
+        }
     });
     _cachedGroups = groups;
 
     // ─────────────────────────────────────────────────────────────────
-    // fmtUtc — formats "HH:mm (UTC+N • City Time)" from a TimeZoneId.
-    // Mirrors the same helper in check_out.js exactly.
+    // fmtUtc — formats "HH:mm (UTC+N)" from a TimeZoneId.
     // tzId is an IANA timezone string e.g. "Asia/Baku".
-    // The city-time label is read from window.translations["tz_Asia/Baku"]
-    // which is already present in check_out.json for all three languages.
     // ─────────────────────────────────────────────────────────────────
     function fmtUtc(tzId) {
         if (!tzId) return "";
@@ -457,8 +476,7 @@ async function loadReservations() {
             const utcStr   = offsetM > 0
                 ? `UTC${sign}${offsetH}:${String(offsetM).padStart(2, "0")}`
                 : `UTC${sign}${offsetH}`;
-            const cityLabel = t[`tz_${tzId}`] || null;
-            return cityLabel ? ` (${utcStr} \u2022 ${cityLabel})` : ` (${utcStr})`;
+            return ` (${utcStr})`;
         } catch { return ""; }
     }
 
@@ -502,15 +520,23 @@ async function loadReservations() {
             ? f.arrivalTime + fmtUtc(f.arrivalTimeZoneId)
             : null;
 
-        // Route: use localized city names; fall back to IATA codes
-        const fromCity = f.fromCity || f.from || "—";
-        const toCity   = f.toCity   || f.to   || "—";
+        // Route: use format "City (IATA) → City (IATA)"
+        // fromCity/toCity = localized city name, from/to = IATA code
+        const fromCity = f.fromCity || "—";
+        const toCity   = f.toCity   || "—";
+        const fromIATA = f.from || "";
+        const toIATA   = f.to || "";
+        
+        // Build route string with city and IATA code
+        const fromLabel = fromIATA ? `${fromCity} (${fromIATA})` : fromCity;
+        const toLabel   = toIATA   ? `${toCity} (${toIATA})`     : toCity;
+        const routeStr  = `${fromLabel} → ${toLabel}`;
 
         return `
         <div class="bk-flight-section">
             <div class="bk-flight-heading">${heading}</div>
             ${row(t.check_out_success_flight_label    || "Flight",          f.flightNumber  || "—")}
-            ${row(t.check_out_success_route_label     || "Route",           `${fromCity} → ${toCity}`)}
+            ${row(t.check_out_success_route_label     || "Route",           routeStr)}
             ${row(t.check_out_success_date_label      || "Date",            fmtDate(f.departureDate))}
             ${depTimeStr ? row(t.check_out_success_departure_time_label || "Departure Time", depTimeStr) : ""}
             ${arrTimeStr ? row(t.check_out_success_arrival_time_label   || "Arrival Time",   arrTimeStr) : ""}
@@ -521,6 +547,34 @@ async function loadReservations() {
                 ? row(t.check_out_success_stops_label || "Stops",           fmtStops(f.stops)) : ""}
             ${row(t.check_out_success_cabin_label     || "Cabin Class",     cabin)}
         </div>`;
+    }
+
+    // ─────────────────────────────────────────────────────────────────
+    // Helper function to get localized flight status text
+    // ─────────────────────────────────────────────────────────────────
+    function getFlightStatusText(flightStatus) {
+        const status = (flightStatus || "").toLowerCase().replace(/[-_\s]/g, "");
+        switch (status) {
+            case "departed":
+                return t.my_account_status_flight_in_progress || "Flight is in progress";
+            case "completed":
+                return t.my_account_status_flight_completed || "Flight completed";
+            default:
+                return "";
+        }
+    }
+
+    function hoursUntilDeparture(booking) {
+        const departureMs = Date.parse(booking.departureUtc || "");
+        return Number.isNaN(departureMs)
+            ? Number.NEGATIVE_INFINITY
+            : (departureMs - Date.now()) / 3600000;
+    }
+
+    function hasCompletedCheckIn(booking) {
+        const status = (booking.checkInStatus || "").toLowerCase().replace(/[-_\s]/g, "");
+        const legacyStatus = (booking.status || "").toLowerCase().replace(/[-_\s]/g, "");
+        return status === "completed" || legacyStatus === "checkedin";
     }
 
     // ─────────────────────────────────────────────────────────────────
@@ -550,12 +604,23 @@ async function loadReservations() {
             const pax  = (b.passengerExtras || []).find(p => p.passengerIndex === i) || {};
             const seat = seatCodes[i] || (t.my_account_booking_not_selected || "—");
 
-            const bagHTML = (Array.isArray(pax.baggage) ? pax.baggage
-                           : pax.baggage ? [pax.baggage] : [])
-                .map(bag => {
-                    const title = resolveExtraTitle(bag) || bag?.title;
-                    if (!title) return "";
-                    const qty  = Number(bag.quantity || 1);
+            // Group identical baggage items to show quantity
+            const baggageArray = Array.isArray(pax.baggage) ? pax.baggage
+                               : pax.baggage ? [pax.baggage] : [];
+            const baggageMap = new Map();
+            baggageArray.forEach(bag => {
+                const title = resolveExtraTitle(bag) || bag?.title;
+                if (!title) return;
+                const key = `${bag.id}-${title}`;
+                if (baggageMap.has(key)) {
+                    baggageMap.get(key).qty++;
+                } else {
+                    baggageMap.set(key, { title, qty: 1 });
+                }
+            });
+            
+            const bagHTML = Array.from(baggageMap.values())
+                .map(({ title, qty }) => {
                     const qStr = qty > 1 ? ` ×${qty}` : "";
                     return `<div class="bk-pax-extra-item">
                         <span class="bk-extra-type">${t.check_out_baggage_label || "Baggage"}:</span>
@@ -575,15 +640,12 @@ async function loadReservations() {
 
             const extrasBlock = [bagHTML, mealHTML, asstHTML].filter(Boolean).join("");
             // Passenger label: "Passenger N – Full Name"
-            // PassengerName is now populated on every PassengerExtrasResponse entry
-            // from SeatReservation.PassengerName (stored at checkout seat-reservation time).
-            // Fall back to PassengerFullName for passenger 0 (ticket holder) when the
-            // per-passenger name is not available, and to generic "Passenger N" otherwise.
+            // PassengerName is populated from SeatReservation.PassengerName (stored at checkout).
+            // Always use the actual passenger's name from seat reservation data.
+            // Do not fall back to booking owner's name.
             const perPaxName = pax.passengerName || null;
-            const fallbackName = (i === 0 && b.passengerFullName) ? b.passengerFullName : null;
-            const resolvedName = perPaxName || fallbackName;
-            const nameLabel = resolvedName
-                ? `${t.check_out_pax_number || "Passenger"} ${i + 1} – ${resolvedName}`
+            const nameLabel = perPaxName
+                ? `${t.check_out_pax_number || "Passenger"} ${i + 1} – ${perPaxName}`
                 : `${t.check_out_pax_number || "Passenger"} ${i + 1}`;
 
             return `
@@ -721,18 +783,62 @@ async function loadReservations() {
         }).join("");
 
         // ── Action buttons (per spec, differ by tab) ─────────────────
-        // waiting   → [Online Check-in] [Cancel]
-        // checkedin → (no actions — cancellation blocked after check-in)
-        // cancelled → [Delete]
-        const checkinBtn = (tab === "waiting")
-            ? `<button class="bk-btn-checkin" data-action="checkin">
-                   ${t.check_out_success_check_in || t.my_account_booking_checkin || "Online Check-In"}</button>` : "";
-        const cancelBtn = (tab === "waiting")
-            ? `<button class="bk-btn-cancel" data-action="cancel">
-                   ${t.my_account_action_cancel || "Cancel"}</button>` : "";
-        const deleteBtn = (tab === "cancelled")
-            ? `<button class="bk-btn-delete" data-action="delete">
-                   ${t.my_account_action_delete || "Delete"}</button>` : "";
+        // waiting tab:   [Online Check-in] [Cancel]
+        // checkedin tab: (no action buttons)
+        // cancelled tab: [Delete]
+        
+        let checkinBtn = "";
+        let cancelBtn = "";
+        let deleteBtn = "";
+        
+        if (tab === "cancelled") {
+            // Cancelled reservations: Show delete button only
+            deleteBtn = `<button class="bk-btn-delete" data-action="delete">
+                           ${t.my_account_action_delete || "Delete"}</button>`;
+        } else if (tab === "checkedin") {
+            // Checked-in reservations: No action buttons
+            checkinBtn = "";
+            cancelBtn = "";
+            deleteBtn = "";
+        } else {
+            // Waiting tab: Check flight status for actions
+            const flightStatus = (b.flightStatus || "").toLowerCase().replace(/[-_\s]/g, "");
+            
+            const isScheduled = flightStatus === "scheduled";
+            const isInProgress = flightStatus === "departed";
+            const isCompleted = flightStatus === "completed";
+            const isCheckedIn = hasCompletedCheckIn(b);
+            const hoursLeft = hoursUntilDeparture(b);
+            const canCheckIn = isScheduled && !isCheckedIn && hoursLeft >= 1;
+            const canCancel = isScheduled && !isCheckedIn && hoursLeft >= 3;
+
+            // Online check-in button: Hide entirely for InProgress or Completed flights
+            // Only show for Scheduled flights (enabled or disabled based on conditions)
+            if (!isInProgress && !isCompleted) {
+                if (canCheckIn) {
+                    checkinBtn = `<button class="bk-btn-checkin" data-action="checkin">
+                                   ${t.check_out_success_check_in || t.my_account_booking_checkin || "Online Check-In"}</button>`;
+                } else {
+                    checkinBtn = `<button class="bk-btn-checkin" data-action="checkin" disabled>
+                                   ${t.check_out_success_check_in || t.my_account_booking_checkin || "Online Check-In"}</button>`;
+                }
+            }
+
+            // User cancellation: Scheduled + not checked in + at least three hours.
+            if (canCancel) {
+                cancelBtn = `<button class="bk-btn-cancel" data-action="cancel">
+                               ${t.my_account_action_cancel || "Cancel"}</button>`;
+            } else {
+                cancelBtn = `<button class="bk-btn-cancel" data-action="cancel" disabled title="${getFlightStatusText(flightStatus)}">
+                               ${t.my_account_action_cancel || "Cancel"}</button>`;
+            }
+
+            // Delete button: Show for Completed flights (UI-only removal)
+            if (isCompleted) {
+                deleteBtn = `<button class="bk-btn-delete" data-action="delete">
+                               ${t.my_account_action_delete || "Delete"}</button>`;
+            }
+        }
 
         // ── Assemble DOM ──────────────────────────────────────────────
         const card = document.createElement("div");
@@ -740,12 +846,62 @@ async function loadReservations() {
         card.dataset.ref = b.bookingReference || "";
         card.dataset.tab = tab;
 
+        // ── Status display logic ────────────────────────────────────────
+        // Three scenarios for cancelled reservations:
+        // 1. Flight deleted (FlightId is null) → "Uçuş ləğv edildi"
+        // 2. Flight cancelled (FlightStatus is "Cancelled") → "Uçuş ləğv edildi"
+        // 3. Admin cancelled reservation (not flight) → "Admin tərəfindən ləğv edildi"
+        // 4. User cancelled reservation → no message
+        
+        let statusText = "";
+        const isFlightDeleted = b.flightId === null || b.flightId === undefined;
+        const flightStatus = (b.flightStatus || "").toLowerCase().replace(/[-_\s]/g, "");
+        const isFlightCancelled = flightStatus === "cancelled";
+        
+        if (tab === "cancelled") {
+            // First priority: Check if this is admin cancellation (100% refund)
+            const totalPaid = Number(b.grandTotal || 0);
+            const refundAmount = Number(b.refundAmount || 0);
+            
+            // If refund is 100% of total (within small margin for rounding), it's admin cancellation
+            const isAdminCancellation = totalPaid > 0 && Math.abs(refundAmount - totalPaid) < 0.01;
+            
+            if (isAdminCancellation) {
+                // Flight-level cancellation (admin cancelled the flight itself)
+                if (isFlightDeleted || isFlightCancelled) {
+                    const flightCancelledText = t.my_account_flight_cancelled || "Flight cancelled";
+                    statusText = `<div class="booking-status-indicator">
+                                    <span class="status-badge status-flightcancelled">${flightCancelledText}</span>
+                                  </div>`;
+                } else {
+                    // Reservation-level cancellation (admin cancelled this specific reservation)
+                    const adminCancelledText = t.my_account_admin_cancelled || "Cancelled by admin";
+                    statusText = `<div class="booking-status-indicator">
+                                    <span class="status-badge status-admincancelled">${adminCancelledText}</span>
+                                  </div>`;
+                }
+            } else {
+                // User cancelled their own reservation - no additional message
+                // (Flight may still be scheduled and active)
+                statusText = "";
+            }
+        } else {
+            // Check flight status for non-cancelled reservations
+            const flightStatusText = getFlightStatusText(flightStatus);
+            if (flightStatusText) {
+                statusText = `<div class="booking-status-indicator">
+                                <span class="status-badge status-${flightStatus}">${flightStatusText}</span>
+                              </div>`;
+            }
+        }
+
         card.innerHTML = `
         <div class="booking-card-header">
             <div class="booking-ref-block">
                 <span class="booking-ref-label">${t.my_account_booking_ref || t.check_out_success_reservation_label || "Booking"}</span>
                 <span class="booking-ref-value">${b.bookingReference || "—"}</span>
             </div>
+            ${statusText}
         </div>
         <div class="booking-card-body">
             <div class="bk-passengers-section">
@@ -800,7 +956,12 @@ async function loadReservations() {
             window.location.href = `../services/check_in.html?ref=${ref}`;
         });
 
-        card.querySelector("[data-action='cancel']")?.addEventListener("click", async () => {
+        card.querySelector("[data-action='cancel']")?.addEventListener("click", async (e) => {
+            // Check if button is disabled
+            if (e.target.disabled) {
+                return; // Do nothing if button is disabled
+            }
+            
             const ref = b.bookingReference;
             const msg = (t.my_account_cancel_confirm || "Cancel booking {ref}?")
                 .replace("{ref}", ref);
@@ -825,17 +986,53 @@ async function loadReservations() {
 
         card.querySelector("[data-action='delete']")?.addEventListener("click", async () => {
             const ref = b.bookingReference;
-            const msg = (t.my_account_delete_confirm || "Permanently delete booking {ref}?")
-                .replace("{ref}", ref);
-            const confirmed = await showConfirm(msg);
-            if (!confirmed) return;
-            const result = await BookingsAPI.hardDelete(ref);
-            if (result?.ok === false) {
-                showNotice(t.my_account_delete_error || "Could not delete booking. Please try again.");
-                return;
+            
+            // Two different delete behaviors:
+            // 1. Cancelled tab: Backend hard-delete (existing behavior)
+            // 2. Completed flight: UI-only removal (new behavior)
+            
+            if (tab === "cancelled") {
+                // Client-side hide for cancelled reservations (no backend call)
+                const msg = t.my_account_delete_confirm || "Remove this booking from your view?";
+                const confirmed = await showConfirm(
+                    msg,
+                    t.my_account_delete_confirm_yes || "Yes",
+                    t.my_account_delete_confirm_no || "No"
+                );
+                if (!confirmed) return;
+                
+                // Store hidden booking reference in localStorage
+                const hiddenBookings = JSON.parse(localStorage.getItem("hiddenBookings") || "[]");
+                if (!hiddenBookings.includes(ref)) {
+                    hiddenBookings.push(ref);
+                    localStorage.setItem("hiddenBookings", JSON.stringify(hiddenBookings));
+                }
+                
+                // Remove card from UI immediately
+                card.remove();
+                afterCardRemoved(tab);
+            } else {
+                // UI-only removal for completed flights
+                // No backend call - just hide from user's view
+                const msg = t.my_account_hide_confirm || "Remove this booking from your reservations?";
+                const confirmed = await showConfirm(
+                    msg,
+                    t.my_account_confirm_yes || "Yes",
+                    t.my_account_confirm_no || "No"
+                );
+                if (!confirmed) return;
+                
+                // Store hidden booking reference in localStorage
+                const hiddenBookings = JSON.parse(localStorage.getItem("hiddenBookings") || "[]");
+                if (!hiddenBookings.includes(ref)) {
+                    hiddenBookings.push(ref);
+                    localStorage.setItem("hiddenBookings", JSON.stringify(hiddenBookings));
+                }
+                
+                // Remove card from UI
+                card.remove();
+                afterCardRemoved(tab);
             }
-            card.remove();
-            afterCardRemoved("cancelled");
         });
 
         return card;
@@ -945,11 +1142,17 @@ async function loadReservations() {
                 const ref = c.dataset.ref;
                 if (!ref) continue;
                 try {
-                    const result = isCancelled
-                        ? await BookingsAPI.hardDelete(ref)
-                        : await BookingsAPI.cancel(ref);
-                    if (result?.ok === false) { failed++; continue; }
-                    if (!isCancelled) {
+                    if (isCancelled) {
+                        // Client-side hide for cancelled bookings (localStorage)
+                        const hiddenBookings = JSON.parse(localStorage.getItem("hiddenBookings") || "[]");
+                        if (!hiddenBookings.includes(ref)) {
+                            hiddenBookings.push(ref);
+                            localStorage.setItem("hiddenBookings", JSON.stringify(hiddenBookings));
+                        }
+                    } else {
+                        // Backend cancel for active bookings
+                        const result = await BookingsAPI.cancel(ref);
+                        if (result?.ok === false) { failed++; continue; }
                         // Move to cancelled panel immediately
                         const cancelPanel = list.querySelector(".res-tab-panel[data-tab='cancelled']");
                         if (cancelPanel && _cachedGroups) {
@@ -1191,6 +1394,12 @@ async function verifyCurrentPassword(password) {
     if (result.ok && result.valid) {
         setFieldOk("errorCurrentPassword");
         _currentPasswordValid = true;
+        
+        // After current password is validated, re-check if new password is same
+        const newPasswordInput = document.getElementById("newPassword");
+        if (newPasswordInput && newPasswordInput.value) {
+            checkSamePassword(password, newPasswordInput.value);
+        }
     } else {
         const t = window.translations || {};
         setFieldError("errorCurrentPassword", t.security_current_wrong || "The current password is incorrect.");
@@ -1363,8 +1572,8 @@ if (securityForm) {
             hasError = true;
         }
 
-        // Check same password
-        if (currentPassword === newPassword) {
+        // Check same password ONLY if current password is validated
+        if (_currentPasswordValid && currentPassword === newPassword) {
             setFieldError("errorNewPassword", t.security_same_password || "Your new password cannot be the same as your current password.");
             hasError = true;
         }

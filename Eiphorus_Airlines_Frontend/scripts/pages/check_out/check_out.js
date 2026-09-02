@@ -521,7 +521,7 @@ function loadFlight() {
         if (el) el.style.display = visible ? "" : "none";
     };
 
-    // UTC offset label: "09:00 (UTC+4 • Baku Time)"
+    // UTC offset label: "09:00 (UTC+4)"
     const fmtUtc = (offset, tzId) => {
         if (offset === null || offset === undefined) return "";
         const sign = offset >= 0 ? "+" : "";
@@ -531,14 +531,13 @@ function loadFlight() {
         const utc  = m > 0
             ? `UTC${sign}${h}:${String(m).padStart(2, "0")}`
             : `UTC${sign}${h}`;
-        const cityTime = (tzId && window.translations?.[`tz_${tzId}`]) || null;
-        return cityTime ? ` (${utc} \u2022 ${cityTime})` : ` (${utc})`;
+        return ` (${utc})`;
     };
 
     // Cabin class label map (used for both outbound and return)
     const cabinMap = {
         "Economy":         t?.check_out_economy         || t?.flight_booking_economy         || "Economy",
-        "Premium Economy": t?.check_out_premium_economy || t?.flight_booking_premium_economy || "Premium Economy",
+        "PremiumEconomy": t?.check_out_premium_economy || t?.flight_booking_premium_economy || "Premium Economy",
         "Business":        t?.check_out_business        || t?.flight_booking_business        || "Business",
         "First":           t?.check_out_first           || t?.flight_booking_first_class     || "First Class"
     };
@@ -770,7 +769,7 @@ function buildFlightSection(t, label, f, getCabinLabel) {
     const duration = formatDuration(f.durationMinutes, t);
     const cabin = getCabinLabel ? getCabinLabel(f.cabinClass) : (f.cabinClass || "—");
 
-    // UTC offset helper — "09:00 (UTC+4 • Baku Time)" merged inline with time
+    // UTC offset helper — "09:00 (UTC+4)" merged inline with time
     const fmtUtc = (offset, tzId) => {
         if (offset === null || offset === undefined) return "";
         const sign = offset >= 0 ? "+" : "";
@@ -780,8 +779,7 @@ function buildFlightSection(t, label, f, getCabinLabel) {
         const utc  = m > 0
             ? `UTC${sign}${h}:${String(m).padStart(2,"0")}`
             : `UTC${sign}${h}`;
-        const cityTime = (tzId && window.translations?.[`tz_${tzId}`]) || null;
-        return cityTime ? ` (${utc} \u2022 ${cityTime})` : ` (${utc})`;
+        return ` (${utc})`;
     };
 
     // Show arrival date always when present
@@ -832,6 +830,16 @@ async function showSuccessCard(bookingReference = null) {
             if (response.ok) {
                 confirmedBooking = await response.json();
                 console.log("[SuccessCard] Loaded confirmed booking from backend:", confirmedBooking);
+                console.log("[Confirmed Booking] Passenger extras:", confirmedBooking.passengerExtras);
+                if (confirmedBooking.passengerExtras) {
+                    confirmedBooking.passengerExtras.forEach((pax, idx) => {
+                        console.log(`[Confirmed Booking] Passenger ${idx}:`, {
+                            baggage: pax.baggage,
+                            meal: pax.meal,
+                            assistance: pax.assistance
+                        });
+                    });
+                }
             } else {
                 console.warn("[SuccessCard] Failed to load booking, using localStorage data");
             }
@@ -867,7 +875,7 @@ async function showSuccessCard(bookingReference = null) {
     const getCabinLabel = (cabinClass) => {
         const cabinMap = {
             "Economy":         t?.check_out_economy         || "Economy",
-            "Premium Economy": t?.check_out_premium_economy || "Premium Economy",
+            "PremiumEconomy": t?.check_out_premium_economy || "Premium Economy",
             "Business":        t?.check_out_business        || "Business",
             "First":           t?.check_out_first           || "First Class"
         };
@@ -926,10 +934,22 @@ async function showSuccessCard(bookingReference = null) {
     });
 
     // Build per-passenger extras lookup: index → {baggage[], meal, assistance}
+    // Use confirmed booking data when available (authoritative backend response)
     const extrasByPassenger = {};
-    if (Array.isArray(booking.passengerExtras)) {
-        booking.passengerExtras.forEach(pax => {
+    const extrasSource = confirmedBooking?.passengerExtras || booking.passengerExtras;
+    
+    console.log('[Passenger Extras Source]', confirmedBooking ? 'Using confirmedBooking.passengerExtras' : 'Using booking.passengerExtras');
+    
+    if (Array.isArray(extrasSource)) {
+        extrasSource.forEach(pax => {
             const idx = pax.passengerIndex ?? 0;
+            console.log(`[Passenger ${idx} Extras]`, {
+                baggage: pax.baggage,
+                baggageLength: Array.isArray(pax.baggage) ? pax.baggage.length : 'not array',
+                meal: pax.meal,
+                assistance: pax.assistance
+            });
+            
             extrasByPassenger[idx] = {
                 baggage: Array.isArray(pax.baggage)
                     ? pax.baggage
@@ -952,11 +972,32 @@ async function showSuccessCard(bookingReference = null) {
             : "";
         const ex         = extrasByPassenger[i] || { baggage: [], meal: null, assistance: null };
 
-        const baggageRows = ex.baggage.map(b => {
+        console.log(`[Passenger ${i + 1} Card] ex.baggage:`, ex.baggage);
+        
+        // Group baggage by ID to show quantity
+        const baggageMap = new Map();
+        ex.baggage.forEach(b => {
+            console.log(`[Passenger ${i + 1}] Processing baggage item:`, { id: b.id, title: b.title });
+            const key = `${b.id}-${b.title}`;
+            if (baggageMap.has(key)) {
+                const existing = baggageMap.get(key);
+                existing.qty++;
+                console.log(`[Passenger ${i + 1}] Incremented quantity for "${b.title}" to ${existing.qty}`);
+            } else {
+                baggageMap.set(key, { ...b, qty: 1 });
+                console.log(`[Passenger ${i + 1}] Added new baggage "${b.title}" with qty=1`);
+            }
+        });
+        
+        console.log(`[Passenger ${i + 1}] Final baggageMap:`, Array.from(baggageMap.values()));
+        
+        const baggageRows = Array.from(baggageMap.values()).map(b => {
             const title = resolveExtraTitle(b) || b?.title;
+            const qtyStr = b.qty > 1 ? ` ×${b.qty}` : "";
+            console.log(`[Passenger ${i + 1}] Rendering baggage: "${title}${qtyStr}"`);
             return title ? `<div class="success-pax-extra-item">
                 <span class="success-extra-type">${t?.check_out_success_baggage_label || "Baggage"}:</span>
-                <span>${title}</span>
+                <span>${title}${qtyStr}</span>
             </div>` : "";
         }).join("");
 
@@ -1036,11 +1077,9 @@ async function showSuccessCard(bookingReference = null) {
         </div>`;
     }).join("");
 
-    // ── Per-extra rows: Use confirmed booking data from backend ──────
-    // When confirmedBooking is available (after payment), use PassengerExtras
-    // from backend which contains the authoritative prices.
-    // Backend returns unit prices without quantity, so always assume qty=1.
-    const extraRows = [];
+    // ── Per-extra rows: Aggregate identical extras across all passengers ──────
+    // Group identical extras by their ID+title to show combined quantities
+    const extrasMap = new Map();
     
     if (confirmedBooking && Array.isArray(confirmedBooking.passengerExtras)) {
         // Use backend data (authoritative)
@@ -1051,13 +1090,21 @@ async function showSuccessCard(bookingReference = null) {
                     const title = resolveExtraTitle(bag) || bag.title;
                     const price = Number(bag.price ?? 0);
                     if (title && price > 0) {
-                        extraRows.push({
-                            title,
-                            qty: 1, // Backend doesn't return quantity, always 1
-                            unitPrice: price,
-                            lineTotal: price,
-                            type: t?.check_out_success_baggage_label || "Baggage"
-                        });
+                        const key = `baggage-${bag.id}-${title}`;
+                        if (extrasMap.has(key)) {
+                            const existing = extrasMap.get(key);
+                            existing.qty++;
+                            existing.lineTotal = existing.unitPrice * existing.qty;
+                        } else {
+                            extrasMap.set(key, {
+                                id: bag.id,
+                                title,
+                                qty: 1,
+                                unitPrice: price,
+                                lineTotal: price,
+                                type: t?.check_out_success_baggage_label || "Baggage"
+                            });
+                        }
                     }
                 });
             }
@@ -1066,13 +1113,21 @@ async function showSuccessCard(bookingReference = null) {
                 const title = resolveExtraTitle(pax.meal) || pax.meal.title;
                 const price = Number(pax.meal.price ?? 0);
                 if (title && price > 0) {
-                    extraRows.push({
-                        title,
-                        qty: 1,
-                        unitPrice: price,
-                        lineTotal: price,
-                        type: t?.check_out_success_meal_label || "Meal"
-                    });
+                    const key = `meal-${pax.meal.id}-${title}`;
+                    if (extrasMap.has(key)) {
+                        const existing = extrasMap.get(key);
+                        existing.qty++;
+                        existing.lineTotal = existing.unitPrice * existing.qty;
+                    } else {
+                        extrasMap.set(key, {
+                            id: pax.meal.id,
+                            title,
+                            qty: 1,
+                            unitPrice: price,
+                            lineTotal: price,
+                            type: t?.check_out_success_meal_label || "Meal"
+                        });
+                    }
                 }
             }
             // Assistance: single object
@@ -1080,54 +1135,103 @@ async function showSuccessCard(bookingReference = null) {
                 const title = resolveExtraTitle(pax.assistance) || pax.assistance.title;
                 const price = Number(pax.assistance.price ?? 0);
                 if (title && price > 0) {
-                    extraRows.push({
-                        title,
-                        qty: 1,
-                        unitPrice: price,
-                        lineTotal: price,
-                        type: t?.check_out_success_assistance_label || "Assistance"
-                    });
+                    const key = `assistance-${pax.assistance.id}-${title}`;
+                    if (extrasMap.has(key)) {
+                        const existing = extrasMap.get(key);
+                        existing.qty++;
+                        existing.lineTotal = existing.unitPrice * existing.qty;
+                    } else {
+                        extrasMap.set(key, {
+                            id: pax.assistance.id,
+                            title,
+                            qty: 1,
+                            unitPrice: price,
+                            lineTotal: price,
+                            type: t?.check_out_success_assistance_label || "Assistance"
+                        });
+                    }
                 }
             }
         });
     } else if (Array.isArray(booking.passengerExtras)) {
         // Fallback: use local state (before payment confirmation)
         booking.passengerExtras.forEach(pax => {
-            // Baggage: single object with quantity (extras.js normalised shape)
-            const bag = pax.baggage;
-            if (bag) {
-                const normalised = Array.isArray(bag) ? bag[0] : bag;
-                if (normalised) {
-                    const title    = resolveExtraTitle(normalised) || normalised.title;
-                    const unitPrice = Number(normalised.price    ?? 0);
-                    const qty      = Number(normalised.quantity  ?? 1);
-                    const lineTotal = unitPrice * qty;
-                    // Only show baggage with price > 0
-                    if (title && unitPrice > 0) extraRows.push({
-                        title,
-                        qty,
-                        unitPrice,
-                        lineTotal,
-                        type: t?.check_out_success_baggage_label || "Baggage"
-                    });
+            // Baggage: can be array or single object with quantity
+            const bags = Array.isArray(pax.baggage) ? pax.baggage : (pax.baggage ? [pax.baggage] : []);
+            bags.forEach(bag => {
+                const title = resolveExtraTitle(bag) || bag.title;
+                const unitPrice = Number(bag.price ?? 0);
+                const itemQty = Number(bag.quantity ?? 1);
+                
+                if (title && unitPrice > 0) {
+                    const key = `baggage-${bag.id}-${title}`;
+                    if (extrasMap.has(key)) {
+                        const existing = extrasMap.get(key);
+                        existing.qty += itemQty;
+                        existing.lineTotal = existing.unitPrice * existing.qty;
+                    } else {
+                        extrasMap.set(key, {
+                            id: bag.id,
+                            title,
+                            qty: itemQty,
+                            unitPrice,
+                            lineTotal: unitPrice * itemQty,
+                            type: t?.check_out_success_baggage_label || "Baggage"
+                        });
+                    }
                 }
-            }
+            });
+            
             // Meal: no quantity
             if (pax.meal && Number(pax.meal.price ?? 0) > 0) {
                 const title = resolveExtraTitle(pax.meal) || pax.meal.title;
                 const price = Number(pax.meal.price ?? 0);
-                if (title) extraRows.push({ title, qty: 1, unitPrice: price, lineTotal: price,
-                    type: t?.check_out_success_meal_label || "Meal" });
+                if (title) {
+                    const key = `meal-${pax.meal.id}-${title}`;
+                    if (extrasMap.has(key)) {
+                        const existing = extrasMap.get(key);
+                        existing.qty++;
+                        existing.lineTotal = existing.unitPrice * existing.qty;
+                    } else {
+                        extrasMap.set(key, {
+                            id: pax.meal.id,
+                            title,
+                            qty: 1,
+                            unitPrice: price,
+                            lineTotal: price,
+                            type: t?.check_out_success_meal_label || "Meal"
+                        });
+                    }
+                }
             }
+            
             // Assistance: no quantity
             if (pax.assistance && Number(pax.assistance.price ?? 0) > 0) {
                 const title = resolveExtraTitle(pax.assistance) || pax.assistance.title;
                 const price = Number(pax.assistance.price ?? 0);
-                if (title) extraRows.push({ title, qty: 1, unitPrice: price, lineTotal: price,
-                    type: t?.check_out_success_assistance_label || "Assistance" });
+                if (title) {
+                    const key = `assistance-${pax.assistance.id}-${title}`;
+                    if (extrasMap.has(key)) {
+                        const existing = extrasMap.get(key);
+                        existing.qty++;
+                        existing.lineTotal = existing.unitPrice * existing.qty;
+                    } else {
+                        extrasMap.set(key, {
+                            id: pax.assistance.id,
+                            title,
+                            qty: 1,
+                            unitPrice: price,
+                            lineTotal: price,
+                            type: t?.check_out_success_assistance_label || "Assistance"
+                        });
+                    }
+                }
             }
         });
     }
+    
+    // Convert map to array
+    const extraRows = Array.from(extrasMap.values());
 
     // Sum from rows — used only for the consistency check
     const extrasFromRows = extraRows.reduce((s, r) => s + r.lineTotal, 0);
@@ -1574,8 +1678,65 @@ function paxUpdatePhonePlaceholder(isoCode, phoneEl, prefixValue) {
    mirrored here.
    ────────────────────────────────────────────────────────────────────── */
 
-/** Allowed name characters — Latin + Azerbaijani special letters + spaces. */
-const PAX_NAME_RE = /^[a-zA-ZƏəÖöÜüĞğÇçŞşİı\s]+$/;
+/** Unicode letters and the existing whitespace behaviour (spaces between name parts). */
+const PAX_NAME_RE       = /^[\p{L}\s]+$/u;
+const PAX_NAME_STRIP_RE = /[^\p{L}\s]/gu;
+
+const PAX_AGE_STATE = Object.freeze({ INVALID: "invalid", YOUNG_MINOR: "young-minor", OLDER_MINOR: "older-minor", ADULT: "adult" });
+
+function paxLocalDate(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if (!match) return null;
+    const [year, month, day] = match.slice(1).map(Number);
+    const date = new Date(year, month - 1, day);
+    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+}
+
+function paxAddCalendarYears(date, years) {
+    const target = new Date(date.getFullYear() + years, date.getMonth(), date.getDate());
+    // A leap-day anniversary is the last day of February in a non-leap year.
+    if (target.getMonth() !== date.getMonth()) return new Date(date.getFullYear() + years, date.getMonth() + 1, 0);
+    return target;
+}
+
+/** Calendar-precise age classification using local calendar dates. */
+function getPassengerAgeState(dobValue, today = new Date()) {
+    const dob = paxLocalDate(dobValue);
+    const localToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (!dob || dob > localToday || localToday < new Date(dob.getFullYear(), dob.getMonth(), dob.getDate() + 7)) return PAX_AGE_STATE.INVALID;
+    if (localToday < paxAddCalendarYears(dob, 10)) return PAX_AGE_STATE.YOUNG_MINOR;
+    if (localToday < paxAddCalendarYears(dob, 18)) return PAX_AGE_STATE.OLDER_MINOR;
+    return PAX_AGE_STATE.ADULT;
+}
+
+function paxSetFieldHidden(id, hidden) {
+    document.getElementById(id)?.closest(".pax-field")?.classList.toggle("pax-field-hidden", hidden);
+}
+
+/** Keep the one card's DOB state, visible fields, and minor checkbox synchronized. */
+function syncPassengerAgeState(i, { autoCheckMinor = false, showDobError = false } = {}) {
+    const dobEl = document.getElementById(`pax_dob_${i}`);
+    const state = getPassengerAgeState(dobEl?.value || "");
+    const card = dobEl?.closest(".pax-form-card");
+    if (!card) return state;
+    card.dataset.ageState = state;
+
+    const minorCb = document.getElementById(`paxMinor_${i}`);
+    const minorRow = minorCb?.closest(".pax-this-is-me-row");
+    const isMinor = state === PAX_AGE_STATE.YOUNG_MINOR || state === PAX_AGE_STATE.OLDER_MINOR;
+    if (minorCb && (autoCheckMinor || !isMinor)) minorCb.checked = isMinor;
+    if (minorRow) minorRow.style.display = document.getElementById(`paxThisIsMe_${i}`)?.checked ? "none" : "";
+
+    const young = state === PAX_AGE_STATE.YOUNG_MINOR;
+    const hidePhone = young || state === PAX_AGE_STATE.OLDER_MINOR;
+    [`pax_docType_${i}`, `pax_idCardSubtype_${i}`, `pax_fin_${i}`, `pax_serial_${i}`, `pax_docNumber_${i}`, `pax_docExpiry_${i}`]
+        .forEach(id => paxSetFieldHidden(id, young));
+    [`pax_phoneCountry_${i}`, `pax_phonePrefix_${i}`, `pax_phone_${i}`]
+        .forEach(id => paxSetFieldHidden(id, hidePhone));
+
+    if (showDobError && dobEl) dobEl.classList.toggle("field-error", state === PAX_AGE_STATE.INVALID);
+    return state;
+}
 
 /**
  * FIN pattern (AZ new id_card): exactly 7 uppercase alphanumeric chars
@@ -1621,27 +1782,9 @@ function validatePassengerCard(i) {
     markErr(`pax_lastName_${i}`, lnErr);
     if (lnErr) valid = false;
 
-    // ── Date of birth — required, must be past, minimum 18 years old ──
-    // Uses the user's local calendar date, not UTC, so that someone who
-    // turns exactly 18 today is correctly accepted.
     const dobVal = get(`pax_dob_${i}`);
-    let dobErr = false;
-    if (!dobVal) {
-        dobErr = true;
-    } else {
-        // Parse the YYYY-MM-DD value as a local date (no timezone shift)
-        const [dy, dm, dd] = dobVal.split("-").map(Number);
-        const now   = new Date();
-        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const dob   = new Date(dy, dm - 1, dd);
-        if (dob >= today) {
-            dobErr = true;  // must be in the past
-        } else {
-            // Exact 18th birthday in local calendar
-            const age18 = new Date(dy + 18, dm - 1, dd);
-            if (today < age18) dobErr = true;
-        }
-    }
+    const ageState = getPassengerAgeState(dobVal);
+    const dobErr = ageState === PAX_AGE_STATE.INVALID;
     markErr(`pax_dob_${i}`, dobErr);
     if (dobErr) valid = false;
 
@@ -1656,6 +1799,9 @@ function validatePassengerCard(i) {
     const natErr = !natv;
     markErr(`pax_nationality_${i}`, natErr);
     if (natErr) valid = false;
+
+    // Young minors provide only identity basics; document and phone fields are not applicable.
+    if (ageState === PAX_AGE_STATE.YOUNG_MINOR) return valid;
 
     // ── Document type ──────────────────────────────────────────────────
     const dtv   = get(`pax_docType_${i}`);
@@ -1737,6 +1883,23 @@ function validatePassengerCard(i) {
             markErr(`pax_docExpiry_${i}`, expErr);
             if (expErr) valid = false;
         }
+    }
+
+    // Adults retain the normal phone requirements. Older minors intentionally skip this block.
+    if (ageState === PAX_AGE_STATE.ADULT) {
+        const country = get(`pax_phoneCountry_${i}`);
+        const prefix = get(`pax_phonePrefix_${i}`);
+        const phone = get(`pax_phone_${i}`);
+        const countryErr = !country;
+        markErr(`pax_phoneCountry_${i}`, countryErr);
+        if (countryErr) valid = false;
+        const rule = paxGetPhoneRule(country);
+        const prefixErr = !!country && !!rule.prefixRequired && !prefix;
+        markErr(`pax_phonePrefix_${i}`, prefixErr);
+        if (prefixErr) valid = false;
+        const phoneErr = !phone || (!!country && !!paxValidatePhone(country, phone, prefix));
+        markErr(`pax_phone_${i}`, phoneErr);
+        if (phoneErr) valid = false;
     }
 
     return valid;
@@ -1859,6 +2022,9 @@ function updateThisIsMeVisibility(selectedIndex) {
             // Show checkbox (either no selection, or this is the selected one)
             toggleRow.style.display = '';
         }
+        // "This is me" only hides this same passenger's minor control.
+        const minorRow = document.querySelector(`#paxMinor_${i}`)?.closest('.pax-this-is-me-row');
+        if (minorRow) minorRow.style.display = i === selectedIndex ? 'none' : '';
     }
 }
 
@@ -1975,7 +2141,8 @@ async function buildPassengerForms() {
             `pax_docNumber_${i}`, `pax_docExpiry_${i}`,
             `pax_phoneCountry_${i}`, `pax_phonePrefix_${i}`, `pax_phone_${i}`
         ];
-        const combined = { _thisIsMe: live._thisIsMe || pers._thisIsMe || false };
+    const combined = { _thisIsMe: live._thisIsMe || pers._thisIsMe || false };
+        combined._minorChecked = live._minorChecked || pers._minorChecked || false;
         fieldIds.forEach(id => { combined[id] = live[id] || pers[id] || ""; });
         merged.push(combined);
     }
@@ -1990,6 +2157,7 @@ async function buildPassengerForms() {
 
     for (let i = 0; i < count; i++) {
         section.appendChild(buildSinglePassengerCard(i, t, rules, merged[i] || null));
+        syncPassengerAgeState(i);
     }
 
     // Attach auto-save listeners after forms are built
@@ -2203,11 +2371,32 @@ function buildSinglePassengerCard(i, t, rules, prefill) {
     lbl.htmlFor = cb.id;
     lbl.textContent = t.check_out_pax_this_is_me || "This is me";
     toggleRow.appendChild(cb); toggleRow.appendChild(lbl);
-    toggleRow.addEventListener("click", e => {
-        if (e.target !== cb) cb.checked = !cb.checked;
-        handleThisIsMeToggle(i, cb.checked);
-    });
+    cb.addEventListener("change", () => handleThisIsMeToggle(i, cb.checked));
     card.appendChild(toggleRow);
+
+    // Use the exact same row class as "This is me" so all checkbox visual and hit-area
+    // behaviour comes from one existing style.  Binding directly to the input avoids the
+    // label's native toggle fighting a container click handler on the first interaction.
+    const minorRow = document.createElement("div");
+    minorRow.className = "pax-this-is-me-row";
+    const minorCb = document.createElement("input");
+    minorCb.type = "checkbox"; minorCb.id = `paxMinor_${i}`; minorCb.dataset.index = String(i);
+    minorCb.checked = !!prefill?._minorChecked;
+    // Prevent manual clicking - checkbox controlled only by age detection logic
+    minorCb.addEventListener("click", (e) => {
+        e.preventDefault();
+        return false;
+    });
+    const minorLabel = document.createElement("label");
+    minorLabel.htmlFor = minorCb.id;
+    minorLabel.textContent = t.check_out_pax_minor || "";
+    // Prevent label click from toggling checkbox
+    minorLabel.addEventListener("click", (e) => {
+        e.preventDefault();
+        return false;
+    });
+    minorRow.append(minorCb, minorLabel);
+    card.appendChild(minorRow);
 
     // ── Per-passenger seat + extras summary (read-only) ───────────────
     // Read from booking.passengerSeatAssignments[i].seatNumber and
@@ -2314,7 +2503,7 @@ function buildSinglePassengerCard(i, t, rules, prefill) {
       if (prefill?.[`pax_firstName_${i}`]) el.value=prefill[`pax_firstName_${i}`];
       el.addEventListener("input",()=>{
           const val=el.value;
-          const cleaned=val.replace(/[^a-zA-ZƏəÖöÜüĞğÇçŞşİı\s]/g,"");
+          const cleaned=val.replace(PAX_NAME_STRIP_RE,"");
           if(val!==cleaned) el.value=cleaned;
           if(!cleaned.trim()||!PAX_NAME_RE.test(cleaned.trim()))
               setPaxErr(`pax_firstName_${i}`, tr().error_name_letters_only||"Only letters are allowed.");
@@ -2328,7 +2517,7 @@ function buildSinglePassengerCard(i, t, rules, prefill) {
       if (prefill?.[`pax_lastName_${i}`]) el.value=prefill[`pax_lastName_${i}`];
       el.addEventListener("input",()=>{
           const val=el.value;
-          const cleaned=val.replace(/[^a-zA-ZƏəÖöÜüĞğÇçŞşİı\s]/g,"");
+          const cleaned=val.replace(PAX_NAME_STRIP_RE,"");
           if(val!==cleaned) el.value=cleaned;
           if(!cleaned.trim()||!PAX_NAME_RE.test(cleaned.trim()))
               setPaxErr(`pax_lastName_${i}`, tr().error_name_letters_only||"Only letters are allowed.");
@@ -2336,16 +2525,13 @@ function buildSinglePassengerCard(i, t, rules, prefill) {
       });
       w.appendChild(el); }
 
-    // dob — 18+ local date (register-identical)
+    // DOB is the source of truth for this card's age state and applicable fields.
     { const w = mkField(`pax_dob_${i}`,"check_out_pax_dob");
       const el = document.createElement("input"); el.type="date"; el.id=`pax_dob_${i}`;
       if (prefill?.[`pax_dob_${i}`]) el.value=prefill[`pax_dob_${i}`];
       el.addEventListener("change",()=>{
-          if(!el.value){setPaxErr(`pax_dob_${i}`,tr().error_age_minimum||"You must be at least 18 years old.");return;}
-          const [dy,dm,dd]=el.value.split("-").map(Number);
-          const now=new Date(); const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-          const dob=new Date(dy,dm-1,dd); const age18=new Date(dy+18,dm-1,dd);
-          if(dob>=today||today<age18) setPaxErr(`pax_dob_${i}`,tr().error_age_minimum||"You must be at least 18 years old.");
+          const state = syncPassengerAgeState(i, { autoCheckMinor: true, showDobError: !!el.value });
+          if (state === PAX_AGE_STATE.INVALID && el.value) setPaxErr(`pax_dob_${i}`,tr().error_age_minimum||"");
           else clearPaxErr(`pax_dob_${i}`);
       });
       w.appendChild(el); }
@@ -2374,6 +2560,7 @@ function buildSinglePassengerCard(i, t, rules, prefill) {
           }
           rebuildDocTypeSelect(i, sel.value, rules, t);
           updatePaxDocFields(i, sel.value, "", rules, "");
+          syncPassengerAgeState(i);
       });
       w.appendChild(sel); }
 
@@ -2395,6 +2582,7 @@ function buildSinglePassengerCard(i, t, rules, prefill) {
           clearPaxErr(`pax_docType_${i}`);
           const nat=(document.getElementById(`pax_nationality_${i}`)?.value||"").toUpperCase();
           updatePaxDocFields(i, nat, sel.value, rules, "");
+          syncPassengerAgeState(i);
           ["pax_docNumber_","pax_fin_","pax_serial_"].forEach(p=>{
               const el=document.getElementById(p+i); if(el) el.value="";
           });
@@ -3047,6 +3235,7 @@ async function applyUserToForm(paxIndex) {
         }
     }
 
+    syncPassengerAgeState(paxIndex, { autoCheckMinor: true });
     // Lock all fields — every profile field must be read-only while checked
     lockPassengerForm(paxIndex);
     // Persist the filled + locked state so it survives navigation
@@ -3062,6 +3251,7 @@ function clearPassengerForm(paxIndex) {
     // Hide all doc section fields (reset to blank state)
     updatePaxDocFields(paxIndex, "", "", DOC_RULES_CHECKOUT || {}, "");
     unlockPassengerForm(paxIndex);
+    syncPassengerAgeState(paxIndex, { autoCheckMinor: true });
     savePassengerFormData();
 }
 
@@ -3072,8 +3262,10 @@ function collectPassengerFormData() {
     for (let i = 0; i < count; i++) {
         const get = id => document.getElementById(id)?.value || "";
         const cb  = document.getElementById(`paxThisIsMe_${i}`);
+        const minorCb = document.getElementById(`paxMinor_${i}`);
         results.push({
             _thisIsMe:                      cb?.checked || false,
+            _minorChecked:                  minorCb?.checked || false,
             [`pax_firstName_${i}`]:         get(`pax_firstName_${i}`),
             [`pax_lastName_${i}`]:          get(`pax_lastName_${i}`),
             [`pax_dob_${i}`]:               get(`pax_dob_${i}`),
@@ -3118,6 +3310,7 @@ function validatePassengerForms() {
 
     for (let i = 0; i < count; i++) {
         const get = id => (document.getElementById(id)?.value || "").trim();
+        const minorCb = document.getElementById(`paxMinor_${i}`);
 
         if (lockedPassengers.has(i)) {
             // Locked — data from auth profile, guaranteed valid.
@@ -3151,28 +3344,48 @@ function validatePassengerForms() {
             if (!validatePassengerCard(i)) allValid = false;
         }
 
-        // Resolve the actual document number that was entered
+        // Resolve document fields based on document type and subtype
         const natCode    = get(`pax_nationality_${i}`).toUpperCase();
         const dtCode     = get(`pax_docType_${i}`);
         const subCode    = get(`pax_idCardSubtype_${i}`);
         const isAzIdCard = natCode === "AZ" && dtCode === "id_card";
-        let   docNumber;
-        if (isAzIdCard && subCode === "new")      docNumber = get(`pax_fin_${i}`);
-        else if (isAzIdCard && subCode === "old") docNumber = get(`pax_serial_${i}`);
-        else                                      docNumber = get(`pax_docNumber_${i}`);
+        
+        // Determine which document fields apply based on document type/subtype
+        let documentNumber = null;
+        let documentSubtype = null;
+        let finCode = null;
+        let serialNumber = null;
+
+        if (isAzIdCard && subCode === "new") {
+            // New generation ID card: uses FIN
+            documentSubtype = "new";
+            finCode = get(`pax_fin_${i}`);
+        } else if (isAzIdCard && subCode === "old") {
+            // Old generation ID card: uses Serial Number
+            documentSubtype = "old";
+            serialNumber = get(`pax_serial_${i}`);
+        } else {
+            // Passport or other documents: uses Document Number
+            documentNumber = get(`pax_docNumber_${i}`);
+        }
 
         passengerResults.push({
+            passengerIndex:   i,
             firstName:        get(`pax_firstName_${i}`),
             lastName:         get(`pax_lastName_${i}`),
             dateOfBirth:      get(`pax_dob_${i}`),
             gender:           get(`pax_gender_${i}`),
             nationality:      get(`pax_nationality_${i}`),
             documentType:     dtCode,
-            documentNumber:   docNumber,
-            expiryDate:       get(`pax_docExpiry_${i}`),
+            documentSubtype:  documentSubtype,
+            finCode:          finCode,
+            serialNumber:     serialNumber,
+            documentNumber:   documentNumber,
+            documentExpiryDate: get(`pax_docExpiry_${i}`),
             phoneCountryCode: get(`pax_phoneCountry_${i}`),
             phonePrefix:      get(`pax_phonePrefix_${i}`),
-            phone:            get(`pax_phone_${i}`),
+            phoneNumber:      get(`pax_phone_${i}`),
+            isMinor:          minorCb?.checked || false,
             seatCode:         (() => {
                 const s = booking.selectedSeats?.[i];
                 return s ? (typeof s === "object" ? s.seatCode : s) : null;
@@ -3286,8 +3499,12 @@ async function createBooking() {
             // Seat-type surcharge total — stored on the booking so My Reservations
             // can display the correct seat price from the backend (not derived).
             seatExtraTotal: Number(booking.seatExtraTotal || 0),
-            passengerExtras: booking.passengerExtrasPayload || []
+            passengerExtras: booking.passengerExtrasPayload || [],
+            passengers: booking.passengers_data || []
         };
+        
+        console.log('[Booking Creation Request] Full payload:', JSON.stringify(bookingRequest, null, 2));
+        console.log('[Booking Creation Request] Passenger extras:', bookingRequest.passengerExtras);
 
         const response = await fetch(`${window.API_BASE_URL}/bookings`, {
             method: 'POST',
@@ -3399,15 +3616,30 @@ payButton.addEventListener("click", async () => {
                   if (Array.isArray(pax.baggage)) {
                       baggageIds = pax.baggage.map(o => o.id);
                   } else if (typeof pax.baggage === "object" && pax.baggage.id) {
-                      baggageIds = [pax.baggage.id];
+                      // Single baggage item with quantity
+                      const qty = Number(pax.baggage.quantity) || 1;
+                      console.log(`[Extras Quantity] Passenger ${pax.passengerIndex}:`);
+                      console.log(`[Extras Quantity]   - Baggage type: ${pax.baggage.title}`);
+                      console.log(`[Extras Quantity]   - Baggage ID: ${pax.baggage.id}`);
+                      console.log(`[Extras Quantity]   - Unit price: $${pax.baggage.price}`);
+                      console.log(`[Extras Quantity]   - Selected quantity: ${qty}`);
+                      console.log(`[Extras Quantity]   - Sending ID repeated ${qty} times: [${Array(qty).fill(pax.baggage.id).join(', ')}]`);
+                      
+                      // Repeat the ID based on quantity to preserve quantity through backend
+                      // Backend creates one BookingExtra per ID with Quantity=1
+                      baggageIds = Array(qty).fill(pax.baggage.id);
                   }
               }
-              return {
+              
+              const payload = {
                   passengerIndex:     pax.passengerIndex,
                   baggageOptionIds:   baggageIds,
                   mealOptionId:       pax.meal?.id        ?? null,
                   assistanceOptionId: pax.assistance?.id  ?? null
               };
+              
+              console.log(`[Checkout Extras Payload] Passenger ${pax.passengerIndex}:`, JSON.stringify(payload, null, 2));
+              return payload;
           })
         : [];
 

@@ -107,6 +107,29 @@ document.addEventListener("languageChanged", () => {
         link.textContent = t.check_in_back_to_bookings || "Back to My Reservations";
     }
     
+    // Update view-only mode texts if in view-only mode
+    const params = new URLSearchParams(window.location.search);
+    const source = params.get("source") || "";
+    const isViewOnlyMode = (source === "services");
+    
+    if (isViewOnlyMode) {
+        const t = window.translations || {};
+        
+        const refInput = document.getElementById("bookingRef");
+        if (refInput) {
+            refInput.placeholder = t.check_in_view_only_mode || "View-only mode";
+            refInput.style.setProperty("color", "#FF0000", "important");
+        }
+        
+        const submitBtn = document.getElementById("ciSubmitBtn");
+        if (submitBtn) {
+            // Keep button text as normal "Confirm Check-In"
+            submitBtn.textContent = t.check_in_submit || "Confirm Check-In";
+            // Remove red color override
+            submitBtn.style.removeProperty("color");
+        }
+    }
+    
     // Re-render policy with new language
     if (window.currentReservationPolicy) {
         renderCheckinReservationPolicy(window.currentReservationPolicy);
@@ -151,6 +174,23 @@ function renderCheckinReservationPolicy(policy) {
 
     const translations = window.translations || {};
 
+    // ── Render Last Modified Date ────────────────────────────────────
+    const lastModifiedEl = document.getElementById('policyLastModified');
+    if (lastModifiedEl && policy.effectiveFrom) {
+        // Backend sends UTC timestamp, format it directly without timezone conversion
+        // Expected format: "2026-08-23T18:35:00" (already in UTC)
+        const utcString = policy.effectiveFrom.replace('T', ' ').substring(0, 16) + ' UTC+0';
+        
+        const lastModifiedText = translations.check_in_policy_last_modified || 'Last modified:';
+        const snapshotNote = translations.check_in_policy_snapshot_note || 
+            '(Reservations created before the last modification date and time are subject to the refund rules that were in effect at that time.)';
+        
+        lastModifiedEl.innerHTML = `
+            <strong style="color: #0A2342;">${lastModifiedText} ${utcString}</strong><br>
+            <em style="font-size: 0.85rem; color: #FF0000;">${snapshotNote}</em>
+        `;
+    }
+
     // Refund percentages
     const items = [];
 
@@ -176,10 +216,6 @@ function renderCheckinReservationPolicy(policy) {
     if (policy.allowCancellationUnder3h) {
         if (translations.check_in_policy_under_3h_allowed) {
             items.push(translations.check_in_policy_under_3h_allowed);
-        }
-    } else {
-        if (translations.check_in_policy_under_3h_not_allowed) {
-            items.push(translations.check_in_policy_under_3h_not_allowed);
         }
     }
 
@@ -209,16 +245,51 @@ loadAndRenderCheckinReservationPolicy();
    MAIN INIT
 ========================= */
 async function init() {
-    // ── 1. Read booking reference from URL ───────────────────────────
+    // ── 1. Read URL parameters ───────────────────────────────────────
     const params = new URLSearchParams(window.location.search);
     const ref    = decodeURIComponent(params.get("ref") || "").trim();
+    const source = params.get("source") || ""; // "services" or empty
 
+    // ── 2. If source=services, enable view-only mode ─────────────────
+    const isViewOnlyMode = (source === "services");
+
+    if (isViewOnlyMode) {
+        // View-only mode: show policy info only, disable interaction
+        const refInput = document.getElementById("bookingRef");
+        if (refInput) {
+            refInput.disabled = true;
+            const t = window.translations || {};
+            refInput.placeholder = t.check_in_view_only_mode || "View-only mode";
+            refInput.style.color = "#FF0000 !important";
+        }
+        
+        const checkbox = document.getElementById("ciAcceptCheckbox");
+        if (checkbox) checkbox.disabled = true;
+        
+        const submitBtn = document.getElementById("ciSubmitBtn");
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            const t = window.translations || {};
+            // Keep normal "Confirm Check-In" text, don't override with view-only text
+            submitBtn.textContent = t.check_in_submit || "Confirm Check-In";
+            // Remove color override - let CSS handle button colors
+            submitBtn.style.removeProperty("color");
+        }
+        
+        // Show main panel immediately for policy viewing
+        showMainOrError("mainPanel");
+        syncSubmitLabel();
+        syncAcceptError();
+        return;
+    }
+
+    // ── 3. Normal mode: require booking reference ────────────────────
     if (!ref) {
         showError("check_in_no_ref");
         return;
     }
 
-    // ── 2. Fill Booking Reference field (read-only) ──────────────────
+    // ── 4. Fill Booking Reference field (read-only) ──────────────────
     const refInput = document.getElementById("bookingRef");
     if (refInput) {
         refInput.value    = ref;
@@ -240,8 +311,10 @@ async function init() {
     }
 
     const status = (booking.status || "").toLowerCase().replace(/[-_\s]/g, "");
+    const checkInStatus = (booking.checkInStatus || "").toLowerCase().replace(/[-_\s]/g, "");
+    const flightStatus = (booking.flightStatus || "").toLowerCase().replace(/[-_\s]/g, "");
 
-    if (status === "checkedin") {
+    if (status === "checkedin" || checkInStatus === "completed") {
         showError("check_in_already_done");
         return;
     }
@@ -250,6 +323,13 @@ async function init() {
         return;
     }
     if (status !== "confirmed" && status !== "pending") {
+        showError("check_in_not_eligible");
+        return;
+    }
+
+    const departureMs = Date.parse(booking.departureUtc || "");
+    const hoursLeft = (departureMs - Date.now()) / 3600000;
+    if (flightStatus !== "scheduled" || Number.isNaN(hoursLeft) || hoursLeft < 1) {
         showError("check_in_not_eligible");
         return;
     }

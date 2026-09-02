@@ -38,6 +38,7 @@
   "flight_booking_first_class": "Первый класс",
 
   "flight_booking_search_button": "Найти рейсы",
+  "flight_booking_rules_button": "Онлайн-регистрация и правила бронирования",
 
   "flight_booking_select_departure_city": "Пожалуйста, выберите город отправления.",
   "flight_booking_select_destination_city": "Пожалуйста, выберите город назначения.",
@@ -46,5 +47,6 @@
   "flight_booking_same_airport_error": "Аэропорты отправления и прибытия не могут быть одинаковыми. Пожалуйста, выберите разные аэропорты.",
   "flight_booking_past_date_error": "Дата вылета не может быть в прошлом. Пожалуйста, выберите сегодняшнюю или будущую дату.",
   "flight_booking_return_before_departure_error": "Дата возвращения не может быть раньше даты вылета. Пожалуйста, выберите правильную дату.",
+  "flight_booking_return_after_departure_error": "Дата возвращения должна быть как минимум на 1 день позже даты вылета.",
   "flight_booking_select_departure_first": "Сначала выберите дату вылета."
 }

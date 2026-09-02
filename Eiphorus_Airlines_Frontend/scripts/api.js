@@ -641,9 +641,9 @@ const BookingsAPI = {
     },
 
     /**
-     * Permanently delete a cancelled booking.
+     * Hide a cancelled or completed-flight booking from the user's account view.
      * DELETE /api/bookings/{reference}/delete
-     * Only works on bookings already in Cancelled status.
+     * The server retains the existing hide behavior.
      */
     async hardDelete(reference) {
         try {

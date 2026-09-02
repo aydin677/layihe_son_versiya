@@ -38,6 +38,7 @@
   "flight_booking_first_class": "First class",
 
   "flight_booking_search_button": "Find flights",
+  "flight_booking_rules_button": "Online Check-in & Reservation Rules",
 
   "flight_booking_select_departure_city": "Please, select a departure city.",
   "flight_booking_select_destination_city": "Please, select a destination city.",
@@ -46,5 +47,6 @@
   "flight_booking_same_airport_error": "Departure and arrival airports cannot be the same. Please select different airports.",
   "flight_booking_past_date_error": "Departure date cannot be in the past. Please select today or a future date.",
   "flight_booking_return_before_departure_error": "Return date cannot be before departure date. Please select a valid date.",
+  "flight_booking_return_after_departure_error": "Return date must be at least one day after departure date.",
   "flight_booking_select_departure_first": "Please select a departure date first."
 }

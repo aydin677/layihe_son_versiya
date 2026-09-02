@@ -27,6 +27,12 @@ public class AdminAirportListItemResponse
     /// <summary>Number of flights using this airport (departure or arrival)</summary>
     public int FlightCount { get; set; }
 
-    /// <summary>Airport active status (true if flights exist, false otherwise)</summary>
+    /// <summary>Number of planned flights (status = Scheduled)</summary>
+    public int PlannedFlightCount { get; set; }
+
+    /// <summary>Number of in-progress flights (status = Departed)</summary>
+    public int InProgressFlightCount { get; set; }
+
+    /// <summary>Airport active status (true if has planned or in-progress flights)</summary>
     public bool IsActive { get; set; }
 }

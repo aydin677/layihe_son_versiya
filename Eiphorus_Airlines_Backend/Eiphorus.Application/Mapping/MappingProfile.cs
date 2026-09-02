@@ -6,6 +6,7 @@ using Eiphorus.Application.DTOs.Extras;
 using Eiphorus.Application.DTOs.Flights;
 using Eiphorus.Application.DTOs.Seats;
 using Eiphorus.Domain.Entities;
+using Eiphorus.Domain.Enums;
 using TimeZoneConverter;
 
 namespace Eiphorus.Application.Mapping;
@@ -48,13 +49,140 @@ public static class MappingProfile
             return 0m;
         }
     }
+
+    /// <summary>
+    /// Calculate arrival date using timezone-aware UTC conversion.
+    /// 
+    /// Process:
+    /// 1. Combine departure date + time in departure timezone
+    /// 2. Convert to UTC
+    /// 3. Add duration minutes
+    /// 4. Convert to arrival timezone
+    /// 5. Extract arrival date
+    /// 
+    /// This correctly handles flights that:
+    /// - Arrive on the same local date despite earlier clock time (e.g. GYD 16:00 → LHR 14:00)
+    /// - Actually cross midnight and arrive the next day
+    /// - Cross timezone boundaries
+    /// </summary>
+    public static DateOnly CalculateArrivalDate(
+        DateOnly departureDate,
+        TimeOnly departureTime,
+        int durationMinutes,
+        string? departureTimeZoneId,
+        string? arrivalTimeZoneId)
+    {
+        // Fallback: if timezone info missing, use simple time comparison (old logic)
+        if (string.IsNullOrWhiteSpace(departureTimeZoneId) || 
+            string.IsNullOrWhiteSpace(arrivalTimeZoneId))
+        {
+            // Legacy calculation: assumes same timezone or no timezone data
+            var arrivalTime = departureTime.AddMinutes(durationMinutes);
+            var daysCrossed = (departureTime.ToTimeSpan().TotalMinutes + durationMinutes) / 1440;
+            return departureDate.AddDays((int)daysCrossed);
+        }
+
+        try
+        {
+            // Resolve IANA timezone IDs
+            var depTzId = departureTimeZoneId == "Asia/Abu_Dhabi" ? "Asia/Dubai" : departureTimeZoneId;
+            var arrTzId = arrivalTimeZoneId == "Asia/Abu_Dhabi" ? "Asia/Dubai" : arrivalTimeZoneId;
+
+            var departureTz = TZConvert.GetTimeZoneInfo(depTzId);
+            var arrivalTz = TZConvert.GetTimeZoneInfo(arrTzId);
+
+            // 1. Create departure local datetime (unspecified kind)
+            var departureLocal = departureDate.ToDateTime(departureTime);
+
+            // 2. Convert departure local time to UTC
+            var departureUtc = TimeZoneInfo.ConvertTimeToUtc(
+                DateTime.SpecifyKind(departureLocal, DateTimeKind.Unspecified),
+                departureTz
+            );
+
+            // 3. Add flight duration
+            var arrivalUtc = departureUtc.AddMinutes(durationMinutes);
+
+            // 4. Convert UTC to arrival timezone
+            var arrivalLocal = TimeZoneInfo.ConvertTimeFromUtc(arrivalUtc, arrivalTz);
+
+            // 5. Extract arrival date
+            return DateOnly.FromDateTime(arrivalLocal);
+        }
+        catch
+        {
+            // Fallback on exception: use simple calculation
+            var arrivalTime = departureTime.AddMinutes(durationMinutes);
+            var daysCrossed = (departureTime.ToTimeSpan().TotalMinutes + durationMinutes) / 1440;
+            return departureDate.AddDays((int)daysCrossed);
+        }
+    }
+
+    /// <summary>
+    /// Extension method: Calculate arrival date for a Flight entity.
+    /// Uses the flight's departure/arrival airport timezone IDs.
+    /// </summary>
+    public static DateOnly CalculateArrivalDate(this Flight flight)
+    {
+        return CalculateArrivalDate(
+            flight.FlightDate,
+            flight.DepartureTime,
+            flight.DurationMinutes,
+            flight.DepartureAirport?.TimeZoneId,
+            flight.ArrivalAirport?.TimeZoneId
+        );
+    }
     // ──────────────────────────────────────────
     // Airport
     // ──────────────────────────────────────────
 
-    public static AirportResponse ToResponse(this Airport airport, string language = "en")
+    public static AirportResponse ToResponse(this Airport airport, string language = "en", IEnumerable<Flight>? allFlights = null)
     {
         var lang = language?.ToLower() ?? "en";
+        
+        // Calculate flight counts if flights are provided
+        int totalFlightCount = 0;
+        int plannedFlightCount = 0;
+        int inProgressFlightCount = 0;
+        
+        if (allFlights != null)
+        {
+            // Find all flights associated with this airport (avoiding double-counting)
+            var associatedFlights = allFlights
+                .Where(f => 
+                    f.DepartureAirportId == airport.Id ||
+                    f.ArrivalAirportId == airport.Id ||
+                    f.ReturnDepartureAirportId == airport.Id ||
+                    f.ReturnArrivalAirportId == airport.Id)
+                .Distinct()
+                .ToList();
+            
+            // DEBUG: Log airport and associated flights
+            Console.WriteLine($"[AIRPORT DEBUG] Airport: {airport.Code} (ID: {airport.Id})");
+            Console.WriteLine($"[AIRPORT DEBUG] Associated flights count: {associatedFlights.Count}");
+            foreach (var flight in associatedFlights)
+            {
+                Console.WriteLine($"[AIRPORT DEBUG]   - Flight {flight.FlightNumber} (ID: {flight.Id}), Status: {flight.Status}, " +
+                    $"Departure: {flight.DepartureAirportId}, Arrival: {flight.ArrivalAirportId}, " +
+                    $"ReturnDeparture: {flight.ReturnDepartureAirportId}, ReturnArrival: {flight.ReturnArrivalAirportId}");
+            }
+            
+            // Total flights = all non-cancelled flights
+            totalFlightCount = associatedFlights.Count(f => f.Status != FlightStatus.Cancelled);
+            
+            // Planned flights = only flights with Scheduled status
+            plannedFlightCount = associatedFlights.Count(f => f.Status == FlightStatus.Scheduled);
+            
+            // In-progress flights = only flights with Departed status
+            inProgressFlightCount = associatedFlights.Count(f => f.Status == FlightStatus.Departed);
+            
+            Console.WriteLine($"[AIRPORT DEBUG] {airport.Code} -> Total: {totalFlightCount}, Planned: {plannedFlightCount}, In-Progress: {inProgressFlightCount}");
+            Console.WriteLine($"[AIRPORT DEBUG] {airport.Code} -> Status breakdown:");
+            foreach (var flight in associatedFlights)
+            {
+                Console.WriteLine($"[AIRPORT DEBUG]   {flight.FlightNumber}: Status={flight.Status} (enum value={(int)flight.Status})");
+            }
+        }
         
         return new AirportResponse
         {
@@ -79,7 +207,11 @@ public static class MappingProfile
                 _ => airport.CountryEn
             },
             TimeZoneId    = airport.TimeZoneId,
-            UtcOffsetHours = GetCurrentUtcOffset(airport.TimeZoneId)
+            UtcOffsetHours = GetCurrentUtcOffset(airport.TimeZoneId),
+            FlightCount = totalFlightCount,
+            PlannedFlightCount = plannedFlightCount,
+            InProgressFlightCount = inProgressFlightCount,
+            IsActive = plannedFlightCount > 0 || inProgressFlightCount > 0
         };
     }
 
@@ -152,11 +284,8 @@ public static class MappingProfile
 
     public static FlightResponse ToResponse(this Flight flight, decimal selectedClassPrice = 0)
     {
-        // Arrival date: same as departure unless the flight crosses midnight
-        // (ArrivalTime < DepartureTime means we ticked past 00:00).
-        var arrivalDate = flight.ArrivalTime < flight.DepartureTime
-            ? flight.FlightDate.AddDays(1)
-            : flight.FlightDate;
+        // Calculate arrival date using timezone-aware UTC conversion
+        var arrivalDate = flight.CalculateArrivalDate();
 
         // ── Return leg (Round Trip only) ─────────────────────────────
         ReturnLegDto? returnLeg = null;
@@ -169,7 +298,15 @@ public static class MappingProfile
             var retDepTime = flight.ReturnDepartureTime.Value;
             var retArrTime = flight.ReturnArrivalTime.Value;
             var retDate    = flight.ReturnFlightDate.Value;
-            var retArrDate = retArrTime < retDepTime ? retDate.AddDays(1) : retDate;
+            
+            // Calculate return arrival date using timezone-aware conversion
+            var retArrDate = CalculateArrivalDate(
+                retDate,
+                retDepTime,
+                flight.ReturnDurationMinutes ?? 0,
+                flight.ReturnDepartureAirport.TimeZoneId,
+                flight.ReturnArrivalAirport.TimeZoneId
+            );
 
             returnLeg = new ReturnLegDto
             {

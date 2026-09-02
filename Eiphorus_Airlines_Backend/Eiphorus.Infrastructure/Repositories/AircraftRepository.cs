@@ -19,14 +19,30 @@ public class AircraftRepository : Repository<Aircraft>, IRepository<Aircraft>
     {
         return await _dbSet
             .Include(a => a.Cabins)
+            .Include(a => a.Flights)
+                .ThenInclude(f => f.Bookings)
+            .Include(a => a.FlightSchedules)
             .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
     }
 
     public override async Task<IEnumerable<Aircraft>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return await _dbSet
+        var query = _dbSet
             .Include(a => a.Cabins)
-            .ToListAsync(cancellationToken);
+            .Include(a => a.Flights)
+                .ThenInclude(f => f.Bookings)
+            .Include(a => a.FlightSchedules);
+            
+        var result = await query.ToListAsync(cancellationToken);
+        
+        // Log what was retrieved
+        foreach (var aircraft in result)
+        {
+            var flightCount = aircraft.Flights?.Count ?? 0;
+            Console.WriteLine($"[AircraftRepository.GetAllAsync] Aircraft {aircraft.Model} (ID: {aircraft.Id}) - Flights loaded: {flightCount}");
+        }
+        
+        return result;
     }
 
     public new async Task<IEnumerable<Aircraft>> FindAsync(
@@ -35,6 +51,9 @@ public class AircraftRepository : Repository<Aircraft>, IRepository<Aircraft>
     {
         return await _dbSet
             .Include(a => a.Cabins)
+            .Include(a => a.Flights)
+                .ThenInclude(f => f.Bookings)
+            .Include(a => a.FlightSchedules)
             .Where(predicate)
             .ToListAsync(cancellationToken);
     }

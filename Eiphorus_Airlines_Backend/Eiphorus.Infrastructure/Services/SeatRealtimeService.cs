@@ -1,6 +1,7 @@
 using Eiphorus.Application.Interfaces;
 using Eiphorus.Domain.Entities;
 using Eiphorus.Domain.Enums;
+using Eiphorus.Domain.Interfaces;
 using Eiphorus.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -23,6 +24,7 @@ public sealed class SeatRealtimeService : ISeatRealtimeService
 {
     private readonly AppDbContext                  _db;
     private readonly ISeatBroadcaster              _broadcaster;
+    private readonly IBookingRepository            _bookingRepository;
     private readonly ILogger<SeatRealtimeService>  _logger;
     private readonly int                           _holdMinutes;
 
@@ -49,13 +51,15 @@ public sealed class SeatRealtimeService : ISeatRealtimeService
     public SeatRealtimeService(
         AppDbContext                  db,
         ISeatBroadcaster              broadcaster,
+        IBookingRepository            bookingRepository,
         IConfiguration                config,
         ILogger<SeatRealtimeService>  logger)
     {
-        _db          = db;
-        _broadcaster = broadcaster;
-        _logger      = logger;
-        _holdMinutes = config.GetValue<int>("SeatHold:HoldMinutes", 10);
+        _db                = db;
+        _broadcaster       = broadcaster;
+        _bookingRepository = bookingRepository;
+        _logger            = logger;
+        _holdMinutes       = config.GetValue<int>("SeatHold:HoldMinutes", 10);
     }
 
     // ── HoldSeat ─────────────────────────────────────────────────────
@@ -320,6 +324,48 @@ public sealed class SeatRealtimeService : ISeatRealtimeService
             .OrderBy(s => s.Row).ThenBy(s => s.Letter)
             .ToListAsync(ct);
 
+        // ═══ DIAGNOSTIC: Log seat statuses for occupied seats ═══
+        var occupiedSeats = seats.Where(s => s.Status != SeatStatus.Available).ToList();
+        if (occupiedSeats.Any())
+        {
+            _logger.LogWarning(
+                "=== GetSeatMapAsync: FlightId={FlightId}, Cabin={Cabin}, Found {Count} non-available seats ===",
+                flightId, cabinClass, occupiedSeats.Count);
+
+            foreach (var seat in occupiedSeats)
+            {
+                // Find associated SeatReservations to understand WHY the seat is occupied
+                var reservations = await _db.SeatReservations
+                    .Include(sr => sr.Booking)
+                    .Where(sr => sr.SeatId == seat.Id && sr.FlightId == flightId)
+                    .ToListAsync(ct);
+
+                if (reservations.Any())
+                {
+                    foreach (var res in reservations)
+                    {
+                        _logger.LogWarning(
+                            "Seat {SeatCode} (ID:{SeatId}) Status={Status} | " +
+                            "SeatReservation ID:{ResId} | " +
+                            "Booking:{BookingRef} Status:{BookingStatus} | " +
+                            "IsConfirmed:{IsConfirmed} IsCheckedIn:{IsCheckedIn}",
+                            seat.SeatCode, seat.Id, seat.Status,
+                            res.Id,
+                            res.Booking?.BookingReference ?? "NULL", res.Booking?.Status.ToString() ?? "NULL",
+                            res.IsConfirmed, res.IsCheckedIn);
+                    }
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        "Seat {SeatCode} (ID:{SeatId}) Status={Status} | NO SeatReservation found!",
+                        seat.SeatCode, seat.Id, seat.Status);
+                }
+            }
+            _logger.LogWarning("=== End seat status diagnostic ===");
+        }
+        // ═══ END DIAGNOSTIC ═══
+
         // Build a set of seat IDs owned by the current user so each
         // SeatStatusDto can carry IsOwnedByCurrentUser without an extra
         // per-seat query.
@@ -407,6 +453,38 @@ public sealed class SeatRealtimeService : ISeatRealtimeService
         if (!Enum.TryParse<CabinClass>(
                 cabinClass.Replace(" ", ""), ignoreCase: true, out var cc))
             return (false, 0);
+
+        // Check if user already has an active booking for this flight
+        // UserId is a GUID string, not an int - query via BookingRepository
+        var userBookings = await _db.Set<Booking>()
+            .Where(b => b.UserId == userId && b.FlightId.HasValue)
+            .ToListAsync(ct);
+
+        var activeBookings = userBookings
+            .Where(b => b.FlightId.Value == flightId
+                     && (b.Status == Domain.Enums.BookingStatus.Pending
+                      || b.Status == Domain.Enums.BookingStatus.Confirmed
+                      || b.Status == Domain.Enums.BookingStatus.CheckedIn))
+            .ToList();
+
+        _logger.LogInformation("[SEAT RESERVATION] Checked active bookings for UserId={UserId}, FlightId={FlightId}, Found={Count}", 
+            userId, flightId, activeBookings.Count);
+
+        if (activeBookings.Any())
+        {
+            foreach (var booking in activeBookings)
+            {
+                _logger.LogWarning("[SEAT RESERVATION] Active booking found: {BookingRef}, Status={Status}, FlightId={FlightId}",
+                    booking.BookingReference, booking.Status, booking.FlightId);
+            }
+            
+            _logger.LogWarning(
+                "[SEAT RESERVATION] BLOCKED: User {UserId} already has active booking for flight {FlightId}",
+                userId, flightId);
+            return (false, 0);
+        }
+        
+        _logger.LogInformation("[SEAT RESERVATION] No active bookings found, proceeding with reservation");
 
         var gate = GateFor(flightId);
         await gate.WaitAsync(ct);

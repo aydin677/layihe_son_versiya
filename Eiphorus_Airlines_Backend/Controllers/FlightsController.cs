@@ -380,4 +380,215 @@ public class FlightsController : ControllerBase
                     "Something went wrong. Please try again later."));
         }
     }
+
+    /// <summary>
+    /// Delete a flight (admin only).
+    /// Only Scheduled flights can be deleted.
+    /// Completed flights cannot be deleted (historical records).
+    /// If the flight has bookings, appropriate refunds will be processed.
+    /// </summary>
+    [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> Delete(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        Console.WriteLine($"[FLIGHT DELETE DEBUG] ========================================");
+        Console.WriteLine($"[FLIGHT DELETE DEBUG] CONTROLLER ENTERED - FlightId: {id}");
+        Console.WriteLine($"[FLIGHT DELETE DEBUG] Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss.fff} UTC");
+        Console.WriteLine($"[FLIGHT DELETE DEBUG] ========================================");
+        
+        try
+        {
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] Calling _flightService.DeleteFlightAsync({id})");
+            
+            await _flightService.DeleteFlightAsync(id, cancellationToken);
+            
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] DeleteFlightAsync completed successfully");
+            
+            return Ok(ApiResponse<object>.SuccessResponse(
+                new { deletedFlightId = id },
+                "Flight deleted successfully"));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] ❌ KeyNotFoundException: {ex.Message}");
+            
+            _logger.LogWarning(ex, "Flight not found: {FlightId}", id);
+            
+            return NotFound(ApiResponse<object>.ErrorResponse(ex.Message));
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] ❌ InvalidOperationException: {ex.Message}");
+            
+            _logger.LogWarning(ex, "Cannot delete flight {FlightId}: {Message}", id, ex.Message);
+            
+            return BadRequest(ApiResponse<object>.ErrorResponse(ex.Message));
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] ========================================");
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] ❌❌❌ EXCEPTION IN CONTROLLER ❌❌❌");
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] Exception Type: {ex.GetType().FullName}");
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] Exception Message: {ex.Message}");
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] ========================================");
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] FULL EXCEPTION DETAILS:");
+            Console.WriteLine(ex.ToString());
+            Console.WriteLine($"[FLIGHT DELETE DEBUG] ========================================");
+            
+            if (ex.InnerException != null)
+            {
+                Console.WriteLine($"[FLIGHT DELETE DEBUG] ========================================");
+                Console.WriteLine($"[FLIGHT DELETE DEBUG] INNER EXCEPTION:");
+                Console.WriteLine($"[FLIGHT DELETE DEBUG] Type: {ex.InnerException.GetType().FullName}");
+                Console.WriteLine($"[FLIGHT DELETE DEBUG] Message: {ex.InnerException.Message}");
+                Console.WriteLine($"[FLIGHT DELETE DEBUG] ========================================");
+                Console.WriteLine($"[FLIGHT DELETE DEBUG] FULL INNER EXCEPTION:");
+                Console.WriteLine(ex.InnerException.ToString());
+                Console.WriteLine($"[FLIGHT DELETE DEBUG] ========================================");
+            }
+            
+            _logger.LogError(ex, "Failed to delete flight {FlightId}", id);
+            
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse<object>.ErrorResponse(
+                    "Something went wrong. Please try again later."));
+        }
+    }
+
+    [HttpDelete("{id}/hard")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status500InternalServerError)]
+    public async Task<IActionResult> HardDelete(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ========================================");
+        Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] CONTROLLER ENTERED - FlightId: {id}");
+        Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss.fff} UTC");
+        Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ========================================");
+        
+        try
+        {
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] Calling _flightService.HardDeleteFlightAsync({id})");
+            
+            await _flightService.HardDeleteFlightAsync(id, cancellationToken);
+            
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] HardDeleteFlightAsync completed successfully");
+            
+            return Ok(ApiResponse<object>.SuccessResponse(
+                new { deletedFlightId = id },
+                "Flight permanently deleted successfully"));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ❌ KeyNotFoundException: {ex.Message}");
+            
+            _logger.LogWarning(ex, "Flight not found: {FlightId}", id);
+            
+            return NotFound(ApiResponse<object>.ErrorResponse(ex.Message));
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ❌ InvalidOperationException: {ex.Message}");
+            
+            _logger.LogWarning(ex, "Cannot hard delete flight {FlightId}: {Message}", id, ex.Message);
+            
+            return BadRequest(ApiResponse<object>.ErrorResponse(ex.Message));
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ========================================");
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ❌❌❌ EXCEPTION IN CONTROLLER ❌❌❌");
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] Exception Type: {ex.GetType().FullName}");
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] Exception Message: {ex.Message}");
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ========================================");
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] FULL EXCEPTION DETAILS:");
+            Console.WriteLine(ex.ToString());
+            Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ========================================");
+            
+            if (ex.InnerException != null)
+            {
+                Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ========================================");
+                Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] INNER EXCEPTION:");
+                Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] Type: {ex.InnerException.GetType().FullName}");
+                Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] Message: {ex.InnerException.Message}");
+                Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ========================================");
+                Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] FULL INNER EXCEPTION:");
+                Console.WriteLine(ex.InnerException.ToString());
+                Console.WriteLine($"[FLIGHT HARD DELETE DEBUG] ========================================");
+            }
+            
+            _logger.LogError(ex, "Failed to hard delete flight {FlightId}", id);
+            
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse<object>.ErrorResponse(
+                    "Something went wrong. Please try again later."));
+        }
+    }
+
+    /// <summary>
+    /// Validate aircraft availability for flight creation/editing (admin only).
+    /// Returns error message if aircraft is unavailable, null if available.
+    /// </summary>
+    [HttpPost("validate-aircraft-availability")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ValidateAircraftAvailability(
+        [FromBody] ValidateAircraftAvailabilityRequest request,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var errorMessage = await _flightService.ValidateAircraftAvailabilityForRequestAsync(
+                request.AircraftId,
+                request.FlightDate,
+                request.DepartureTime,
+                request.DepartureAirportId,
+                request.ArrivalAirportId,
+                request.DurationMinutes,
+                request.IsRoundTrip,
+                request.ReturnFlightDate,
+                request.ReturnDepartureTime,
+                request.ReturnDepartureAirportId,
+                request.ReturnArrivalAirportId,
+                request.ReturnDurationMinutes,
+                request.ExcludeFlightId,
+                cancellationToken);
+            
+            if (errorMessage != null)
+            {
+                // Aircraft unavailable
+                return Ok(ApiResponse<object>.ErrorResponse(errorMessage));
+            }
+            
+            // Aircraft available
+            return Ok(ApiResponse<object>.SuccessResponse(
+                new { available = true },
+                "Aircraft is available"));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to validate aircraft availability");
+            
+            return StatusCode(
+                StatusCodes.Status500InternalServerError,
+                ApiResponse<object>.ErrorResponse(
+                    "Something went wrong. Please try again later."));
+        }
+    }
 }

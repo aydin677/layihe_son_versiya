@@ -5,6 +5,7 @@ using Eiphorus.Domain.Entities;
 using Eiphorus.Domain.Enums;
 using Eiphorus.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Eiphorus.Application.Services;
 
@@ -17,7 +18,13 @@ public class AircraftService : IAircraftService
     private readonly IRepository<Aircraft> _aircraftRepository;
     private readonly IRepository<Flight> _flightRepository;
     private readonly IRepository<Seat> _seatRepository;
+    private readonly IBookingRepository _bookingRepository;
+    private readonly IRepository<SeatReservation> _seatReservationRepository;
+    private readonly IRepository<PaymentTransaction> _paymentTransactionRepository;
+    private readonly ISystemSettingsRepository _systemSettingsRepository;
+    private readonly ISeatRepository _seatRepositoryExt;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<AircraftService> _logger;
 
     // Seat pricing constants (matching SeatSeedingService)
     private const decimal WindowPrice = 15m;
@@ -28,19 +35,89 @@ public class AircraftService : IAircraftService
         IRepository<Aircraft> aircraftRepository,
         IRepository<Flight> flightRepository,
         IRepository<Seat> seatRepository,
-        IUnitOfWork unitOfWork)
+        IBookingRepository bookingRepository,
+        IRepository<SeatReservation> seatReservationRepository,
+        IRepository<PaymentTransaction> paymentTransactionRepository,
+        ISystemSettingsRepository systemSettingsRepository,
+        ISeatRepository seatRepositoryExt,
+        IUnitOfWork unitOfWork,
+        ILogger<AircraftService> logger)
     {
         _aircraftRepository = aircraftRepository;
         _flightRepository = flightRepository;
         _seatRepository = seatRepository;
+        _bookingRepository = bookingRepository;
+        _seatReservationRepository = seatReservationRepository;
+        _paymentTransactionRepository = paymentTransactionRepository;
+        _systemSettingsRepository = systemSettingsRepository;
+        _seatRepositoryExt = seatRepositoryExt;
         _unitOfWork = unitOfWork;
+        _logger = logger;
     }
 
     public async Task<IEnumerable<AircraftResponse>> GetAllAircraftsAsync(
         CancellationToken cancellationToken = default)
     {
+        _logger.LogWarning("=== GetAllAircraftsAsync: Starting aircraft retrieval ===");
+        
         var aircrafts = await _aircraftRepository.GetAllAsync(cancellationToken);
-        return aircrafts.Select(ToResponse);
+        var aircraftList = aircrafts.ToList();
+        
+        _logger.LogWarning("Retrieved {Count} aircraft(s) from repository", aircraftList.Count);
+        
+        var responses = new List<AircraftResponse>();
+        
+        foreach (var aircraft in aircraftList)
+        {
+            _logger.LogWarning("--- Aircraft: {Model} (ID: {Id}) ---", aircraft.Model, aircraft.Id);
+            
+            // Log Flights collection state
+            var flightsIsNull = aircraft.Flights == null;
+            var flightsCount = aircraft.Flights?.Count ?? 0;
+            
+            _logger.LogWarning("  Flights collection: IsNull={IsNull}, Count={Count}", 
+                flightsIsNull, flightsCount);
+            
+            // Log each flight
+            if (aircraft.Flights != null && aircraft.Flights.Any())
+            {
+                foreach (var flight in aircraft.Flights)
+                {
+                    _logger.LogWarning(
+                        "  Flight: {FlightNumber} (ID: {FlightId}, AircraftId: {AircraftId}, Status: {Status})",
+                        flight.FlightNumber, flight.Id, flight.AircraftId, flight.Status);
+                    _logger.LogWarning(
+                        "    Departure: {DepDate} {DepTime}, Arrival: {ArrDate} {ArrTime}",
+                        flight.FlightDate, flight.DepartureTime, 
+                        flight.FlightDate, flight.ArrivalTime);
+                    
+                    if (flight.TripType == TripType.RoundTrip)
+                    {
+                        _logger.LogWarning(
+                            "    Return: {RetDate} {RetTime}",
+                            flight.ReturnFlightDate, flight.ReturnArrivalTime);
+                    }
+                }
+            }
+            else
+            {
+                _logger.LogWarning("  No flights found in Flights collection");
+            }
+            
+            // Log FlightSchedules collection state
+            var schedulesCount = aircraft.FlightSchedules?.Count ?? 0;
+            _logger.LogWarning("  FlightSchedules collection: Count={Count}", schedulesCount);
+            
+            var response = ToResponse(aircraft);
+            
+            _logger.LogWarning("  Response FlightCount: {FlightCount}", response.FlightCount);
+            
+            responses.Add(response);
+        }
+        
+        _logger.LogWarning("=== GetAllAircraftsAsync: Completed ===");
+        
+        return responses;
     }
 
     public async Task<AircraftResponse?> GetAircraftByModelAsync(
@@ -107,15 +184,33 @@ public class AircraftService : IAircraftService
         if (aircraft is null)
             throw new InvalidOperationException($"Aircraft with ID {id} not found.");
 
-        // Check if aircraft has bookings (not just flights)
+        // Check for planned or in-progress flights - block editing if any exist
+        var plannedFlightCount = aircraft.Flights?.Count(f => f.Status == FlightStatus.Scheduled) ?? 0;
+        var inProgressFlightCount = aircraft.Flights?.Count(f => f.Status == FlightStatus.Departed) ?? 0;
+        
+        if (plannedFlightCount > 0 || inProgressFlightCount > 0)
+        {
+            throw new InvalidOperationException(
+                "An aircraft with a planned or in-progress flight cannot be edited or deleted.");
+        }
+
+        // Check aircraft usage (bookings and active flights)
         var usage = await CheckAircraftUsageAsync(id, cancellationToken);
+        
+        // Block ALL editing if aircraft has active flights
+        if (usage.HasActiveFlights)
+        {
+            throw new InvalidOperationException(
+                $"Cannot edit this aircraft. It has {usage.ActiveFlightCount} active flight(s). " +
+                "Aircraft can only be edited when all flights are completed or cancelled.");
+        }
         
         // Begin transaction for atomic update
         using var transaction = await _unitOfWork.BeginTransactionAsync(cancellationToken);
         
         try
         {
-            // Update model (always allowed)
+            // Update model (only allowed if no active flights)
             aircraft.Model = request.Model;
 
             // Check if seat configuration is being changed
@@ -182,15 +277,57 @@ public class AircraftService : IAircraftService
         if (aircraft is null)
             throw new InvalidOperationException($"Aircraft with ID {id} not found.");
 
-        var flightCount = aircraft.Flights.Count + aircraft.FlightSchedules.Count;
+        var now = DateTime.UtcNow;
+        
+        // Check if aircraft has any ACTIVE flights (not completed, not cancelled)
+        // A flight is active if its operational interval (including return leg for round trips) hasn't ended yet
+        var activeFlights = aircraft.Flights.Where(f => 
+        {
+            // Cancelled and Completed flights don't block editing
+            if (f.Status == FlightStatus.Cancelled || f.Status == FlightStatus.Completed)
+                return false;
+            
+            // For round-trip flights, check if return arrival has passed
+            if (f.TripType == TripType.RoundTrip && f.ReturnFlightDate.HasValue && f.ReturnArrivalTime.HasValue)
+            {
+                // Combine date and time, specify as UTC for proper comparison
+                var returnArrivalDateTime = DateTime.SpecifyKind(
+                    f.ReturnFlightDate.Value.ToDateTime(f.ReturnArrivalTime.Value),
+                    DateTimeKind.Utc);
+                
+                // If return arrival is in the past, flight is no longer active
+                if (returnArrivalDateTime < now)
+                    return false;
+            }
+            // For one-way flights (or if return data is missing), check if arrival has passed
+            else
+            {
+                // Combine date and time, specify as UTC for proper comparison
+                var arrivalDateTime = DateTime.SpecifyKind(
+                    f.FlightDate.ToDateTime(f.ArrivalTime),
+                    DateTimeKind.Utc);
+                
+                // If arrival is in the past, flight is no longer active
+                if (arrivalDateTime < now)
+                    return false;
+            }
+            
+            // Flight is still active
+            return true;
+        }).ToList();
+        
         var bookingCount = aircraft.Flights.SelectMany(f => f.Bookings).Count();
+        var totalFlightCount = aircraft.Flights.Count + aircraft.FlightSchedules.Count;
+        var activeFlightCount = activeFlights.Count;
 
         return new AircraftUsageResponse
         {
-            IsUsed = flightCount > 0,
+            IsUsed = totalFlightCount > 0,
             CanEditSeats = bookingCount == 0, // Can edit seats ONLY if no bookings exist
-            FlightCount = flightCount,
-            BookingCount = bookingCount
+            FlightCount = totalFlightCount,
+            BookingCount = bookingCount,
+            HasActiveFlights = activeFlightCount > 0, // New field to indicate active flights
+            ActiveFlightCount = activeFlightCount
         };
     }
 
@@ -202,36 +339,253 @@ public class AircraftService : IAircraftService
         if (aircraft is null)
             return false;
 
-        // Check if aircraft is referenced by any flights
-        if (aircraft.Flights.Any() || aircraft.FlightSchedules.Any())
+        // Check for planned or in-progress flights - block deletion if any exist
+        var plannedFlightCount = aircraft.Flights?.Count(f => f.Status == FlightStatus.Scheduled) ?? 0;
+        var inProgressFlightCount = aircraft.Flights?.Count(f => f.Status == FlightStatus.Departed) ?? 0;
+        
+        if (plannedFlightCount > 0 || inProgressFlightCount > 0)
         {
             throw new InvalidOperationException(
-                "Cannot delete aircraft that is referenced by flights or flight schedules.");
+                "An aircraft with a planned or in-progress flight cannot be edited or deleted.");
         }
 
+        // Get all flights using this aircraft
+        var affectedFlights = await _flightRepository
+            .FindAsync(f => f.AircraftId == id, cancellationToken);
+        var flightsList = affectedFlights.ToList();
+
+        // Cancel all affected flights and handle their reservations
+        foreach (var flight in flightsList)
+        {
+            await CancelFlightAndHandleReservationsAsync(flight.Id, cancellationToken);
+        }
+
+        // Delete the aircraft
         _aircraftRepository.Remove(aircraft);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return true;
     }
 
+    /// <summary>
+    /// Cancels a flight and handles all associated reservations with proper refund logic.
+    /// </summary>
+    private async Task CancelFlightAndHandleReservationsAsync(
+        int flightId,
+        CancellationToken cancellationToken)
+    {
+        // Get the flight
+        var flight = await _flightRepository.GetByIdAsync(flightId, cancellationToken);
+        if (flight == null) return;
+
+        // Set flight to cancelled
+        flight.Status = FlightStatus.Cancelled;
+        _flightRepository.Update(flight);
+
+        // Get all bookings for this flight
+        var bookings = await _bookingRepository.GetByFlightIdAsync(flightId, cancellationToken);
+        var bookingsList = bookings.ToList();
+
+        foreach (var booking in bookingsList)
+        {
+            // Skip if already cancelled
+            if (booking.Status == BookingStatus.Cancelled)
+                continue;
+
+            // Assign flight reference for refund calculation
+            booking.Flight = flight;
+
+            // Airline cancellation refunds use the policy snapshot accepted when
+            // this reservation was created.
+            var refundPercent = CalculateRefundPercentFromSnapshot(booking);
+
+            // Cancel the booking with calculated refund
+            await CancelBookingWithRefundAsync(booking, refundPercent, cancellationToken);
+        }
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Calculates refund percentage based on current system settings.
+    /// </summary>
+    private int CalculateRefundPercent(Booking booking, SystemSettings settings)
+    {
+        // Compute departure UTC
+        DateTime departureUtc;
+        if (booking.Flight is not null)
+        {
+            departureUtc = booking.Flight.FlightDate
+                .ToDateTime(booking.Flight.DepartureTime, DateTimeKind.Utc);
+        }
+        else
+        {
+            departureUtc = booking.DepartureDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        }
+
+        var hoursLeft = (departureUtc - DateTime.UtcNow).TotalHours;
+
+        if (hoursLeft < 0)
+            return 0; // Flight already departed
+        else if (hoursLeft < 3)
+            return settings.AllowCancellationUnder3h ? 0 : 0;
+        else if (hoursLeft < 24)
+            return settings.Refund3hTo24h;
+        else if (hoursLeft < 168) // 7 days
+            return settings.Refund24hTo7d;
+        else
+            return settings.RefundOver7Days;
+    }
+
+    /// <summary>
+    /// Calculates refund percentage from booking's policy snapshot.
+    /// </summary>
+    private int CalculateRefundPercentFromSnapshot(Booking booking)
+    {
+        // If no policy snapshot exists, no refund
+        if (!booking.PolicyRefundOver7Days.HasValue)
+            return 0;
+
+        // Compute departure UTC
+        DateTime departureUtc;
+        if (booking.Flight is not null)
+        {
+            departureUtc = booking.Flight.FlightDate
+                .ToDateTime(booking.Flight.DepartureTime, DateTimeKind.Utc);
+        }
+        else
+        {
+            departureUtc = booking.DepartureDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        }
+
+        var hoursLeft = (departureUtc - DateTime.UtcNow).TotalHours;
+
+        if (hoursLeft < 0)
+            return 0; // Flight already departed
+        else if (hoursLeft < 3)
+            return (booking.PolicyAllowCancellationUnder3h ?? false) ? 0 : 0;
+        else if (hoursLeft < 24)
+            return booking.PolicyRefund3hTo24h ?? 0;
+        else if (hoursLeft < 168) // 7 days
+            return booking.PolicyRefund24hTo7d ?? 0;
+        else
+            return booking.PolicyRefundOver7Days ?? 0;
+    }
+
+    /// <summary>
+    /// Cancels a booking and processes refund based on specified percentage.
+    /// </summary>
+    private async Task CancelBookingWithRefundAsync(
+        Booking booking,
+        int refundPercent,
+        CancellationToken cancellationToken)
+    {
+        // Mark as cancelled
+        booking.Status = BookingStatus.Cancelled;
+        booking.UpdatedAt = DateTime.UtcNow;
+
+        // Release seats and resources
+        await ReleaseBookingResourcesAsync(booking, cancellationToken);
+
+        // Create refund transaction if refundPercent > 0
+        if (refundPercent > 0)
+        {
+            var refundAmountDecimal = booking.GrandTotal * (refundPercent / 100.0m);
+            var refundAmountCents = (long)(refundAmountDecimal * 100); // Convert to cents
+
+            var refundTransaction = new PaymentTransaction
+            {
+                BookingId = booking.Id,
+                TransactionType = PaymentTransactionType.Refund,
+                PaymentIntentId = $"refund_{booking.BookingReference}_{DateTime.UtcNow.Ticks}",
+                TransactionId = $"txn_refund_{booking.BookingReference}_{DateTime.UtcNow.Ticks}",
+                AmountCents = refundAmountCents,
+                Currency = "usd",
+                Status = PaymentTransactionStatus.Succeeded,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _paymentTransactionRepository.AddAsync(refundTransaction, cancellationToken);
+        }
+
+        _bookingRepository.Update(booking);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Releases all resources associated with a booking (seats, reservations).
+    /// </summary>
+    private async Task ReleaseBookingResourcesAsync(
+        Booking booking,
+        CancellationToken cancellationToken)
+    {
+        // Release seats
+        if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
+        {
+            // Skip if flight was deleted
+            if (!booking.FlightId.HasValue)
+            {
+                return;
+            }
+            
+            foreach (var code in booking.SelectedSeat.Split(',',
+                         StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var seat = await _seatRepositoryExt.GetSeatByCodeAsync(
+                    booking.FlightId.Value, code, cancellationToken);
+                if (seat is not null)
+                {
+                    seat.Status = SeatStatus.Available;
+                    _seatRepository.Update(seat);
+                }
+            }
+        }
+
+        // Delete seat reservations
+        if (booking.SeatReservations?.Any() == true)
+        {
+            foreach (var seatReservation in booking.SeatReservations.ToList())
+            {
+                _seatReservationRepository.Remove(seatReservation);
+            }
+        }
+    }
+
     // ──────────────────────────────────────────
     // Private mapper
     // ──────────────────────────────────────────
-    private static AircraftResponse ToResponse(Aircraft aircraft) => new()
+    private static AircraftResponse ToResponse(Aircraft aircraft)
     {
-        Id    = aircraft.Id,
-        Model = aircraft.Model,
-        Cabins = aircraft.Cabins.Select(c => new AircraftCabinDto
+        // Total flights = all non-cancelled flights
+        var totalFlightCount = aircraft.Flights?
+            .Count(f => f.Status != FlightStatus.Cancelled) ?? 0;
+        
+        // Planned flights = only flights with Scheduled status
+        var plannedFlightCount = aircraft.Flights?
+            .Count(f => f.Status == FlightStatus.Scheduled) ?? 0;
+        
+        // In-progress flights = only flights with Departed status
+        var inProgressFlightCount = aircraft.Flights?
+            .Count(f => f.Status == FlightStatus.Departed) ?? 0;
+        
+        return new AircraftResponse
         {
-            CabinClass  = c.CabinClass.ToString(),
-            Layout      = c.Layout,
-            Rows        = c.Rows,
-            SeatLetters = ParseJson(c.SeatLettersJson),
-            WindowSeats = ParseJson(c.WindowSeatsJson),
-            AisleSeats  = ParseJson(c.AisleSeatsJson),
-            MiddleSeats = ParseJson(c.MiddleSeatsJson)
-        }).ToList()
-    };
+            Id = aircraft.Id,
+            Model = aircraft.Model,
+            Cabins = aircraft.Cabins.Select(c => new AircraftCabinDto
+            {
+                CabinClass = c.CabinClass.ToString(),
+                Layout = c.Layout,
+                Rows = c.Rows,
+                SeatLetters = ParseJson(c.SeatLettersJson),
+                WindowSeats = ParseJson(c.WindowSeatsJson),
+                AisleSeats = ParseJson(c.AisleSeatsJson),
+                MiddleSeats = ParseJson(c.MiddleSeatsJson)
+            }).ToList(),
+            FlightCount = totalFlightCount,
+            PlannedFlightCount = plannedFlightCount,
+            InProgressFlightCount = inProgressFlightCount
+        };
+    }
 
     private static List<string> ParseJson(string json)
     {

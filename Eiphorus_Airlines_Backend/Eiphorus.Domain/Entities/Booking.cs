@@ -20,8 +20,8 @@ public class Booking
     public string? UserId { get; set; }
     public AppUser? User  { get; set; }
 
-    public int    FlightId { get; set; }
-    public Flight Flight   { get; set; } = null!;
+    public int?    FlightId { get; set; }
+    public Flight? Flight   { get; set; }
 
     public CabinClass CabinClass  { get; set; }
     public TripType   TripType    { get; set; }
@@ -55,6 +55,19 @@ public class Booking
     /// <summary>Exchange rate USD→EUR at the time of booking creation. Immutable.</summary>
     public decimal? ExchangeRateEUR { get; set; }
 
+    // ── Flight snapshot (immutable after booking creation, used when Flight is deleted) ────
+    /// <summary>Flight number at booking time (e.g. "EA110"). Preserved even if Flight is deleted.</summary>
+    public string? FlightNumberSnapshot { get; set; }
+
+    /// <summary>Departure airport code at booking time (e.g. "GYD"). Preserved even if Flight is deleted.</summary>
+    public string? DepartureAirportSnapshot { get; set; }
+
+    /// <summary>Arrival airport code at booking time (e.g. "IST"). Preserved even if Flight is deleted.</summary>
+    public string? ArrivalAirportSnapshot { get; set; }
+
+    /// <summary>Aircraft model at booking time (e.g. "Airbus A350-900"). Preserved even if Flight is deleted.</summary>
+    public string? AircraftModelSnapshot { get; set; }
+
     // ── Reservation Policy Snapshot (immutable after booking creation) ────
     /// <summary>Refund percentage for cancellations more than 7 days before flight at booking time (0-100)</summary>
     public int? PolicyRefundOver7Days { get; set; }
@@ -77,4 +90,5 @@ public class Booking
     // Navigation properties
     public ICollection<BookingExtra> Extras { get; set; } = new List<BookingExtra>();
     public ICollection<SeatReservation> SeatReservations { get; set; } = new List<SeatReservation>();
+    public ICollection<Passenger> Passengers { get; set; } = new List<Passenger>();
 }

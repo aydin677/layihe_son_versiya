@@ -42,6 +42,12 @@ public class CreateBookingRequest
     /// </summary>
     public List<PassengerExtrasRequest> PassengerExtras { get; set; } = new();
 
+    /// <summary>
+    /// Complete passenger information for all passengers.
+    /// One entry per passenger (0-indexed).
+    /// </summary>
+    public List<PassengerInfoRequest> Passengers { get; set; } = new();
+
     // ── Legacy single-option fields (kept for backward compat) ────────
     /// <summary>Baggage ExtraOption ID for all passengers (legacy).</summary>
     public int? BaggageOptionId    { get; set; }
@@ -81,3 +87,47 @@ public class PassengerExtrasRequest
     /// </summary>
     public int? AssistanceOptionId { get; set; }
 }
+
+/// <summary>
+/// Complete passenger personal, document, and contact information.
+/// </summary>
+public class PassengerInfoRequest
+{
+    /// <summary>0-based passenger index matching the seat selection order</summary>
+    public int PassengerIndex { get; set; }
+
+    // ── Personal Information ─────────────────────────────────
+    public string FirstName { get; set; } = string.Empty;
+    public string LastName { get; set; } = string.Empty;
+    public string? DateOfBirth { get; set; }
+    public string? Gender { get; set; }
+    public string? Nationality { get; set; }
+
+    // ── Document Information ─────────────────────────────────
+    /// <summary>Document type: "id_card", "passport", etc.</summary>
+    public string? DocumentType { get; set; }
+
+    /// <summary>Identity card subtype: "new" (FIN-based) or "old" (Serial-based)</summary>
+    public string? DocumentSubtype { get; set; }
+
+    /// <summary>FIN code for Azerbaijan new generation identity cards</summary>
+    public string? FinCode { get; set; }
+
+    /// <summary>Serial number for Azerbaijan old generation identity cards</summary>
+    public string? SerialNumber { get; set; }
+
+    /// <summary>Document number for passports and other documents</summary>
+    public string? DocumentNumber { get; set; }
+
+    /// <summary>Document expiry date</summary>
+    public string? DocumentExpiryDate { get; set; }
+
+    // ── Contact Information ──────────────────────────────────
+    public string? PhoneCountryCode { get; set; }
+    public string? PhonePrefix { get; set; }
+    public string? PhoneNumber { get; set; }
+
+    // ── Status ───────────────────────────────────────────────
+    public bool IsMinor { get; set; } = false;
+}
+

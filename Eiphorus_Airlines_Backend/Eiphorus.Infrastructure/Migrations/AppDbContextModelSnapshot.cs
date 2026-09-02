@@ -2776,14 +2776,14 @@ namespace Eiphorus.Infrastructure.Migrations
                             Id = 1,
                             CurrencyCode = "AZN",
                             Rate = 1.7000m,
-                            UpdatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 172, DateTimeKind.Utc).AddTicks(4928)
+                            UpdatedAt = new DateTime(2026, 8, 19, 14, 29, 8, 718, DateTimeKind.Utc).AddTicks(2760)
                         },
                         new
                         {
                             Id = 2,
                             CurrencyCode = "EUR",
                             Rate = 0.8600m,
-                            UpdatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 172, DateTimeKind.Utc).AddTicks(4931)
+                            UpdatedAt = new DateTime(2026, 8, 19, 14, 29, 8, 718, DateTimeKind.Utc).AddTicks(2763)
                         });
                 });
 
@@ -3052,7 +3052,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 2,
                             ArrivalTime = new TimeOnly(11, 30, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7192),
+                            CreatedAt = new DateTime(2026, 8, 19, 14, 29, 8, 728, DateTimeKind.Utc).AddTicks(5880),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 1,
                             DepartureTime = new TimeOnly(9, 0, 0),
@@ -3079,7 +3079,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 2,
                             ArrivalTime = new TimeOnly(10, 30, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7313),
+                            CreatedAt = new DateTime(2026, 8, 19, 14, 29, 8, 728, DateTimeKind.Utc).AddTicks(6011),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 1,
                             DepartureTime = new TimeOnly(9, 0, 0),
@@ -3112,7 +3112,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 10,
                             ArrivalTime = new TimeOnly(13, 15, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7330),
+                            CreatedAt = new DateTime(2026, 8, 19, 14, 29, 8, 728, DateTimeKind.Utc).AddTicks(6028),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 4,
                             DepartureTime = new TimeOnly(8, 30, 0),
@@ -3146,7 +3146,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 5,
                             ArrivalTime = new TimeOnly(11, 10, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7343),
+                            CreatedAt = new DateTime(2026, 8, 19, 14, 29, 8, 728, DateTimeKind.Utc).AddTicks(6069),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 4,
                             DepartureTime = new TimeOnly(10, 0, 0),
@@ -3173,7 +3173,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 15,
                             ArrivalTime = new TimeOnly(13, 20, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7350),
+                            CreatedAt = new DateTime(2026, 8, 19, 14, 29, 8, 728, DateTimeKind.Utc).AddTicks(6077),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 2,
                             DepartureTime = new TimeOnly(9, 30, 0),
@@ -3201,7 +3201,7 @@ namespace Eiphorus.Infrastructure.Migrations
                             ArrivalAirportId = 7,
                             ArrivalTime = new TimeOnly(12, 15, 0),
                             AvailableSeats = 0,
-                            CreatedAt = new DateTime(2026, 8, 7, 17, 43, 15, 182, DateTimeKind.Utc).AddTicks(7358),
+                            CreatedAt = new DateTime(2026, 8, 19, 14, 29, 8, 728, DateTimeKind.Utc).AddTicks(6084),
                             DaysOfWeekJson = "",
                             DepartureAirportId = 10,
                             DepartureTime = new TimeOnly(9, 45, 0),
@@ -3324,6 +3324,94 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.HasIndex("ValidFrom", "ValidTo");
 
                     b.ToTable("FlightSchedules");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.Passenger", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly?>("DateOfBirth")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("DocumentExpiryDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("DocumentNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("DocumentSubtype")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("DocumentType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("FinCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Gender")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("IsMinor")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Nationality")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("PassengerIndex")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PhoneCountryCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("PhonePrefix")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("BookingId", "PassengerIndex");
+
+                    b.ToTable("Passengers", (string)null);
                 });
 
             modelBuilder.Entity("Eiphorus.Domain.Entities.PaymentTransaction", b =>
@@ -3591,6 +3679,64 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.ToTable("SeatReservations");
                 });
 
+            modelBuilder.Entity("Eiphorus.Domain.Entities.SeatTypePricing", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)")
+                        .HasDefaultValue("USD");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("SeatType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeatType")
+                        .IsUnique();
+
+                    b.ToTable("SeatTypePricings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Currency = "USD",
+                            Price = 15.00m,
+                            SeatType = 1,
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Currency = "USD",
+                            Price = 0.00m,
+                            SeatType = 3,
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Currency = "USD",
+                            Price = 10.00m,
+                            SeatType = 2,
+                            UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
             modelBuilder.Entity("Eiphorus.Domain.Entities.SystemSettings", b =>
                 {
                     b.Property<int>("Id")
@@ -3651,6 +3797,35 @@ namespace Eiphorus.Infrastructure.Migrations
                             RefundOver7Days = 100,
                             UpdatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.UserHiddenBooking", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("HiddenAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.HasIndex("UserId", "BookingId")
+                        .IsUnique();
+
+                    b.ToTable("UserHiddenBookings", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -3951,6 +4126,17 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Navigation("DepartureAirport");
                 });
 
+            modelBuilder.Entity("Eiphorus.Domain.Entities.Passenger", b =>
+                {
+                    b.HasOne("Eiphorus.Domain.Entities.Booking", "Booking")
+                        .WithMany("Passengers")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+                });
+
             modelBuilder.Entity("Eiphorus.Domain.Entities.PaymentTransaction", b =>
                 {
                     b.HasOne("Eiphorus.Domain.Entities.Booking", "Booking")
@@ -4028,6 +4214,25 @@ namespace Eiphorus.Infrastructure.Migrations
                     b.Navigation("Flight");
 
                     b.Navigation("Seat");
+                });
+
+            modelBuilder.Entity("Eiphorus.Domain.Entities.UserHiddenBooking", b =>
+                {
+                    b.HasOne("Eiphorus.Domain.Entities.Booking", "Booking")
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Eiphorus.Domain.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -4113,6 +4318,8 @@ namespace Eiphorus.Infrastructure.Migrations
             modelBuilder.Entity("Eiphorus.Domain.Entities.Booking", b =>
                 {
                     b.Navigation("Extras");
+
+                    b.Navigation("Passengers");
 
                     b.Navigation("SeatReservations");
                 });

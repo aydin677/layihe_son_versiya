@@ -871,16 +871,22 @@ public class AuthService : IAuthService
                 var seatCodes = booking.SelectedSeat.Split(',',
                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
+                // Skip if flight was deleted
+                if (!booking.FlightId.HasValue)
+                {
+                    continue;
+                }
+
                 foreach (var code in seatCodes)
                 {
                     var seat = await _seatRepository.GetSeatByCodeAsync(
-                        booking.FlightId, code, cancellationToken);
+                        booking.FlightId.Value, code, cancellationToken);
                     
                     if (seat is not null)
                     {
                         // Find any holds for this specific seat on this flight
                         var holds = (await _seatHoldRepository.GetAllAsync(cancellationToken))
-                            .Where(h => h.FlightId == booking.FlightId && h.SeatId == seat.Id)
+                            .Where(h => h.FlightId == booking.FlightId.Value && h.SeatId == seat.Id)
                             .ToList();
                         
                         if (holds.Any())
@@ -914,6 +920,12 @@ public class AuthService : IAuthService
             // ── 3. Release Seats back to Available ────────────────────────
             if (!string.IsNullOrWhiteSpace(booking.SelectedSeat))
             {
+                // Skip if flight was deleted
+                if (!booking.FlightId.HasValue)
+                {
+                    continue;
+                }
+                
                 var seatCodes = booking.SelectedSeat.Split(',',
                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
                 
@@ -924,12 +936,12 @@ public class AuthService : IAuthService
                 foreach (var code in seatCodes)
                 {
                     var seat = await _seatRepository.GetSeatByCodeAsync(
-                        booking.FlightId, code, cancellationToken);
+                        booking.FlightId.Value, code, cancellationToken);
                     if (seat is not null)
                     {
                         _logger.LogInformation(
                             "DeleteAccount: Releasing seat {SeatCode} on flight {FlightId} (was {OldStatus})",
-                            code, booking.FlightId, seat.Status);
+                            code, booking.FlightId.Value, seat.Status);
                         
                         seat.Status = Domain.Enums.SeatStatus.Available;
                         _seatRepository.Update(seat);

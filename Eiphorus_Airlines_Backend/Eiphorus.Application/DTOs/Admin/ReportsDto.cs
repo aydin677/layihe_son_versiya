@@ -38,6 +38,7 @@ public class FlightReportDto
 {
     public int TotalFlights { get; set; }
     public int ScheduledFlights { get; set; }
+    public int InProgressFlights { get; set; }
     public int CompletedFlights { get; set; }
     public int CancelledFlights { get; set; }
     public int DelayedFlights { get; set; }
@@ -46,20 +47,20 @@ public class FlightReportDto
 public class PassengerReportDto
 {
     public int TotalPassengers { get; set; }
-    public int CheckedInPassengers { get; set; }
-    public int PendingPassengers { get; set; }
 }
 
 public class AirportReportDto
 {
     public int TotalAirports { get; set; }
     public int ActiveAirports { get; set; }
+    public int InactiveAirports { get; set; }
 }
 
 public class AircraftReportDto
 {
     public int TotalAircraft { get; set; }
     public int ActiveAircraft { get; set; }
+    public int InactiveAircraft { get; set; }
 }
 
 public class MonthlyRevenueDto

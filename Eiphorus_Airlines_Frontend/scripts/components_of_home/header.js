@@ -126,6 +126,7 @@ const accountMenu      = document.getElementById("accountMenu");
 const accountFullName  = document.getElementById("accountFullName");
 const accountPN        = document.getElementById("accountParticipantNumber");
 const logoutBtn        = document.getElementById("logoutBtn");
+const copyParticipantBtn = document.getElementById("copyParticipantBtn");
 
 // Mobile elements
 const mobileSignInBtn  = document.getElementById("mobileSignInBtn");
@@ -314,6 +315,42 @@ document.addEventListener("keydown", function (e) {
     }
 
 });
+
+/* ── Copy Participant Number ────────────────────────────── */
+
+if (copyParticipantBtn) {
+    copyParticipantBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        
+        const participantNumber = accountPN?.textContent?.trim();
+        
+        if (!participantNumber) return;
+        
+        // Copy to clipboard
+        navigator.clipboard.writeText(participantNumber).then(() => {
+            // Visual feedback: change icon briefly
+            const originalHTML = copyParticipantBtn.innerHTML;
+            copyParticipantBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            `;
+            copyParticipantBtn.style.color = "#28a745";
+            
+            // Reset after 1.5 seconds
+            setTimeout(() => {
+                copyParticipantBtn.innerHTML = originalHTML;
+                copyParticipantBtn.style.color = "";
+            }, 1500);
+        }).catch(() => {
+            // Fallback: show error state
+            copyParticipantBtn.style.color = "#dc3545";
+            setTimeout(() => {
+                copyParticipantBtn.style.color = "";
+            }, 1500);
+        });
+    });
+}
 
 /* ── Logout ─────────────────────────────────────────────── */
 

@@ -234,6 +234,8 @@ async function initFloating() {
         opened = false;
         widget.classList.remove("ei-chat-widget--open");
         widget.classList.add("ei-chat-widget--closed");
+        // Badge yenidən göstərilsin (əgər lazımdırsa)
+        // Əvvəlki vəziyyətə qayıtmır, çünki istifadəçi artıq mesajı görmüşdür
     });
 
     sendBtn.addEventListener("click", () => handleSend(messagesEl, inputEl));
@@ -255,6 +257,12 @@ async function initFloating() {
         if (titleEl)  titleEl.textContent   = t("chat_title");
         if (statusEl) statusEl.textContent  = t("chat_status");
         inputEl.placeholder                 = t("chat_placeholder");
+
+        // Update welcome message if it exists
+        const firstMessage = messagesEl.querySelector(".chat-message--assistant .chat-bubble");
+        if (firstMessage && messagesEl.children.length === 1) {
+            firstMessage.textContent = t("chat_welcome");
+        }
     });
 }
 
@@ -316,6 +324,12 @@ async function initFullscreen(containerSelector) {
         if (titleEl)  titleEl.textContent  = t("chat_fs_title");
         if (statusEl) statusEl.textContent = t("chat_fs_status");
         inputEl.placeholder                = t("chat_fs_placeholder");
+
+        // Update welcome message if it exists
+        const firstMessage = messagesEl.querySelector(".chat-message--assistant .chat-bubble");
+        if (firstMessage && messagesEl.children.length === 1) {
+            firstMessage.textContent = t("chat_welcome");
+        }
     });
 }
 

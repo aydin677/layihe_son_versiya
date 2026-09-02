@@ -407,10 +407,7 @@ function validateCitizenshipBeforeDocType(e) {
         // Focus citizenship field
         citizenship?.focus();
         
-        // Clear error after 3 seconds
-        setTimeout(() => {
-            setFieldOk("errorDocumentType");
-        }, 3000);
+        // Error will remain visible until user selects nationality
         
         return false;
     }
@@ -799,7 +796,7 @@ function initRealtimeValidation() {
             setFieldError("errorExpiry", t("error_expiry_no_doc_type",
                 "Please select a document type before entering the expiry date."));
             documentType?.focus();
-            setTimeout(() => setFieldOk("errorExpiry"), 3500);
+            // Error will remain visible until user selects document type
         }
     });
     expiryInp?.addEventListener("change", () => {
@@ -1309,7 +1306,7 @@ function validatePhoneCountryCodeBeforeInput(e) {
         setFieldError("errorPhone", t("error_select_phone_code_first",
             "Please select a country calling code first."));
         phoneCountryCode?.focus();
-        setTimeout(() => setFieldOk("errorPhone"), 3000);
+        // Error will remain visible until user selects country code
         return false;
     }
     setFieldOk("errorPhone");

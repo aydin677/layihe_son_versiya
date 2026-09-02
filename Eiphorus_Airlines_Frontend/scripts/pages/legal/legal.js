@@ -2,14 +2,32 @@
    LAST UPDATED DATE
 ========================= */
 
-const lastUpdated = document.getElementById("lastUpdated");
+function updateLastUpdatedText() {
+    const lastUpdated = document.getElementById("lastUpdated");
 
-if (lastUpdated) {
+    if (!lastUpdated) return;
 
     const t = window.translations || {};
 
-    const label = t.legal_last_updated || "Last updated";
+    // Determine which translation key to use based on current page
+    const currentPath = window.location.pathname;
+    let lastUpdatedText = "Last updated: January 2026"; // fallback
 
-    lastUpdated.textContent = `${label}: January 2026`;
+    if (currentPath.includes("privacy_policy.html")) {
+        lastUpdatedText = t.privacy_last_updated || "Last updated: January 2026";
+    } else if (currentPath.includes("terms_and_conditions.html")) {
+        lastUpdatedText = t.terms_last_updated || "Last updated: January 2026";
+    } else if (currentPath.includes("cookie_policy.html")) {
+        lastUpdatedText = t.cookie_last_updated || "Last updated: January 2026";
+    }
 
+    lastUpdated.textContent = lastUpdatedText;
 }
+
+// Initial update
+updateLastUpdatedText();
+
+// Listen for language changes
+document.addEventListener("languageChanged", () => {
+    updateLastUpdatedText();
+});

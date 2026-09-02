@@ -167,7 +167,38 @@ async function loadFlights() {
 
         // Store flights
         allFlights = result.flights;
-        console.log(`Found ${allFlights.length} flights from API`);
+        console.log(`[FLIGHT SEARCH] Found ${allFlights.length} flights from API`);
+        
+        // Debug: Check hasActiveBooking for each flight
+        allFlights.forEach(flight => {
+            console.log(`[FLIGHT ${flight.id}] ${flight.flightNumber}: hasActiveBooking = ${flight.hasActiveBooking}`);
+        });
+
+        // Normalize flights: compute departureUtc from flightDate + departureTime + departureUtcOffset
+        allFlights = allFlights.map(flight => {
+            if (!flight.departureUtc && flight.flightDate && flight.schedule?.departureTime && flight.departureUtcOffset !== null && flight.departureUtcOffset !== undefined) {
+                // flightDate: "2026-08-22"
+                // departureTime: "20:00"
+                // departureUtcOffset: 4 (hours from UTC)
+                
+                // Combine date and time: "2026-08-22T20:00:00"
+                const localDateTime = `${flight.flightDate}T${flight.schedule.departureTime}:00`;
+                
+                // Parse as local time
+                const localDate = new Date(localDateTime);
+                
+                // Convert to UTC by subtracting the offset
+                // If offset is +4, we subtract 4 hours to get UTC
+                const utcTimestamp = localDate.getTime() - (flight.departureUtcOffset * 60 * 60 * 1000);
+                const utcDate = new Date(utcTimestamp);
+                
+                // Store as ISO string
+                flight.departureUtc = utcDate.toISOString();
+                
+                console.log(`[Flight ${flight.flightNumber}] Computed departureUtc: ${flight.departureUtc} from ${localDateTime} offset ${flight.departureUtcOffset}`);
+            }
+            return flight;
+        });
 
         // Apply initial filtering and sorting
         applyFilters();
@@ -217,7 +248,7 @@ function updateBookingSummary() {
 
     const classMap = {
         "Economy": t.flight_booking_economy,
-        "Premium Economy": t.flight_booking_premium_economy,
+        "PremiumEconomy": t.flight_booking_premium_economy,
         "Business": t.flight_booking_business,
         "First": t.flight_booking_first_class
     };
@@ -245,6 +276,44 @@ function getAirportDisplay(code) {
 function applyFilters() {
     // Start with all flights (already filtered by API)
     displayedFlights = [...allFlights];
+    
+    console.log('[applyFilters] Starting with allFlights.length:', allFlights.length);
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 4-HOUR RULE: Filter out flights departing in less than 4 hours
+    // ═══════════════════════════════════════════════════════════════════
+    // Only check outbound departure UTC time (regardless of One Way / Round Trip)
+    // Return flight time is NOT considered for this filter
+    const nowUtc = new Date(); // Current UTC time
+    
+    console.log('[applyFilters] Current UTC time:', nowUtc.toISOString());
+    
+    displayedFlights = displayedFlights.filter(flight => {
+        // Get outbound departure UTC instant
+        // departureUtc should be an ISO 8601 string from backend (e.g., "2026-08-21T12:00:00Z")
+        if (!flight.departureUtc) {
+            // If departureUtc is missing, exclude the flight to be safe
+            console.log('[applyFilters] Flight excluded: missing departureUtc', flight.flightNumber);
+            return false;
+        }
+        
+        const departureUtc = new Date(flight.departureUtc);
+        
+        // Calculate time difference in milliseconds
+        const timeDiffMs = departureUtc - nowUtc;
+        
+        // Convert to hours
+        const timeDiffHours = timeDiffMs / (1000 * 60 * 60);
+        
+        console.log(`[applyFilters] Flight ${flight.flightNumber}: departureUtc=${flight.departureUtc}, timeDiffHours=${timeDiffHours.toFixed(2)}, pass=${timeDiffHours >= 4}`);
+        
+        // Show flight only if >= 4 hours remaining
+        // Exactly 4 hours → show
+        // 3 hours 59 minutes → hide
+        return timeDiffHours >= 4;
+    });
+    
+    console.log('[applyFilters] After 4-hour filter: displayedFlights.length:', displayedFlights.length);
 
     // Apply stops filter if selected
     const stopsValue = filterStops ? filterStops.value : "all";
@@ -331,6 +400,9 @@ function renderFlights() {
     flightResults.innerHTML = "";
     const t = window.translations;
 
+    console.log('[renderFlights] displayedFlights.length:', displayedFlights?.length);
+    console.log('[renderFlights] displayedFlights:', displayedFlights);
+
     if (!displayedFlights || displayedFlights.length === 0) {
         flightResults.innerHTML = `
             <div class="no-flights">
@@ -345,7 +417,7 @@ function renderFlights() {
     const passengers = parseInt(bookingData.passengers) || 1;
 
     // ── UTC offset label helper ─────────────────────────────────────
-    // Returns " (UTC+4 • Baku Time)" appended inline with the time value.
+    // Returns " (UTC+4)" appended inline with the time value.
     const fmtUtc = (offset, tzId) => {
         if (offset === null || offset === undefined) return "";
         const sign = offset >= 0 ? "+" : "";
@@ -355,8 +427,7 @@ function renderFlights() {
         const utc  = m > 0
             ? `UTC${sign}${h}:${String(m).padStart(2,"0")}`
             : `UTC${sign}${h}`;
-        const cityTime = (tzId && window.translations?.[`tz_${tzId}`]) || null;
-        return cityTime ? ` (${utc} \u2022 ${cityTime})` : ` (${utc})`;
+        return ` (${utc})`;
     };
 
     // ── Build one Departure+Arrival block ───────────────────────────
@@ -410,7 +481,7 @@ function renderFlights() {
 
         const classMap = {
             "Economy":         t?.flight_booking_economy         || "Economy",
-            "Premium Economy": t?.flight_booking_premium_economy || "Premium Economy",
+            "PremiumEconomy": t?.flight_booking_premium_economy || "Premium Economy",
             "Business":        t?.flight_booking_business        || "Business",
             "First":           t?.flight_booking_first_class     || "First Class"
         };
@@ -498,9 +569,12 @@ function renderFlights() {
                         ${passengers} ${t?.flight_results_passenger_multiplier || "×"}
                         <span class="price-unit">${priceDisplay.unit}</span>
                     </p>
-                    <button class="select-flight" data-id="${flight.id}">
+                    <button class="select-flight" data-id="${flight.id}" data-has-active-booking="${flight.hasActiveBooking === true ? 'true' : 'false'}">
                         ${t?.flight_results_select_flight || "Select Flight"}
                     </button>
+                    <div class="active-reservation-warning" data-lang="flight_booking_active_reservation_warning" style="display:none;color:#e63946;font-size:14px;font-weight:600;margin-top:8px;text-align:center;">
+                        ${t?.flight_booking_active_reservation_warning || "You already have a reservation for this flight."}
+                    </div>
                 </div>
             </div>
         `;
@@ -523,6 +597,37 @@ document.addEventListener("click", async (e) => {
         return;
     }
 
+    console.log(`[SELECT FLIGHT] Flight ${flightId} clicked`);
+    console.log(`[SELECT FLIGHT] selectedFlight.hasActiveBooking = ${selectedFlight.hasActiveBooking}`);
+    console.log(`[SELECT FLIGHT] button data-has-active-booking = ${e.target.dataset.hasActiveBooking}`);
+
+    // Check if user has active reservation for this flight
+    const hasActiveBooking = e.target.dataset.hasActiveBooking === "true";
+    
+    console.log(`[SELECT FLIGHT] Final hasActiveBooking check = ${hasActiveBooking}`);
+    
+    if (hasActiveBooking) {
+        console.log(`[SELECT FLIGHT] BLOCKING - User has active booking for flight ${flightId}`);
+        // Show warning below the card instead of blocking
+        const cardEl = e.target.closest(".flight-card");
+        const warningEl = cardEl?.querySelector(".active-reservation-warning");
+        
+        if (warningEl) {
+            warningEl.style.display = "block";
+            
+            // Scroll warning into view smoothly
+            warningEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            
+            // Hide warning after 5 seconds
+            setTimeout(() => {
+                warningEl.style.display = "none";
+            }, 5000);
+        }
+        
+        return; // Do not proceed with booking
+    }
+
+    console.log(`[SELECT FLIGHT] PROCEEDING with booking flow`);
     const passengers  = parseInt(bookingData.passengers) || 1;
     const cabinClass  = bookingData.travelClass || "Economy";
     const basePrice   = FlightService.getFlightPrice(selectedFlight, cabinClass);
@@ -705,7 +810,7 @@ document.addEventListener("click", async (e) => {
                 const t = window.translations;
                 const cabinMap = {
                     "Economy":         t?.flight_booking_economy         || "Economy",
-                    "Premium Economy": t?.flight_booking_premium_economy || "Premium Economy",
+                    "PremiumEconomy": t?.flight_booking_premium_economy || "Premium Economy",
                     "Business":        t?.flight_booking_business        || "Business",
                     "First":           t?.flight_booking_first_class     || "First Class"
                 };
